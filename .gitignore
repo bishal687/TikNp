@@ -1,0 +1,47 @@
+# Logs
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Environment files (never commit secrets)
+.env
+.env.local
+.env.*.local
+.env.production
+.env.staging
+
+
+# Dependency directories
+node_modules/
+.pnpm/
+.pnpm-store
+
+# Build outputs
+dist/
+build/
+.tsbuildinfo
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Docker
+.dockerignore
+
+# Coverage
+coverage/
+.nyc_output/
+apps/user/e2e/.test-accounts.json
+.backups/
+
+# Test harness browser-profile evidence dumps (large, may contain sensitive browser data)
+tools/stage2-2-harness/evidence/

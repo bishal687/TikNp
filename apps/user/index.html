@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#FDF8F1" />
+    <meta name="color-scheme" content="light" />
+    <script>
+      /* Theme init — runs before first paint to prevent a flash of the wrong
+         theme. Reads the persisted preference (default "pink"), resolves it
+         and writes data-theme on <html>. Keep in sync with
+         lib/theme.ts themeInitScriptSource(). */
+      (function () {
+        try {
+          var k = 'tiknp_theme'
+          var p = localStorage.getItem(k)
+          if (p !== 'dark' && p !== 'light' && p !== 'pink') p = 'dark'
+          var r = p
+          var el = document.documentElement
+          el.setAttribute('data-theme', r)
+          var scheme = r === 'dark' ? 'dark' : 'light'
+          var m = document.querySelector('meta[name="color-scheme"]')
+          if (m) m.setAttribute('content', scheme)
+          var tm = document.querySelector('meta[name="theme-color"]')
+          var tc = r === 'dark' ? '#121212' : r === 'pink' ? '#FDF8F1' : '#FFFFFF'
+          if (tm) tm.setAttribute('content', tc)
+        } catch (e) {}
+      })()
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <title>TikNP</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

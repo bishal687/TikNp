@@ -1,0 +1,6 @@
+# Optional additive compose for LIVE stack (Prompt 2). Prefer root docker-compose.yml for existing app services.
+# This file is an alias-style entrypoint for local live infrastructure bring-up.
+# Usage: docker compose -f infrastructure/docker-compose.live.yml --env-file infrastructure/.env.example up -d
+
+include:
+  - docker-compose.yml

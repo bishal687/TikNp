@@ -1,0 +1,81 @@
+﻿# Baseline NetworkPolicies (require a CNI that enforces NetworkPolicy, e.g. Calico/Cilium).
+# Adjust selectors/namespaces for observability and ingress controllers in overlays.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: tiknp-backend-default
+  namespace: tiknp
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: backend
+  policyTypes: [Ingress, Egress]
+  ingress:
+    - from:
+        - namespaceSelector: {}
+      ports:
+        - protocol: TCP
+          port: 3001
+  egress:
+    - to:
+        - namespaceSelector: {}
+      ports:
+        - protocol: TCP
+          port: 5432
+        - protocol: TCP
+          port: 6379
+        - protocol: TCP
+          port: 9000
+        - protocol: TCP
+          port: 9997
+        - protocol: TCP
+          port: 9998
+        - protocol: TCP
+          port: 443
+        - protocol: TCP
+          port: 53
+        - protocol: UDP
+          port: 53
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: tiknp-mediamtx-default
+  namespace: tiknp
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: mediamtx
+  policyTypes: [Ingress, Egress]
+  ingress:
+    - from:
+        - namespaceSelector: {}
+      ports:
+        - protocol: TCP
+          port: 8888
+        - protocol: TCP
+          port: 8889
+        - protocol: UDP
+          port: 8189
+        - protocol: TCP
+          port: 8554
+        - protocol: TCP
+          port: 9997
+        - protocol: TCP
+          port: 9998
+  egress:
+    - to:
+        - namespaceSelector: {}
+      ports:
+        - protocol: TCP
+          port: 3001
+        - protocol: TCP
+          port: 443
+        - protocol: TCP
+          port: 53
+        - protocol: UDP
+          port: 53
+        - protocol: UDP
+          port: 3478
+        - protocol: TCP
+          port: 3478

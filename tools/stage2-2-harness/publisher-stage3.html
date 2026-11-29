@@ -1,0 +1,221 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Stage3 Publisher ICE Restart Test</title></head>
+<body>
+<pre id="log">starting Stage 3 publisher ICE restart test...</pre>
+<script>
+(async () => {
+  const logEl = document.getElementById('log');
+  const log = (obj) => {
+    try {
+      fetch('/result', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({role:'publisher', ...obj})}).catch(()=>{});
+    } catch(e){}
+    try { logEl.textContent += '\n' + JSON.stringify(obj); } catch(e){}
+  };
+  let pc = null; let stream = null; let resourceUrl = null; let etag = null;
+  let iceRestartAttempted = false;
+  let iceRestartSucceeded = false;
+
+  window.__harnessStop = async () => {
+    try { if (resourceUrl) await fetch(resourceUrl, {method:'DELETE'}).catch(()=>{}); } catch(e){}
+    try { if (pc) pc.close(); } catch(e){}
+    try { if (stream) stream.getTracks().forEach(t=>t.stop()); } catch(e){}
+    log({event:'stopped_local'});
+  };
+
+  function extractIceCredentials(sdp) {
+    const ufragMatch = sdp.match(/a=ice-ufrag:(\S+)/);
+    const pwdMatch = sdp.match(/a=ice-pwd:(\S+)/);
+    if (ufragMatch && pwdMatch) return { ufrag: ufragMatch[1], pwd: pwdMatch[1] };
+    return null;
+  }
+
+  async function attemptIceRestart(pc, resourceUrl, etag, token) {
+    log({event: 'ice_restart_attempt', resourceUrl, hasEtag: !!etag, iceState: pc.iceConnectionState, pcState: pc.connectionState});
+    
+    // Create offer with ICE restart to get new ICE credentials
+    const offer = await pc.createOffer({ iceRestart: true });
+    await pc.setLocalDescription(offer);
+
+    // Wait for ICE gathering to complete
+    await new Promise((resolve) => {
+      if (pc.iceGatheringState === 'complete') return resolve();
+      const check = () => { if (pc.iceGatheringState === 'complete') { pc.removeEventListener('icegatheringstatechange', check); resolve(); } };
+      pc.addEventListener('icegatheringstatechange', check);
+      setTimeout(resolve, 5000);
+    });
+
+    // Extract new ICE credentials from local description
+    const localSdp = pc.localDescription?.sdp || offer.sdp || '';
+    const iceUfragMatch = localSdp.match(/a=ice-ufrag:(\S+)/);
+    const icePwdMatch = localSdp.match(/a=ice-pwd:(\S+)/);
+    
+    if (!iceUfragMatch || !icePwdMatch) {
+      throw new Error('Failed to extract ICE credentials from local SDP');
+    }
+
+    // Build minimal SDP fragment for application/trickle-ice-sdpfrag
+    // Contains only the new ICE credentials for the video m= section
+    const iceFragment = 
+      'm=video 9 UDP/TLS/RTP/SAVPF 96\r\n' +
+      'a=ice-ufrag:' + iceUfragMatch[1] + '\r\n' +
+      'a=ice-pwd:' + icePwdMatch[1] + '\r\n' +
+      'a=mid:video\r\n';
+
+    log({event: 'ice_restart_sdp_fragment', ufrag: iceUfragMatch[1], fragmentLength: iceFragment.length});
+
+    const headers = { 'Content-Type': 'application/trickle-ice-sdpfrag' };
+    if (etag) headers['If-Match'] = etag;
+
+    const patchRes = await fetch(resourceUrl, {
+      method: 'PATCH',
+      headers,
+      body: iceFragment,
+    });
+
+    log({event: 'ice_restart_response', status: patchRes.status, statusText: patchRes.statusText, headers: Object.fromEntries(patchRes.headers.entries())});
+
+    if (patchRes.status === 412 || patchRes.status === 422 || patchRes.status === 428) {
+      throw new Error(`ICE restart rejected by server (${patchRes.status})`);
+    }
+    if (patchRes.status === 401 || patchRes.status === 403) {
+      throw new Error('Authorization rejected during ICE restart');
+    }
+    if (!patchRes.ok) {
+      const errorBody = await patchRes.text().catch(()=> '');
+      throw new Error(`ICE restart failed (${patchRes.status}): ${errorBody.slice(0,200)}`);
+    }
+
+    const newEtag = patchRes.headers.get('ETag') || patchRes.headers.get('etag');
+    const answerSdp = await patchRes.text();
+    if (!answerSdp) throw new Error('Empty SDP answer from ICE restart');
+
+    await pc.setRemoteDescription({ type: 'answer', sdp: answerSdp });
+
+    return { etag: newEtag, answerSdp };
+  }
+
+  try {
+    const cfg = await (await fetch('/config?role=publisher')).json();
+    log({event:'config_loaded', whipUrl: cfg.whipUrl, streamPath: cfg.streamPath, hasToken: !!cfg.token, iceServers: cfg.iceServers});
+    stream = await navigator.mediaDevices.getUserMedia({ audio: true, video: { width: {ideal: 320}, height: {ideal: 240}, frameRate: {ideal: 15} } });
+    log({event:'media_acquired', tracks: stream.getTracks().map(t=>({kind:t.kind, readyState:t.readyState, label:t.label||''}))});
+
+    pc = new RTCPeerConnection({ iceServers: Array.isArray(cfg.iceServers)?cfg.iceServers:[] });
+    stream.getTracks().forEach(t => pc.addTrack(t, stream));
+
+    pc.oniceconnectionstatechange = () => {
+      log({event:'ice_state', state: pc.iceConnectionState});
+      // Trigger ICE restart test when disconnected
+      if (pc.iceConnectionState === 'disconnected' && !iceRestartAttempted && resourceUrlWithToken) {
+        iceRestartAttempted = true;
+        log({event: 'ice_restart_triggered', reason: 'ICE disconnected', resourceUrl: resourceUrlWithToken});
+        attemptIceRestart(pc, resourceUrlWithToken, etag, cfg.token)
+          .then(({ etag: newEtag }) => {
+            etag = newEtag;
+            iceRestartSucceeded = true;
+            log({event: 'ice_restart_succeeded', newEtag: !!newEtag});
+          })
+          .catch(e => {
+            log({event: 'ice_restart_failed', error: String(e?.message || e)});
+          });
+      }
+    };
+    // Manual ICE restart trigger after 30s if no natural disconnection
+    setTimeout(() => {
+      if (!iceRestartAttempted && resourceUrlWithToken && pc.iceConnectionState !== 'closed' && pc.iceConnectionState !== 'failed') {
+        log({event: 'ice_restart_manual_trigger', reason: 'Test timeout - manual ICE restart trigger', resourceUrl: resourceUrlWithToken});
+        iceRestartAttempted = true;
+        attemptIceRestart(pc, resourceUrlWithToken, etag, cfg.token)
+          .then(({ etag: newEtag }) => {
+            etag = newEtag;
+            iceRestartSucceeded = true;
+            log({event: 'ice_restart_succeeded', newEtag: !!newEtag, manual: true});
+          })
+          .catch(e => {
+            log({event: 'ice_restart_failed', error: String(e?.message || e), manual: true});
+          });
+      }
+    }, 30000);
+    pc.onconnectionstatechange = () => log({event:'pc_state', state: pc.connectionState});
+    pc.onicecandidateerror = (e) => log({event:'ice_candidate_error', error: e.errorText});
+
+    const offer = await pc.createOffer({offerToReceiveAudio:false, offerToReceiveVideo:false});
+    await pc.setLocalDescription(offer);
+    await new Promise((resolve) => {
+      if (pc.iceGatheringState === 'complete') return resolve();
+      const check = () => { if (pc.iceGatheringState === 'complete') { pc.removeEventListener('icegatheringstatechange', check); resolve(); } };
+      pc.addEventListener('icegatheringstatechange', check);
+      setTimeout(resolve, 5000);
+    });
+
+    const u = new URL(cfg.whipUrl);
+    if (cfg.token && !u.searchParams.get('token')) u.searchParams.set('token', cfg.token);
+    const res = await fetch(u.toString(), { method:'POST', headers:{'Content-Type':'application/sdp'}, body: pc.localDescription?.sdp || offer.sdp || '' });
+    const hdrLoc = res.headers.get('Location') || res.headers.get('location');
+    etag = res.headers.get('ETag') || res.headers.get('etag') || null;
+    const bodyText = await res.text().catch(()=> '');
+    if (!res.ok) { log({event:'whip_failed', status: res.status, body: String(bodyText||'').slice(0,300)}); return; }
+    resourceUrl = hdrLoc;
+    // The Location header from MediaMTX already contains the full absolute path
+    // If it's already absolute (starts with http), use it as-is
+    // If it's a relative path (starts with /), prepend only the MediaMTX origin
+    if (resourceUrl && !resourceUrl.startsWith('http')) {
+      // Extract just the origin (scheme://host:port) from the whipUrl
+      const mediaMtxOrigin = cfg.whipUrl.split('/whip')[0].replace(/\/live\/.*$/, ''); // e.g., http://localhost:8889
+      resourceUrl = mediaMtxOrigin + resourceUrl;
+    }
+    // Also keep the URL with token for PATCH (MediaMTX expects token in URL)
+    let resourceUrlWithToken = resourceUrl;
+    const token = cfg.token;
+    if (token && !resourceUrlWithToken.includes('token=')) {
+      const sep = resourceUrlWithToken.includes('?') ? '&' : '?';
+      resourceUrlWithToken += sep + 'token=' + encodeURIComponent(token);
+    }
+    log({event: 'whip_resource_url', resourceUrl: resourceUrl, resourceUrlWithToken: resourceUrlWithToken, hasEtag: !!etag});
+    await pc.setRemoteDescription({type:'answer', sdp: bodyText});
+    log({event:'whip_ok', status: res.status, hasLocation: !!hdrLoc, hasEtag: !!etag, answerBytes: (bodyText||'').length});
+
+    // periodic stats snapshot
+    setInterval(async () => {
+      try {
+        if (!pc) return;
+        const stats = await pc.getStats();
+        let outBytes=0, outPackets=0, kindInfo=[], rttMs=null, availableBitrate=null;
+        stats.forEach(r => {
+          if (r.type==='outbound-rtp') { outBytes += r.bytesSent||0; outPackets += r.packetsSent||0; kindInfo.push({kind:r.kind, bytes:r.bytesSent||0, packets:r.packetsSent||0}); }
+          if (r.type==='candidate-pair' && (r.state==='succeeded' || r.nominated)) {
+            if (typeof r.currentRoundTripTime === 'number') rttMs = Math.round(r.currentRoundTripTime * 1000);
+            if (typeof r.availableOutgoingBitrate === 'number') availableBitrate = Math.round(r.availableOutgoingBitrate / 1000);
+          }
+        });
+        log({event:'stats', pc: pc.connectionState, ice: pc.iceConnectionState, outBytes, outPackets, kinds: kindInfo, rttMs, availableOutgoingBitrateKbps: availableBitrate, iceRestartAttempted, iceRestartSucceeded});
+      } catch(e){}
+    }, 3000);
+
+    // Test track replacement after 15 seconds
+    setTimeout(async () => {
+      if (pc && pc.connectionState === 'connected') {
+        log({event: 'track_replace_test_start'});
+        try {
+          const newStream = await navigator.mediaDevices.getUserMedia({ video: { width: {ideal: 640}, height: {ideal: 480}, frameRate: {ideal: 30} } });
+          const newVideoTrack = newStream.getVideoTracks()[0];
+          if (newVideoTrack) {
+            const senders = pc.getSenders().filter(s => s.track?.kind === 'video');
+            if (senders.length > 0) {
+              await senders[0].replaceTrack(newVideoTrack);
+              log({event: 'track_replace_succeeded', newTrackId: newVideoTrack.id});
+              newStream.getTracks().forEach(t => t.stop());
+            }
+          }
+        } catch (e) {
+          log({event: 'track_replace_failed', error: String(e?.message || e)});
+        }
+      }
+    }, 15000);
+
+  } catch (e) {
+    log({event:'error', message: String(e && e.message || e)});
+  }
+})();
+</script>
+</body></html>

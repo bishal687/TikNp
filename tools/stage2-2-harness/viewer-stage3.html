@@ -1,0 +1,99 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Stage3 Viewer Debug</title></head>
+<body>
+<pre id="log">starting viewer debug...</pre>
+<video id="v" autoplay playsinline muted></video>
+<script>
+(async () => {
+  const logEl = document.getElementById('log');
+  const log = (obj) => {
+    try {
+      fetch('/result', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({role:'viewer', ...obj})}).catch(()=>{});
+    } catch(e){}
+    try { logEl.textContent += '\n' + JSON.stringify(obj); } catch(e){}
+  };
+  let pc = null; let resourceUrl = null; let etag = null;
+
+  window.__harnessStop = async () => {
+    try { if (resourceUrl) await fetch(resourceUrl, {method:'DELETE'}).catch(()=>{}); } catch(e){}
+    try { if (pc) pc.close(); } catch(e){}
+    log({event:'stopped_local'});
+  };
+
+  try {
+    const cfg = await (await fetch('/config?role=viewer')).json();
+    log({event:'config_loaded', whepUrl: cfg.whepUrl, hasToken: !!cfg.token, tokenPreview: cfg.token ? cfg.token.slice(0,10)+'...' : 'none', iceServers: cfg.iceServers});
+    pc = new RTCPeerConnection({ iceServers: Array.isArray(cfg.iceServers)?cfg.iceServers:[] });
+    pc.addTransceiver('video', {direction:'recvonly'});
+    pc.addTransceiver('audio', {direction:'recvonly'});
+    const inbound = new MediaStream();
+    pc.ontrack = (ev) => {
+      try { inbound.addTrack(ev.track); document.getElementById('v').srcObject = inbound; } catch(e){}
+      log({event:'track', kind: ev.track.kind, readyState: ev.track.readyState, id: ev.track.id});
+    };
+    pc.oniceconnectionstatechange = () => log({event:'ice_state', state: pc.iceConnectionState});
+    pc.onconnectionstatechange = () => log({event:'pc_state', state: pc.connectionState});
+    pc.onicecandidateerror = (e) => log({event:'ice_candidate_error', error: e.errorText, url: e.url});
+
+    const offer = await pc.createOffer();
+    await pc.setLocalDescription(offer);
+    log({event:'local_offer', sdp: pc.localDescription?.sdp?.slice(0,500)});
+    await new Promise((resolve) => {
+      if (pc.iceGatheringState === 'complete') return resolve();
+      const check = () => { if (pc.iceGatheringState === 'complete') { pc.removeEventListener('icegatheringstatechange', check); resolve(); } };
+      pc.addEventListener('icegatheringstatechange', check);
+      setTimeout(resolve, 5000);
+    });
+
+    const u = new URL(cfg.whepUrl);
+    // Don't add token to WHEP POST URL - Stage 2 worked without it
+    // MediaMTX authorizeRead doesn't require token for read action
+    // if (cfg.token && !u.searchParams.get('token')) u.searchParams.set('token', cfg.token);
+    log({event:'whep_post_url', url: u.toString()});
+    const res = await fetch(u.toString(), { method:'POST', headers:{'Content-Type':'application/sdp'}, body: pc.localDescription?.sdp || offer.sdp || '' });
+    const hdrLoc = res.headers.get('Location') || res.headers.get('location');
+    etag = res.headers.get('ETag') || res.headers.get('etag') || null;
+    const bodyText = await res.text().catch(()=> '');
+    log({event: 'whep_response', status: res.status, statusText: res.statusText, hasLocation: !!hdrLoc, location: hdrLoc, hasEtag: !!etag, answerLength: bodyText.length, answerPreview: bodyText.slice(0,200)});
+    if (!res.ok) { log({event:'whep_failed', status: res.status, body: String(bodyText||'').slice(0,300)}); return; }
+    resourceUrl = hdrLoc;
+    // The Location header from MediaMTX already contains the full absolute path
+    // If it's already absolute (starts with http), use it as-is
+    // If it's a relative path (starts with /), prepend only the MediaMTX origin
+    if (resourceUrl && !resourceUrl.startsWith('http')) {
+      // Extract just the origin (scheme://host:port) from the whepUrl
+      const mediaMtxOrigin = cfg.whepUrl.split('/whep')[0].replace(/\/live\/.*$/, ''); // e.g., http://localhost:8889
+      resourceUrl = mediaMtxOrigin + resourceUrl;
+    }
+    let resourceUrlWithToken = resourceUrl;
+    const token = cfg.token;
+    if (token && !resourceUrlWithToken.includes('token=')) {
+      const sep = resourceUrlWithToken.includes('?') ? '&' : '?';
+      resourceUrlWithToken += sep + 'token=' + encodeURIComponent(token);
+    }
+    log({event: 'whep_resource_url_final', resourceUrl: resourceUrl, resourceUrlWithToken: resourceUrlWithToken, hasEtag: !!etag});
+    await pc.setRemoteDescription({type:'answer', sdp: bodyText});
+    log({event:'whep_ok', status: res.status, hasLocation: !!hdrLoc, hasEtag: !!etag, answerBytes: (bodyText||'').length, remoteSdpPreview: bodyText.slice(0,500)});
+
+    // periodic stats snapshot
+    setInterval(async () => {
+      try {
+        if (!pc) return;
+        const stats = await pc.getStats();
+        let inBytes=0, inPackets=0, kinds=[], rttMs=null;
+        stats.forEach(r => {
+          if (r.type==='inbound-rtp') { inBytes += r.bytesReceived||0; inPackets += r.packetsReceived||0; kinds.push({kind:r.kind, bytes:r.bytesReceived||0, packets:r.packetsReceived||0}); }
+          if (r.type==='candidate-pair' && (r.state==='succeeded' || r.nominated)) {
+            if (typeof r.currentRoundTripTime === 'number') rttMs = Math.round(r.currentRoundTripTime * 1000);
+          }
+        });
+        log({event:'stats', pc: pc.connectionState, ice: pc.iceConnectionState, inBytes, inPackets, kinds, rttMs});
+      } catch(e){}
+    }, 3000);
+
+  } catch (e) {
+    log({event:'error', message: String(e && e.message || e), stack: String(e?.stack || '').slice(0,500)});
+  }
+})();
+</script>
+</body></html>

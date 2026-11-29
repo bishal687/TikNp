@@ -1,0 +1,52 @@
+﻿# ClusterIP services for internal access. Public/UDP exposure requires environment-specific
+# Service type (LoadBalancer/NodePort) or gateway configuration - see STREAMING_NETWORK_REQUIREMENTS.md.
+apiVersion: v1
+kind: Service
+metadata:
+  name: tiknp-mediamtx
+  namespace: tiknp
+  labels:
+    app.kubernetes.io/name: mediamtx
+spec:
+  type: ClusterIP
+  selector:
+    app.kubernetes.io/name: mediamtx
+  ports:
+    - name: hls
+      port: 8888
+      targetPort: hls
+      protocol: TCP
+    - name: webrtc-http
+      port: 8889
+      targetPort: webrtc-http
+      protocol: TCP
+    - name: webrtc-udp
+      port: 8189
+      targetPort: webrtc-udp
+      protocol: UDP
+    - name: rtsp
+      port: 8554
+      targetPort: rtsp
+      protocol: TCP
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: tiknp-mediamtx-internal
+  namespace: tiknp
+  labels:
+    app.kubernetes.io/name: mediamtx
+    app.kubernetes.io/component: internal
+spec:
+  type: ClusterIP
+  selector:
+    app.kubernetes.io/name: mediamtx
+  ports:
+    - name: api
+      port: 9997
+      targetPort: api
+      protocol: TCP
+    - name: metrics
+      port: 9998
+      targetPort: metrics
+      protocol: TCP

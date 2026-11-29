@@ -1,0 +1,776 @@
+/* ==========================================================================
+   TikNP Design System — Clean Light / Clean Dark / Golden Rose
+   ==========================================================================
+   Single source of truth for color, type, radius, shadow and motion.
+
+   Theme model
+   -----------
+   The active theme is written onto <html> as `data-theme="light" | "dark" | "pink"`.
+   The `:root` block defines the LIGHT palette (pure white design).
+   `html[data-theme="dark"]` overrides for a clean dark appearance.
+   `html[data-theme="pink"]` overrides for a pure golden rose appearance.
+
+   Naming
+   ------
+   --ds-* full design-token namespace (source of truth)
+   --* semantic shadcn-style aliases
+
+   Light (pure white): #FFFFFF backgrounds, neutral slate-gray text and borders,
+   soft dusty-rose brand accent.
+   Dark (clean dark): #0A0A0A backgrounds, near-white text, subtle borders,
+   dusty-rose accent with dark-optimized shadows.
+   Pink (golden rose): warm cream #FDF8F1 backgrounds, warm brown-rose text,
+   golden rose #C08A5E accent with rose-gold highlights.
+   ========================================================================== */
+
+:root {
+  --ds-font-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+
+  /* ----------------------------------------------------------------
+     Accent — Dusty Rose / Luxe Pink (brand constant, light mode)
+     ---------------------------------------------------------------- */
+  --ds-pink-50: #FBF5F7;
+  --ds-pink-100: #F9E9EE;
+  --ds-pink-200: #F6D7E1;
+  --ds-pink-300: #F1BDCB;
+  --ds-pink-400: #E895B3;
+  --ds-pink-500: #E86A92;
+  --ds-pink-600: #D45079;
+  --ds-pink-700: #BF3A60;
+  --ds-pink-800: #A32B4E;
+  --ds-pink-900: #851F3E;
+  --ds-pink-950: #5B142B;
+
+  /* Rose-gold highlights */
+  --ds-rose-gold-100: #FDE9EE;
+  --ds-rose-gold-200: #FBD2DD;
+  --ds-rose-gold-300: #F7A9BD;
+  --ds-rose-gold-400: #E5A9B8;
+  --ds-rose-gold-500: #D18FA0;
+
+  /* Accent roles mapped onto the dusty rose scale */
+  --ds-accent: #E86A92;
+  --ds-accent-hover: #D45079;
+  --ds-accent-secondary: #F1BDCB;
+  --ds-accent-2: #E895B3;
+  --ds-accent-2-hover: #F1BDCB;
+  --ds-accent-muted: rgba(232, 106, 146, 0.16);
+  --ds-accent-subtle: rgba(232, 106, 146, 0.10);
+  --ds-accent-border: rgba(232, 106, 146, 0.30);
+  --ds-accent-foreground: #FFFFFF;
+  --ds-accent-rgb: 232, 106, 146;
+  --ds-accent-2-rgb: 229, 169, 184;
+
+  /* ----------------------------------------------------------------
+     LIGHT PALETTE (default / :root) — Pure white design
+     ---------------------------------------------------------------- */
+
+  /* Backgrounds — light pink blush */
+  --ds-bg: #FFF7F9;
+  --ds-bg-secondary: #FFF7F9;
+  --ds-bg-tertiary: #FDF0F5;
+  --ds-bg-sidebar: #FFF7F9;
+
+  /* Text — deep rose-plum */
+  --ds-text-primary: #24161D;
+  --ds-text-secondary: #6E5661;
+  --ds-text-muted: #9E8590;
+  --ds-text-inverse: #FFFFFF;
+
+  /* Surfaces — translucent white glass */
+  --ds-surface: rgba(255, 255, 255, 0.90);
+  --ds-surface-hover: rgba(255, 255, 255, 0.94);
+  --ds-surface-elevated: rgba(255, 255, 255, 0.92);
+  --ds-surface-pressed: rgba(255, 255, 255, 0.96);
+  --ds-card: rgba(255, 255, 255, 0.90);
+  --ds-card-elevated: rgba(255, 255, 255, 0.92);
+
+  /* Shell / semantic surface aliases */
+  --ds-bg-elevated: var(--ds-surface-elevated);
+  --ds-bg-surface: var(--ds-surface);
+  --ds-bg-hover: rgba(232, 106, 146, 0.08);
+  --ds-bg-overlay: var(--ds-overlay);
+
+  /* Glass layers (backdrop-filter blur) — faint translucent white */
+  --ds-glass: rgba(255, 255, 255, 0.88);
+  --ds-glass-hover: rgba(255, 255, 255, 0.92);
+  --ds-glass-strong: rgba(255, 255, 255, 0.92);
+  --ds-glass-pressed: rgba(255, 255, 255, 0.95);
+
+  /* Borders / lines — soft pink blush borders */
+  --ds-border: #F5D5DE;
+  --ds-border-hover: #F3D6DF;
+  --ds-border-strong: #F3D6DF;
+  --ds-input: rgba(255, 255, 255, 0.90);
+  --ds-ring: rgba(232, 106, 146, 0.45);
+
+  /* ----------------------------------------------------------------
+     Accent gradient + ambient (luxury dusty rose)
+     ---------------------------------------------------------------- */
+  --ds-gradient-primary: linear-gradient(135deg, #E86A92 0%, #D45079 100%);
+  --ds-gradient-secondary: linear-gradient(135deg, #F1BDCB 0%, #E86A92 100%);
+  --ds-gradient-radial: radial-gradient(ellipse at center, rgba(232, 106, 146, 0.18) 0%, transparent 70%);
+  --ds-gradient-radial-strong: radial-gradient(ellipse at center, rgba(232, 106, 146, 0.28) 0%, transparent 60%);
+  --ds-gradient-border: linear-gradient(135deg, rgba(232, 106, 146, 0.30) 0%, rgba(229, 169, 184, 0.22) 100%);
+  --ds-gradient-text: linear-gradient(135deg, #111827 0%, #BF3A60 100%);
+  --ds-gradient-text-pink: linear-gradient(135deg, #E895B3 0%, #D45079 100%);
+
+  --ds-ambient-1: radial-gradient(ellipse 60% 50% at 50% 0%, rgba(232, 106, 146, 0.12) 0%, transparent 70%);
+  --ds-ambient-2: radial-gradient(ellipse 40% 30% at 80% 20%, rgba(229, 169, 184, 0.08) 0%, transparent 60%);
+  --ds-ambient-3: radial-gradient(ellipse 30% 40% at 10% 80%, rgba(232, 106, 146, 0.06) 0%, transparent 60%);
+
+  /* Shadows — diffused soft elevation on light blush */
+  --ds-shadow-sm: 0 1px 2px rgba(36, 22, 29, 0.05), 0 2px 8px rgba(36, 22, 29, 0.04);
+  --ds-shadow-md: 0 4px 16px rgba(36, 22, 29, 0.06);
+  --ds-shadow-lg: 0 8px 30px rgba(36, 22, 29, 0.08), 0 0 0 1px rgba(245, 213, 222, 0.40);
+  --ds-shadow-glow: 0 0 40px rgba(232, 106, 146, 0.12);
+  --ds-shadow-glow-strong: 0 0 60px rgba(232, 106, 146, 0.18);
+
+  /* ----------------------------------------------------------------
+     3D Elevation System — layered depth for premium dimensional UI
+     ---------------------------------------------------------------- */
+  --ds-elevation-1: 0 1px 3px rgba(36, 22, 29, 0.06), 0 1px 2px rgba(36, 22, 29, 0.04);
+  --ds-elevation-2: 0 4px 12px rgba(36, 22, 29, 0.07), 0 2px 4px rgba(36, 22, 29, 0.05);
+  --ds-elevation-3: 0 8px 24px rgba(36, 22, 29, 0.08), 0 4px 8px rgba(36, 22, 29, 0.06);
+  --ds-elevation-4: 0 16px 40px rgba(36, 22, 29, 0.10), 0 8px 16px rgba(36, 22, 29, 0.08);
+  --ds-elevation-5: 0 24px 56px rgba(36, 22, 29, 0.12), 0 12px 24px rgba(36, 22, 29, 0.10);
+  --ds-elevation-inset: inset 0 2px 4px rgba(36, 22, 29, 0.06), inset 0 1px 2px rgba(36, 22, 29, 0.04);
+
+  /* ----------------------------------------------------------------
+     3D Inner Highlights — top-edge catches for dimensional surfaces
+     ---------------------------------------------------------------- */
+  --ds-highlight-subtle: inset 0 1px 0 rgba(255, 255, 255, 0.6);
+  --ds-highlight-medium: inset 0 1px 0 rgba(255, 255, 255, 0.8), inset 0 2px 4px rgba(255, 255, 255, 0.15);
+  --ds-highlight-strong: inset 0 1px 0 rgba(255, 255, 255, 0.9), inset 0 4px 8px rgba(255, 255, 255, 0.2);
+  --ds-highlight-glass: inset 0 1px 0 rgba(255, 255, 255, 0.4), inset 0 -1px 0 rgba(255, 255, 255, 0.1);
+
+  /* ----------------------------------------------------------------
+     3D Button Depth System
+     ---------------------------------------------------------------- */
+  --ds-btn-depth-rest: var(--ds-elevation-2);
+  --ds-btn-depth-hover: var(--ds-elevation-3);
+  --ds-btn-depth-pressed: var(--ds-elevation-1);
+  --ds-btn-depth-focus: 0 0 0 3px var(--ds-ring);
+  --ds-btn-highlight: var(--ds-highlight-medium);
+
+  /* ----------------------------------------------------------------
+     3D Card Depth System
+     ---------------------------------------------------------------- */
+  --ds-card-depth-rest: var(--ds-elevation-2);
+  --ds-card-depth-hover: var(--ds-elevation-4);
+  --ds-card-highlight: var(--ds-highlight-subtle);
+  --ds-card-border-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.3);
+
+  /* ----------------------------------------------------------------
+     3D Focus Ring with Depth
+     ---------------------------------------------------------------- */
+  --ds-focus-ring: 0 0 0 2px var(--ds-bg), 0 0 0 4px var(--ds-accent);
+  --ds-focus-ring-inset: inset 0 0 0 2px var(--ds-accent);
+
+  /* ----------------------------------------------------------------
+     Layered Gradients for 3D Surfaces
+     ---------------------------------------------------------------- */
+  --ds-gradient-surface: linear-gradient(180deg, rgba(255, 255, 255, 0.95) 0%, rgba(255, 255, 255, 0.85) 100%);
+  --ds-gradient-surface-hover: linear-gradient(180deg, rgba(255, 255, 255, 0.98) 0%, rgba(255, 255, 255, 0.90) 100%);
+  --ds-gradient-card: linear-gradient(180deg, rgba(255, 255, 255, 0.92) 0%, rgba(255, 255, 255, 0.78) 100%);
+  --ds-gradient-card-hover: linear-gradient(180deg, rgba(255, 255, 255, 0.95) 0%, rgba(255, 255, 255, 0.85) 100%);
+  --ds-gradient-button: linear-gradient(180deg, var(--ds-accent) 0%, var(--ds-accent-hover) 100%);
+  --ds-gradient-button-hover: linear-gradient(180deg, var(--ds-accent-hover) 0%, var(--ds-accent) 100%);
+  --ds-gradient-input: linear-gradient(180deg, rgba(255, 255, 255, 0.95) 0%, rgba(255, 255, 255, 0.85) 100%);
+  --ds-gradient-modal: linear-gradient(180deg, rgba(255, 255, 255, 0.96) 0%, rgba(255, 255, 255, 0.88) 100%);
+
+  /* ----------------------------------------------------------------
+     Motion Tokens for 3D Transitions
+     ---------------------------------------------------------------- */
+  --ds-motion-instant: 80ms cubic-bezier(0.2, 0, 0, 1);
+  --ds-motion-fast: 150ms cubic-bezier(0.2, 0, 0, 1);
+  --ds-motion-base: 200ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ds-motion-smooth: 280ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ds-motion-slow: 350ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ds-motion-spring: 400ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ds-motion-expo: 500ms cubic-bezier(0.19, 1, 0.22, 1);
+
+  /* Overlay / scrim used behind dialogs & media */
+  --ds-overlay: rgba(36, 22, 29, 0.35);
+  --ds-overlay-strong: rgba(36, 22, 29, 0.50);
+
+  /* Media-adjacent tokens (content is never recolored) */
+  --ds-media_bg: #000000;
+  --ds-on-media: #FFFFFF;
+  --ds-on-media-secondary: rgba(255, 255, 255, 0.80);
+  --ds-on-media-muted: rgba(255, 255, 255, 0.60);
+  --ds-scrim-bottom: linear-gradient(to top, rgba(0, 0, 0, 0.70) 0%, rgba(0, 0, 0, 0) 55%);
+  --ds-scrim-top: linear-gradient(to bottom, rgba(0, 0, 0, 0.65) 0%, rgba(0, 0, 0, 0) 55%);
+  --ds-text-shadow-media: 0 1px 4px rgba(0, 0, 0, 0.55);
+
+  /* Auth-specific aliases */
+  --ds-auth-glass: rgba(255, 255, 255, 0.90);
+  --ds-auth-glass-hover: rgba(255, 255, 255, 0.94);
+  --ds-auth-border: #E5E7EB;
+  --ds-auth-border-hover: #D1D5DB;
+  --ds-auth-gradient-primary: var(--ds-gradient-primary);
+  --ds-auth-gradient-radial: radial-gradient(ellipse 70% 60% at 50% 0%, rgba(232, 106, 146, 0.14) 0%, transparent 65%);
+  --ds-auth-gradient-radial-strong: radial-gradient(ellipse 50% 40% at 80% 10%, rgba(229, 169, 184, 0.10) 0%, transparent 60%);
+
+  /* ----------------------------------------------------------------
+     States (semantic)
+     ---------------------------------------------------------------- */
+  --ds-success: #8A9E8A;
+  --ds-success-foreground: #FFFFFF;
+  --ds-success-muted: rgba(138, 158, 138, 0.14);
+  --ds-warning: #D4A373;
+  --ds-warning-foreground: #FFFFFF;
+  --ds-warning-muted: rgba(212, 163, 115, 0.14);
+  --ds-error: #C44E52;
+  --ds-error-foreground: #FFFFFF;
+  --ds-error-muted: rgba(196, 78, 82, 0.14);
+  --ds-info: #7F8FA6;
+  --ds-info-foreground: #FFFFFF;
+  --ds-info-muted: rgba(127, 143, 166, 0.14);
+  /* Payment provider brand colors (used by wallet) */
+  --ds-khalti: #6C5CE7;
+  --ds-imepay: #1ABC9C;
+
+  /* ----------------------------------------------------------------
+     shadcn-style semantic aliases (mapped to --ds-*)
+     ---------------------------------------------------------------- */
+  --background: var(--ds-bg);
+  --foreground: var(--ds-text-primary);
+  --card: var(--ds-card);
+  --card-foreground: var(--ds-text-primary);
+  --popover: var(--ds-card-elevated);
+  --popover-foreground: var(--ds-text-primary);
+  --muted: var(--ds-bg-tertiary);
+  --muted-foreground: var(--ds-text-muted);
+  --primary: var(--ds-accent);
+  --primary-foreground: var(--ds-accent-foreground);
+  --secondary: var(--ds-bg-tertiary);
+  --secondary-foreground: var(--ds-text-primary);
+  --accent-color: var(--ds-accent);
+  --accent-foreground: var(--ds-accent-foreground);
+  --border-color: var(--ds-border);
+  --input-color: var(--ds-input);
+  --ring-color: var(--ds-ring);
+  --overlay: var(--ds-overlay);
+
+  /* ----------------------------------------------------------------
+     Radii — refined, softer corners
+     ---------------------------------------------------------------- */
+  --ds-radius-sm: 6px;
+  --ds-radius-md: 10px;
+  --ds-radius-lg: 14px;
+  --ds-radius-xl: 20px;
+  --ds-radius-2xl: 28px;
+  --ds-radius-pill: 9999px;
+  --ds-radius-tile: 10px;
+
+  /* ----------------------------------------------------------------
+     Transitions / Motion
+     ---------------------------------------------------------------- */
+  --ds-transition-fast: 120ms ease;
+  --ds-transition-base: 200ms ease;
+  --ds-transition-slow: 280ms ease;
+  --ds-transition-slower: 400ms ease;
+  --ds-ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --ds-ease-spring: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ds-ease-out-expo: cubic-bezier(0.19, 1, 0.22, 1);
+
+  /* ----------------------------------------------------------------
+     Layout / safe areas
+     ---------------------------------------------------------------- */
+  --ds-layout-max-width: 1200px;
+  --ds-layout-sidebar-width: 280px;
+  --ds-layout-header-height: 64px;
+  --ds-safe-top: env(safe-area-inset-top, 0px);
+  --ds-safe-right: env(safe-area-inset-right, 0px);
+  --ds-safe-bottom: env(safe-area-inset-bottom, 0px);
+  --ds-safe-left: env(safe-area-inset-left, 0px);
+  --ds-mobile-gutter: clamp(12px, 4vw, 20px);
+  --ds-mobile-nav-height: 96px;
+  --ds-mobile-nav-offset: 12px;
+  --ds-mobile-nav-space: calc(var(--ds-mobile-nav-height) + var(--ds-safe-bottom));
+  --ds-mobile-glass-blur: 18px;
+
+  /* ----------------------------------------------------------------
+     Theme transition toggle
+     ---------------------------------------------------------------- */
+  color-scheme: light;
+}
+
+/* ==========================================================================
+   CLEAN DARK PALETTE (dark-tinted variant)
+   ========================================================================== */
+html[data-theme="dark"] {
+  /* Backgrounds — TikTok-style near-black */
+  --ds-bg: #121212;
+  --ds-bg-secondary: #181818;
+  --ds-bg-tertiary: #1F1F23;
+  --ds-bg-sidebar: #121212;
+
+  /* Text — near-white */
+  --ds-text-primary: #F5F5F5;
+  --ds-text-secondary: #A8A8A8;
+  --ds-text-muted: #737373;
+  --ds-text-inverse: #FFFFFF;
+
+  /* Surfaces — faint translucent white layers */
+  --ds-surface: rgba(255, 255, 255, 0.06);
+  --ds-surface-hover: rgba(255, 255, 255, 0.10);
+  --ds-surface-elevated: rgba(255, 255, 255, 0.08);
+  --ds-surface-pressed: rgba(255, 255, 255, 0.12);
+  --ds-card: rgba(255, 255, 255, 0.05);
+  --ds-card-elevated: rgba(255, 255, 255, 0.07);
+
+  /* Shell / semantic surface aliases */
+  --ds-bg-elevated: var(--ds-surface-elevated);
+  --ds-bg-surface: var(--ds-surface);
+  --ds-bg-hover: rgba(242, 56, 104, 0.12);
+  --ds-bg-overlay: var(--ds-overlay);
+
+  /* Glass layers */
+  --ds-glass: rgba(255, 255, 255, 0.06);
+  --ds-glass-hover: rgba(255, 255, 255, 0.10);
+  --ds-glass-strong: rgba(28, 28, 30, 0.92);
+  --ds-glass-pressed: rgba(255, 255, 255, 0.18);
+
+  /* Borders / lines — dark charcoal borders */
+  --ds-border: #262626;
+  --ds-border-hover: #3A3A3A;
+  --ds-border-strong: #404040;
+  --ds-border-subtle: rgba(255, 255, 255, 0.08);
+  --ds-border-accent: rgba(242, 56, 104, 0.35);
+  --ds-border-focus: rgba(242, 56, 104, 0.55);
+  --ds-input: #14101C;
+  --ds-ring: rgba(242, 56, 104, 0.5);
+  --ds-focus-ring: 0 0 0 3px rgba(242, 56, 104, 0.3);
+
+  /* Accent roles — neon pink + cyan on dark */
+  --ds-accent: #F23868;
+  --ds-accent-hover: #FF5C9E;
+  --ds-accent-secondary: #FF8FAB;
+  --ds-accent-2: #25F4EE;
+  --ds-accent-2-hover: #7DF9FF;
+  --ds-accent-muted: rgba(242, 56, 104, 0.22);
+  --ds-accent-subtle: rgba(242, 56, 104, 0.12);
+  --ds-accent-border: rgba(242, 56, 104, 0.42);
+  --ds-accent-foreground: #FFFFFF;
+  --ds-accent-rgb: 242, 56, 104;
+  --ds-accent-2-rgb: 37, 244, 238;
+  --ds-accent-violet: #B388FF;
+  --ds-accent-violet-rgb: 179, 136, 255;
+
+  --ds-gradient-primary: linear-gradient(135deg, #F23868 0%, #FF5C9E 55%, #B388FF 100%);
+  --ds-gradient-secondary: linear-gradient(135deg, #FF8FAB 0%, #F23868 60%, #B388FF 100%);
+  --ds-gradient-radial: radial-gradient(ellipse at center, rgba(242, 56, 104, 0.24) 0%, transparent 70%);
+  --ds-gradient-radial-strong: radial-gradient(ellipse at center, rgba(242, 56, 104, 0.36) 0%, transparent 60%);
+  --ds-gradient-border: linear-gradient(135deg, rgba(242, 56, 104, 0.45) 0%, rgba(179, 136, 255, 0.35) 55%, rgba(37, 244, 238, 0.25) 100%);
+  --ds-gradient-text: linear-gradient(135deg, #F5F5F5 0%, #F23868 100%);
+  --ds-gradient-text-pink: linear-gradient(135deg, #FF8FAB 0%, #F23868 55%, #B388FF 100%);
+
+  --ds-ambient-1: radial-gradient(ellipse 60% 50% at 50% 0%, rgba(242, 56, 104, 0.12) 0%, transparent 70%);
+  --ds-ambient-2: radial-gradient(ellipse 40% 30% at 80% 20%, rgba(179, 136, 255, 0.08) 0%, transparent 60%);
+  --ds-ambient-3: radial-gradient(ellipse 30% 40% at 10% 80%, rgba(242, 56, 104, 0.06) 0%, transparent 60%);
+
+  --ds-shadow-lg: 0 8px 30px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.06);
+  --ds-shadow-glow: 0 0 40px rgba(242, 56, 104, 0.18);
+  --ds-shadow-glow-strong: 0 0 60px rgba(242, 56, 104, 0.28);
+
+  /* ----------------------------------------------------------------
+     3D Elevation System — dark theme
+     ---------------------------------------------------------------- */
+  --ds-elevation-1: 0 1px 3px rgba(0, 0, 0, 0.3), 0 1px 2px rgba(0, 0, 0, 0.2);
+  --ds-elevation-2: 0 4px 12px rgba(0, 0, 0, 0.35), 0 2px 4px rgba(0, 0, 0, 0.25);
+  --ds-elevation-3: 0 8px 24px rgba(0, 0, 0, 0.4), 0 4px 8px rgba(0, 0, 0, 0.3);
+  --ds-elevation-4: 0 16px 40px rgba(0, 0, 0, 0.45), 0 8px 16px rgba(0, 0, 0, 0.35);
+  --ds-elevation-5: 0 24px 56px rgba(0, 0, 0, 0.5), 0 12px 24px rgba(0, 0, 0, 0.4);
+  --ds-elevation-inset: inset 0 2px 4px rgba(0, 0, 0, 0.35), inset 0 1px 2px rgba(0, 0, 0, 0.25);
+
+  /* ----------------------------------------------------------------
+     3D Inner Highlights — dark theme
+     ---------------------------------------------------------------- */
+  --ds-highlight-subtle: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  --ds-highlight-medium: inset 0 1px 0 rgba(255, 255, 255, 0.18), inset 0 2px 4px rgba(255, 255, 255, 0.08);
+  --ds-highlight-strong: inset 0 1px 0 rgba(255, 255, 255, 0.25), inset 0 4px 8px rgba(255, 255, 255, 0.12);
+  --ds-highlight-glass: inset 0 1px 0 rgba(255, 255, 255, 0.1), inset 0 -1px 0 rgba(0, 0, 0, 0.2);
+
+  /* ----------------------------------------------------------------
+     3D Button Depth System — dark theme
+     ---------------------------------------------------------------- */
+  --ds-btn-depth-rest: var(--ds-elevation-2);
+  --ds-btn-depth-hover: var(--ds-elevation-3);
+  --ds-btn-depth-pressed: var(--ds-elevation-1);
+  --ds-btn-depth-focus: 0 0 0 3px var(--ds-ring);
+  --ds-btn-highlight: var(--ds-highlight-medium);
+  --ds-btn-depth: var(--ds-elevation-2);
+  --ds-btn-depth-hover: var(--ds-elevation-3);
+
+  /* ----------------------------------------------------------------
+     3D Card Depth System — dark theme
+     ---------------------------------------------------------------- */
+  --ds-card-depth-rest: var(--ds-elevation-2);
+  --ds-card-depth-hover: var(--ds-elevation-4);
+  --ds-card-highlight: var(--ds-highlight-subtle);
+  --ds-card-border-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+
+  /* ----------------------------------------------------------------
+     3D Focus Ring with Depth — dark theme
+     ---------------------------------------------------------------- */
+  --ds-focus-ring: 0 0 0 2px var(--ds-bg), 0 0 0 4px var(--ds-accent);
+  --ds-focus-ring-inset: inset 0 0 0 2px var(--ds-accent);
+
+  /* ----------------------------------------------------------------
+     Layered Gradients for 3D Surfaces — dark theme
+     ---------------------------------------------------------------- */
+  --ds-gradient-surface: linear-gradient(180deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.04) 100%);
+  --ds-gradient-surface-hover: linear-gradient(180deg, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0.06) 100%);
+  --ds-gradient-card: linear-gradient(180deg, rgba(255, 255, 255, 0.07) 0%, rgba(255, 255, 255, 0.03) 100%);
+  --ds-gradient-card-hover: linear-gradient(180deg, rgba(255, 255, 255, 0.1) 0%, rgba(255, 255, 255, 0.05) 100%);
+  --ds-gradient-button: linear-gradient(180deg, var(--ds-accent) 0%, var(--ds-accent-hover) 100%);
+  --ds-gradient-button-hover: linear-gradient(180deg, var(--ds-accent-hover) 0%, var(--ds-accent) 100%);
+  --ds-gradient-input: linear-gradient(180deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.04) 100%);
+  --ds-gradient-modal: linear-gradient(180deg, rgba(255, 255, 255, 0.1) 0%, rgba(255, 255, 255, 0.05) 100%);
+
+  /* ----------------------------------------------------------------
+     Motion Tokens for 3D Transitions
+     ---------------------------------------------------------------- */
+  --ds-motion-instant: 80ms cubic-bezier(0.2, 0, 0, 1);
+  --ds-motion-fast: 150ms cubic-bezier(0.2, 0, 0, 1);
+  --ds-motion-base: 200ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ds-motion-smooth: 280ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ds-motion-slow: 350ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ds-motion-spring: 400ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ds-motion-expo: 500ms cubic-bezier(0.19, 1, 0.22, 1);
+
+  --ds-overlay: rgba(0, 0, 0, 0.55);
+  --ds-overlay-strong: rgba(0, 0, 0, 0.75);
+
+  --ds-auth-glass: rgba(255, 255, 255, 0.08);
+  --ds-auth-glass-hover: rgba(255, 255, 255, 0.12);
+  --ds-auth-border: #262626;
+  --ds-auth-border-hover: #3A3A3A;
+  --ds-auth-gradient-primary: var(--ds-gradient-primary);
+  --ds-auth-gradient-radial: radial-gradient(ellipse 70% 60% at 50% 0%, rgba(242, 56, 104, 0.12) 0%, transparent 65%);
+  --ds-auth-gradient-radial-strong: radial-gradient(ellipse 50% 40% at 80% 10%, rgba(179, 136, 255, 0.1) 0%, transparent 60%);
+
+  color-scheme: dark;
+}
+
+/* ==========================================================================
+   GOLDEN ROSE PALETTE (pink-tinted variant)
+   ========================================================================== */
+html[data-theme="pink"] {
+  /* Backgrounds — warm golden cream */
+  --ds-bg: #FDF8F1;
+  --ds-bg-secondary: #FBF3E8;
+  --ds-bg-tertiary: #F6EBDC;
+  --ds-bg-sidebar: #FDF8F1;
+
+  /* Text — warm brown-rose */
+  --ds-text-primary: #4A2E23;
+  --ds-text-secondary: #6E4C3E;
+  --ds-text-muted: #947162;
+  --ds-text-inverse: #FFFDF9;
+
+  /* Surfaces — layered warm cream glass */
+  --ds-surface: rgba(255, 251, 245, 0.78);
+  --ds-surface-hover: rgba(255, 251, 245, 0.86);
+  --ds-surface-elevated: rgba(255, 251, 245, 0.90);
+  --ds-surface-pressed: rgba(255, 248, 241, 0.97);
+  --ds-card: rgba(255, 251, 245, 0.82);
+  --ds-card-elevated: rgba(255, 251, 245, 0.90);
+
+  /* Shell / semantic surface aliases */
+  --ds-bg-elevated: var(--ds-surface-elevated);
+  --ds-bg-surface: var(--ds-surface);
+  --ds-bg-hover: rgba(192, 138, 94, 0.10);
+  --ds-bg-overlay: var(--ds-overlay);
+
+  /* Glass layers — warm cream glass with backdrop blur */
+  --ds-glass: rgba(255, 251, 245, 0.82);
+  --ds-glass-hover: rgba(255, 251, 245, 0.90);
+  --ds-glass-strong: rgba(255, 251, 245, 0.94);
+  --ds-glass-pressed: rgba(255, 248, 241, 0.97);
+
+  /* Borders / lines — warm golden-rose borders */
+  --ds-border: #E8D4C0;
+  --ds-border-hover: #E0C9B2;
+  --ds-border-strong: #D9C0A6;
+  --ds-border-subtle: rgba(232, 212, 192, 0.75);
+  --ds-border-accent: rgba(192, 138, 94, 0.38);
+  --ds-border-focus: rgba(192, 138, 94, 0.55);
+  --ds-input: #F6EBDC;
+  --ds-ring: rgba(192, 138, 94, 0.40);
+  --ds-focus-ring: 0 0 0 3px rgba(192, 138, 94, 0.22);
+
+  /* Accent roles — pure golden rose */
+  --ds-accent: #C08A5E;
+  --ds-accent-hover: #A66E4E;
+  --ds-accent-secondary: #E8B98C;
+  --ds-accent-2: #D4A97A;
+  --ds-accent-2-hover: #E8B98C;
+  --ds-accent-muted: rgba(192, 138, 94, 0.22);
+  --ds-accent-subtle: rgba(192, 138, 94, 0.14);
+  --ds-accent-border: rgba(192, 138, 94, 0.38);
+  --ds-accent-foreground: #FFFFFF;
+  --ds-accent-rgb: 192, 138, 94;
+  --ds-accent-2-rgb: 212, 169, 122;
+
+  --ds-gradient-primary: linear-gradient(135deg, #C08A5E 0%, #A66E4E 100%);
+  --ds-gradient-secondary: linear-gradient(135deg, #E8B98C 0%, #C08A5E 100%);
+  --ds-gradient-radial: radial-gradient(ellipse at center, rgba(192, 138, 94, 0.18) 0%, transparent 70%);
+  --ds-gradient-radial-strong: radial-gradient(ellipse at center, rgba(192, 138, 94, 0.28) 0%, transparent 60%);
+  --ds-gradient-border: linear-gradient(135deg, rgba(192, 138, 94, 0.38) 0%, rgba(212, 169, 122, 0.22) 100%);
+  --ds-gradient-text: linear-gradient(135deg, #D4A97A 0%, #C08A5E 100%);
+  --ds-gradient-text-pink: linear-gradient(135deg, #D4A97A 0%, #A66E4E 100%);
+
+  --ds-ambient-1: radial-gradient(ellipse 60% 50% at 50% 0%, rgba(192, 138, 94, 0.14) 0%, transparent 70%);
+  --ds-ambient-2: radial-gradient(ellipse 40% 30% at 80% 20%, rgba(212, 169, 122, 0.10) 0%, transparent 60%);
+  --ds-ambient-3: radial-gradient(ellipse 30% 40% at 10% 80%, rgba(192, 138, 94, 0.08) 0%, transparent 60%);
+
+  --ds-shadow-sm: 0 1px 2px rgba(74, 46, 35, 0.05), 0 2px 8px rgba(74, 46, 35, 0.04);
+  --ds-shadow-md: 0 4px 16px rgba(74, 46, 35, 0.06);
+  --ds-shadow-lg: 0 8px 30px rgba(159, 112, 91, 0.10), 0 0 0 1px rgba(232, 212, 192, 0.40);
+  --ds-shadow-glow: 0 0 40px rgba(192, 138, 94, 0.14);
+  --ds-shadow-glow-strong: 0 0 60px rgba(192, 138, 94, 0.20);
+
+  /* ----------------------------------------------------------------
+     3D Elevation System — pink/golden rose theme
+     ---------------------------------------------------------------- */
+  --ds-elevation-1: 0 1px 3px rgba(74, 46, 35, 0.06), 0 1px 2px rgba(74, 46, 35, 0.04);
+  --ds-elevation-2: 0 4px 12px rgba(74, 46, 35, 0.08), 0 2px 4px rgba(74, 46, 35, 0.06);
+  --ds-elevation-3: 0 8px 24px rgba(74, 46, 35, 0.10), 0 4px 8px rgba(74, 46, 35, 0.08);
+  --ds-elevation-4: 0 16px 40px rgba(159, 112, 91, 0.12), 0 8px 16px rgba(159, 112, 91, 0.10);
+  --ds-elevation-5: 0 24px 56px rgba(159, 112, 91, 0.14), 0 12px 24px rgba(159, 112, 91, 0.12);
+  --ds-elevation-inset: inset 0 2px 4px rgba(74, 46, 35, 0.06), inset 0 1px 2px rgba(74, 46, 35, 0.04);
+
+  /* ----------------------------------------------------------------
+     3D Inner Highlights — pink/golden rose theme
+     ---------------------------------------------------------------- */
+  --ds-highlight-subtle: inset 0 1px 0 rgba(255, 251, 245, 0.8);
+  --ds-highlight-medium: inset 0 1px 0 rgba(255, 251, 245, 0.9), inset 0 2px 4px rgba(255, 251, 245, 0.2);
+  --ds-highlight-strong: inset 0 1px 0 rgba(255, 251, 245, 0.95), inset 0 4px 8px rgba(255, 251, 245, 0.25);
+  --ds-highlight-glass: inset 0 1px 0 rgba(255, 251, 245, 0.5), inset 0 -1px 0 rgba(255, 248, 241, 0.15);
+
+  /* ----------------------------------------------------------------
+     3D Button Depth System — pink/golden rose theme
+     ---------------------------------------------------------------- */
+  --ds-btn-depth-rest: var(--ds-elevation-2);
+  --ds-btn-depth-hover: var(--ds-elevation-3);
+  --ds-btn-depth-pressed: var(--ds-elevation-1);
+  --ds-btn-depth-focus: 0 0 0 3px var(--ds-ring);
+  --ds-btn-highlight: var(--ds-highlight-medium);
+  --ds-btn-depth: var(--ds-elevation-2);
+  --ds-btn-depth-hover: var(--ds-elevation-3);
+
+  /* ----------------------------------------------------------------
+     3D Card Depth System — pink/golden rose theme
+     ---------------------------------------------------------------- */
+  --ds-card-depth-rest: var(--ds-elevation-2);
+  --ds-card-depth-hover: var(--ds-elevation-4);
+  --ds-card-highlight: var(--ds-highlight-subtle);
+  --ds-card-border-highlight: inset 0 1px 0 rgba(255, 251, 245, 0.4);
+
+  /* ----------------------------------------------------------------
+     3D Focus Ring with Depth — pink/golden rose theme
+     ---------------------------------------------------------------- */
+  --ds-focus-ring: 0 0 0 2px var(--ds-bg), 0 0 0 4px var(--ds-accent);
+  --ds-focus-ring-inset: inset 0 0 0 2px var(--ds-accent);
+
+  /* ----------------------------------------------------------------
+     Layered Gradients for 3D Surfaces — pink/golden rose theme
+     ---------------------------------------------------------------- */
+  --ds-gradient-surface: linear-gradient(180deg, rgba(255, 251, 245, 0.95) 0%, rgba(255, 251, 245, 0.85) 100%);
+  --ds-gradient-surface-hover: linear-gradient(180deg, rgba(255, 251, 245, 0.98) 0%, rgba(255, 251, 245, 0.90) 100%);
+  --ds-gradient-card: linear-gradient(180deg, rgba(255, 251, 245, 0.92) 0%, rgba(255, 251, 245, 0.78) 100%);
+  --ds-gradient-card-hover: linear-gradient(180deg, rgba(255, 251, 245, 0.95) 0%, rgba(255, 251, 245, 0.85) 100%);
+  --ds-gradient-button: linear-gradient(180deg, var(--ds-accent) 0%, var(--ds-accent-hover) 100%);
+  --ds-gradient-button-hover: linear-gradient(180deg, var(--ds-accent-hover) 0%, var(--ds-accent) 100%);
+  --ds-gradient-input: linear-gradient(180deg, rgba(255, 251, 245, 0.95) 0%, rgba(255, 251, 245, 0.85) 100%);
+  --ds-gradient-modal: linear-gradient(180deg, rgba(255, 251, 245, 0.96) 0%, rgba(255, 251, 245, 0.88) 100%);
+
+  /* ----------------------------------------------------------------
+     Motion Tokens for 3D Transitions
+     ---------------------------------------------------------------- */
+  --ds-motion-instant: 80ms cubic-bezier(0.2, 0, 0, 1);
+  --ds-motion-fast: 150ms cubic-bezier(0.2, 0, 0, 1);
+  --ds-motion-base: 200ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ds-motion-smooth: 280ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ds-motion-slow: 350ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ds-motion-spring: 400ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ds-motion-expo: 500ms cubic-bezier(0.19, 1, 0.22, 1);
+
+  --ds-overlay: rgba(74, 46, 35, 0.30);
+  --ds-overlay-strong: rgba(74, 46, 35, 0.45);
+
+  --ds-auth-glass: rgba(255, 251, 245, 0.76);
+  --ds-auth-glass-hover: rgba(255, 251, 245, 0.84);
+  --ds-auth-border: #E8D4C0;
+  --ds-auth-border-hover: #D9C0A6;
+  --ds-auth-gradient-primary: var(--ds-gradient-primary);
+  --ds-auth-gradient-radial: radial-gradient(ellipse 70% 60% at 50% 0%, rgba(192, 138, 94, 0.14) 0%, transparent 65%);
+  --ds-auth-gradient-radial-strong: radial-gradient(ellipse 50% 40% at 80% 10%, rgba(212, 169, 122, 0.10) 0%, transparent 60%);
+
+  color-scheme: light;
+}
+
+/* ----------------------------------------------------------------
+   ELEMENT-LEVEL TINT TOKENS  (--tint-*)
+   ---------------------------------------------------------------- */
+:root {
+  /* Brand */
+  --tint-accent: var(--ds-accent);
+  --tint-accent-hover: var(--ds-accent-hover);
+  --tint-accent-secondary: var(--ds-accent-secondary);
+
+  /* Buttons — primary */
+  --tint-btn-primary-bg: var(--ds-accent);
+  --tint-btn-primary-text: #FFFFFF;
+  --tint-btn-primary-border: transparent;
+  --tint-btn-primary-hover: var(--ds-accent-hover);
+  --tint-btn-primary-active: var(--ds-accent-hover);
+  /* Buttons — secondary */
+  --tint-btn-secondary-bg: var(--ds-card-elevated);
+  --tint-btn-secondary-text: var(--ds-text-primary);
+  --tint-btn-secondary-border: var(--ds-border);
+  --tint-btn-secondary-hover: var(--ds-surface-hover);
+  /* Buttons — disabled / focus */
+  --tint-btn-disabled-bg: var(--ds-bg-tertiary);
+  --tint-btn-disabled-text: var(--ds-text-muted);
+  --tint-btn-focus-ring: var(--ds-ring);
+
+  /* Social — Like */
+  --tint-like-default: var(--ds-text-secondary);
+  --tint-like-hover: var(--ds-accent);
+  --tint-like-active: var(--ds-accent);
+  --tint-like-active-bg: rgba(232, 106, 146, 0.18);
+  --tint-like-count: var(--ds-text-secondary);
+  /* Social — Comment */
+  --tint-comment-default: var(--ds-text-secondary);
+  --tint-comment-hover: var(--ds-accent);
+  --tint-comment-active: var(--ds-accent);
+  --tint-comment-bg: transparent;
+  --tint-comment-count: var(--ds-text-secondary);
+  /* Social — Share */
+  --tint-share-default: var(--ds-text-secondary);
+  --tint-share-hover: var(--ds-accent);
+  --tint-share-active: var(--ds-accent);
+  --tint-share-bg: transparent;
+  --tint-share-count: var(--ds-text-secondary);
+  /* Social — Save */
+  --tint-save-default: var(--ds-text-secondary);
+  --tint-save-hover: var(--ds-accent);
+  --tint-save-active: var(--ds-accent-2);
+  --tint-save-active-bg: rgba(229, 169, 184, 0.18);
+  --tint-save-count: var(--ds-text-secondary);
+  /* Social — Follow */
+  --tint-follow-bg: var(--ds-accent);
+  --tint-follow-text: #FFFFFF;
+  --tint-follow-hover: var(--ds-accent-hover);
+  --tint-follow-following-bg: var(--ds-surface-hover);
+  --tint-follow-following-text: var(--ds-text-primary);
+  --tint-follow-border: var(--ds-accent);
+
+  /* Navigation */
+  --tint-nav-icon: var(--ds-text-secondary);
+  --tint-nav-text: var(--ds-text-secondary);
+  --tint-nav-icon-hover: var(--ds-text-primary);
+  --tint-nav-text-hover: var(--ds-text-primary);
+  --tint-nav-bg-hover: var(--ds-bg-tertiary);
+  --tint-nav-icon-active: var(--ds-accent);
+  --tint-nav-text-active: var(--ds-accent);
+  --tint-nav-bg-active: var(--ds-accent-subtle);
+  --tint-nav-indicator: var(--ds-accent);
+  --tint-nav-badge: var(--ds-accent);
+
+  /* Surfaces */
+  --tint-app-bg: var(--ds-bg);
+  --tint-sidebar-bg: var(--ds-bg-sidebar);
+  --tint-header-bg: var(--ds-bg);
+  --tint-card-bg: var(--ds-card);
+  --tint-card-elevated-bg: var(--ds-card-elevated);
+  --tint-modal-bg: var(--ds-card-elevated);
+  --tint-dropdown-bg: var(--ds-card-elevated);
+  --tint-glass-bg: var(--ds-glass);
+  --tint-border: var(--ds-border);
+  --tint-divider: var(--ds-border);
+
+  /* Inputs */
+  --tint-input-bg: var(--ds-input);
+  --tint-input-text: var(--ds-text-primary);
+  --tint-input-placeholder: var(--ds-text-muted);
+  --tint-input-border: var(--ds-border);
+  --tint-input-border-hover: var(--ds-border-hover);
+  --tint-input-border-focus: var(--ds-accent);
+  --tint-input-ring: var(--ds-ring);
+  --tint-input-border-error: var(--ds-error);
+  --tint-input-border-success: var(--ds-success);
+  --tint-input-disabled-bg: var(--ds-bg-tertiary);
+
+  /* Typography */
+  --tint-text-primary: var(--ds-text-primary);
+  --tint-text-secondary: var(--ds-text-secondary);
+  --tint-text-muted: var(--ds-text-muted);
+  --tint-text-link: var(--ds-accent);
+  --tint-text-link-hover: var(--ds-accent-hover);
+  --tint-text-heading: var(--ds-text-primary);
+  --tint-text-caption: var(--ds-text-muted);
+  --tint-text-disabled: var(--ds-text-muted);
+
+  /* Badges & indicators */
+  --tint-badge-verified: var(--ds-accent-secondary);
+  --tint-badge-live: var(--ds-accent);
+  --tint-badge-online: var(--ds-success);
+  --tint-badge-notification: var(--ds-accent);
+  --tint-badge-success: var(--ds-success);
+  --tint-badge-warning: var(--ds-warning);
+  --tint-badge-error: var(--ds-error);
+  --tint-badge-info: var(--ds-info);
+
+  /* Media controls */
+  --tint-media-play: var(--ds-on-media);
+  --tint-media-pause: var(--ds-on-media);
+  --tint-media-volume: var(--ds-on-media);
+  --tint-media-fullscreen: var(--ds-on-media);
+  --tint-media-track: rgba(255, 255, 255, 0.30);
+  --tint-media-fill: var(--ds-accent);
+  --tint-media-control-bg: rgba(0, 0, 0, 0.35);
+  --tint-media-active: var(--ds-accent);
+  --tint-media-sound: var(--ds-on-media-secondary);
+
+  /* Advanced — semantic states + provider marks */
+  --tint-state-success: var(--ds-success);
+  --tint-state-warning: var(--ds-warning);
+  --tint-state-error: var(--ds-error);
+  --tint-state-info: var(--ds-info);
+  --tint-overlay: var(--ds-overlay);
+  --tint-khalti: var(--ds-khalti);
+  --tint-imepay: var(--ds-imepay);
+
+  /* Per-page density scale */
+  --ds-density: 1;
+  --ds-space-1: 6px;
+  --ds-space-2: 10px;
+  --ds-space-3: 14px;
+  --ds-space-4: 20px;
+  --ds-space-6: 30px;
+  --ds-section-gap: 28px;
+  --ds-card-pad: 18px;
+}
+
+/* Literal defaults for dark theme */
+html[data-theme="dark"] {
+  --tint-accent: #F23868;
+  --tint-accent-hover: #FF5C9E;
+  --tint-accent-secondary: #FF8FAB;
+  --tint-like-active-bg: rgba(242, 56, 104, 0.22);
+  --tint-save-active-bg: rgba(37, 244, 238, 0.22);
+}
+
+/* Literal defaults for pink theme */
+html[data-theme="pink"] {
+  --tint-accent: #C08A5E;
+  --tint-accent-hover: #A66E4E;
+  --tint-accent-secondary: #E8B98C;
+  --tint-like-active-bg: rgba(192, 138, 94, 0.22);
+  --tint-save-active-bg: rgba(212, 169, 122, 0.22);
+}

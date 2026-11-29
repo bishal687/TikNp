@@ -1,0 +1,33 @@
+﻿apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ../../base
+namePrefix: prod-
+commonLabels:
+  environment: production
+patches:
+  - target:
+      kind: Deployment
+      name: tiknp-backend
+    patch: |-
+      - op: replace
+        path: /spec/replicas
+        value: 3
+      - op: replace
+        path: /spec/template/spec/containers/0/resources/requests/cpu
+        value: 250m
+      - op: replace
+        path: /spec/template/spec/containers/0/resources/limits/cpu
+        value: 2000m
+      - op: replace
+        path: /spec/template/spec/containers/0/resources/limits/memory
+        value: 1Gi
+  - target:
+      kind: ConfigMap
+      name: tiknp-backend-config
+    patch: |-
+      - op: replace
+        path: /data/CORS_ORIGINS
+        value: "https://REPLACE_WITH_PRODUCTION_DOMAIN"
+# Production MUST: external secrets, TLS ingress, UDP-capable LB for WebRTC/TURN, PDBs, HPA/custom metrics,
+# separate node pools, and no dev credentials. Do not apply without environment-specific review.

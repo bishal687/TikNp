@@ -1,0 +1,231 @@
+services:
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: tiknp-backend
+    ports:
+      - "3001:3001"
+    environment:
+      - DATABASE_URL=postgresql://tiknp:tiknp_password@postgres:5432/tiknp
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+      - REDIS_PASSWORD=tiknp_redis_password
+      - NODE_ENV=development
+      - PORT=3001
+      - API_PREFIX=api/v1
+      - CORS_ORIGINS=http://localhost:5173,http://localhost:3000,http://localhost:5174
+      - STORAGE_ENDPOINT=http://minio:9000
+      - STORAGE_PUBLIC_ENDPOINT=${STORAGE_PUBLIC_ENDPOINT:-http://localhost:9000}
+      - STORAGE_BUCKET=tiknp
+      - STORAGE_ACCESS_KEY=minioadmin
+      - STORAGE_SECRET_KEY=minioadmin
+      - STORAGE_REGION=us-east-1
+      - ADMIN_USER_IDS=259
+      # MediaMTX integration
+      - MEDIAMTX_ENABLED=true
+      - MEDIAMTX_API_URL=http://mediamtx:9997
+      - MEDIAMTX_API_USERNAME=
+      - MEDIAMTX_API_PASSWORD=
+      - MEDIAMTX_METRICS_URL=http://mediamtx:9998/metrics
+      - MEDIAMTX_REQUEST_TIMEOUT_MS=1000
+      - MEDIAMTX_PUBLIC_WEBRTC_BASE_URL=http://localhost:8889
+      - MEDIAMTX_PUBLIC_HLS_BASE_URL=http://localhost:8888
+      - MEDIAMTX_PUBLIC_PLAYBACK_BASE_URL=
+      - MEDIAMTX_PUBLISH_BASE_URL=http://localhost:8889
+      - MEDIAMTX_EXTERNAL_AUTH_ENABLED=true
+      - JWT_ACCESS_SECRET=${JWT_ACCESS_SECRET:?JWT_ACCESS_SECRET required}
+      - JWT_REFRESH_SECRET=${JWT_REFRESH_SECRET:?JWT_REFRESH_SECRET required}
+      - MEDIAMTX_EXTERNAL_AUTH_URL=http://backend:3001/api/v1/internal/live/mediamtx/auth
+      - MEDIAMTX_HOOK_SECRET=${MEDIAMTX_HOOK_SECRET:-}
+      - MEDIAMTX_ALLOW_INSECURE_HOOK_IN_DEV=true
+      - MEDIAMTX_STUN_URLS=stun:stun.l.google.com:19302
+    volumes:
+      - ./backend/src:/app/src
+      - ./backend/node_modules:/app/node_modules
+      - ./backend/package.json:/app/package.json
+      - ./backend/tsconfig.json:/app/tsconfig.json
+      - ./backend/nest-cli.json:/app/nest-cli.json
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - tiknp-network
+    command: ["sh", "-c", "npm run build && exec node dist/main"]
+    healthcheck:
+      test: ["CMD", "node", "-e", "require('http').get('http://localhost:3001/api/v1/health', (r) => { if (r.statusCode === 200) process.exit(0); else process.exit(1); }).on('error', () => process.exit(1))"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 10s
+    restart: unless-stopped
+
+  postgres:
+    image: postgres:16-alpine
+    container_name: tiknp-postgres
+    ports:
+      - "5432:5432"
+    env_file:
+      - .env
+    environment:
+      - POSTGRES_DB=tiknp
+      - POSTGRES_USER=tiknp
+      - POSTGRES_PASSWORD=tiknp_password
+      - PGDATA=/var/lib/postgresql/data/pgdata
+    volumes:
+      - tiknp_postgres_data:/var/lib/postgresql/data
+    networks:
+      - tiknp-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U tiknp -d tiknp"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    container_name: tiknp-redis
+    ports:
+      - "6379:6379"
+    command: redis-server --appendonly yes --requirepass tiknp_redis_password
+    environment:
+      - REDIS_PASSWORD=tiknp_redis_password
+    volumes:
+      - tiknp_redis_data:/data
+    networks:
+      - tiknp-network
+    healthcheck:
+      test: ["CMD", "redis-cli", "-a", "tiknp_redis_password", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    restart: unless-stopped
+
+  minio:
+    image: minio/minio:RELEASE.2023-06-18T00-12-20Z
+    container_name: tiknp-minio
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    environment:
+      - MINIO_ROOT_USER=minioadmin
+      - MINIO_ROOT_PASSWORD=minioadmin
+    volumes:
+      - tiknp_minio_data:/data
+    networks:
+      - tiknp-network
+    command: server /data --console-address ":9001"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:9000/minio/health/live"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    restart: unless-stopped
+
+  mediamtx:
+    build:
+      context: ./infrastructure/docker/mediamtx
+      dockerfile: Dockerfile
+    image: tiknp-mediamtx:1.21.3-foundation
+    container_name: tiknp-mediamtx
+    init: true
+    restart: unless-stopped
+    environment:
+      - MEDIAMTX_HOOK_SECRET=${MEDIAMTX_HOOK_SECRET:-}
+      - MEDIAMTX_WEBRTC_ADDITIONAL_HOSTS=${MEDIAMTX_WEBRTC_ADDITIONAL_HOSTS:-localhost}
+    volumes:
+      - ./infrastructure/docker/mediamtx/mediamtx.yml:/config/mediamtx.yml:ro
+      - mediamtx_recordings:/var/lib/mediamtx
+    ports:
+      # Public media ports (dev defaults). Restrict/firewall in higher envs.
+      - "${MEDIAMTX_WEBRTC_HTTP_PORT:-8889}:8889/tcp"
+      - "${MEDIAMTX_WEBRTC_UDP_PORT:-8189}:8189/udp"
+      - "${MEDIAMTX_HLS_PORT:-8888}:8888/tcp"
+      - "${MEDIAMTX_RTSP_PORT:-8554}:8554/tcp"
+      # API/metrics are internal only; backend reaches them over the Docker network.
+      - "127.0.0.1:${MEDIAMTX_API_PORT:-9997}:9997/tcp"
+      - "127.0.0.1:${MEDIAMTX_METRICS_PORT:-9998}:9998/tcp"
+    networks:
+      - tiknp-network
+    depends_on:
+      backend:
+        condition: service_healthy
+      mediamtx-auth-proxy:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:9997/v3/config/global/get"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+    security_opt:
+      - no-new-privileges:true
+    stop_grace_period: 60s
+
+  mediamtx-auth-proxy:
+    image: node:24-alpine
+    container_name: tiknp-mediamtx-auth-proxy
+    init: true
+    restart: unless-stopped
+    command: ["node", "/etc/tiknp/auth-proxy.cjs"]
+    environment:
+      - MEDIAMTX_HOOK_SECRET=${MEDIAMTX_HOOK_SECRET:-}
+      - MEDIAMTX_AUTH_UPSTREAM_URL=${MEDIAMTX_AUTH_UPSTREAM_URL:-http://host.docker.internal:3001/api/v1/internal/live/mediamtx/auth}
+    volumes:
+      - ./infrastructure/docker/mediamtx/auth-proxy.cjs:/etc/tiknp/auth-proxy.cjs:ro
+    networks:
+      - tiknp-network
+    depends_on:
+      backend:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3002/healthz').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 5s
+    security_opt:
+      - no-new-privileges:true
+    read_only: true
+    tmpfs:
+      - /tmp
+
+  # Optional local coturn placeholder (profile). Requires correct networking/certs/credentials for real WebRTC.
+  coturn:
+    image: coturn/coturn:4.6.3-alpine
+    container_name: tiknp-coturn
+    profiles: ["turn"]
+    restart: unless-stopped
+    command:
+      - "-n"
+      - "--log-file=stdout"
+      - "--listening-port=3478"
+      - "--fingerprint"
+      - "--lt-cred-mech"
+      - "--realm=${TURN_REALM:-tiknp.local}"
+      - "--user=${TURN_USERNAME:-change-me}:${TURN_PASSWORD:-change-me}"
+      - "--no-cli"
+    ports:
+      - "${TURN_PORT:-3478}:3478/tcp"
+      - "${TURN_PORT:-3478}:3478/udp"
+    networks:
+      - tiknp-network
+    security_opt:
+      - no-new-privileges:true
+
+networks:
+  tiknp-network:
+    driver: bridge
+
+volumes:
+  tiknp_postgres_data:
+  tiknp_redis_data:
+  tiknp_minio_data:
+  mediamtx_recordings:
+    name: tiknp_mediamtx_recordings

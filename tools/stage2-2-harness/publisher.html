@@ -1,0 +1,219 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Stage2.2 Publisher Harness</title></head>
+<body>
+<pre id="log">starting publisher harness...</pre>
+<script src="https://cdn.socket.io/4.8.4/socket.io.min.js"></script>
+<script>
+(function () {
+  const TRANSPORT_SECRET_KEYS = new Set(['token', 'authToken', 'access_token', 'refresh_token', 'password', 'secret', 'authorization']);
+  const DISPLAY_SECRET_KEYS = new Set([...TRANSPORT_SECRET_KEYS, 'sessionId', 'viewerSessionId']);
+  function mapObject(obj, secretKeys) {
+    if (Array.isArray(obj)) return obj.map(item => mapObject(item, secretKeys));
+    if (!obj || typeof obj !== 'object') return typeof obj === 'string' && obj.length > 500 ? obj.slice(0, 500) + '...[truncated]' : obj;
+    const out = {};
+    for (const [key, value] of Object.entries(obj)) out[key] = secretKeys.has(key) ? '[REDACTED]' : mapObject(value, secretKeys);
+    return out;
+  }
+  const logEl = document.getElementById('log');
+  const harnessRole = new URLSearchParams(window.location.search).get('role') || 'publisher';
+  window.__harnessRole = harnessRole;
+  window.__harnessPage = window.location.pathname;
+  const log = (obj) => {
+    const payload = mapObject({ role: harnessRole, ...obj }, TRANSPORT_SECRET_KEYS);
+    try { logEl.textContent += '\n' + JSON.stringify(mapObject(payload, DISPLAY_SECRET_KEYS)); } catch (e) {}
+    return fetch('/result', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) })
+      .then(response => { if (!response.ok) throw new Error('result_rejected'); })
+      .catch(() => {});
+  };
+
+  let pc = null;
+  let stream = null;
+  let resourceUrl = null;
+  let socket = null;
+  let statsTimer = null;
+  let gateTimer = null;
+  let stopPromise = null;
+  const socketGates = { connected: false, roomJoined: false, snapshotReceived: false };
+
+  function waitForIceGathering(peer) {
+    if (peer.iceGatheringState === 'complete') return Promise.resolve();
+    return new Promise(resolve => {
+      const check = () => {
+        if (peer.iceGatheringState === 'complete') {
+          peer.removeEventListener('icegatheringstatechange', check);
+          resolve();
+        }
+      };
+      peer.addEventListener('icegatheringstatechange', check);
+      setTimeout(() => { peer.removeEventListener('icegatheringstatechange', check); resolve(); }, 2500);
+    });
+  }
+
+  function connectParticipantRoom(cfg) {
+    return new Promise((resolve, reject) => {
+      try {
+        socket = io(`${window.location.origin}/live`, {
+          transports: ['websocket', 'polling'],
+          auth: { token: cfg.authToken },
+          reconnection: false,
+          timeout: 10000,
+        });
+      } catch (e) {
+        log({ event: 'socket_setup_error' });
+        reject(new Error('socket_setup_error'));
+        return;
+      }
+      socket.on('connect', () => {
+        socketGates.connected = true;
+        log({ event: 'socket_connected', namespace: '/live' });
+        socket.emit('participant:room.join', { sessionId: cfg.sessionId });
+        log({ event: 'participant_room_join_emitted', sessionId: cfg.sessionId });
+      });
+      socket.on('connect_error', () => {
+        log({ event: 'socket_connect_error' });
+        reject(new Error('socket_connect_error'));
+      });
+      socket.on('disconnect', reason => log({ event: 'socket_disconnected', reason: String(reason || '').slice(0, 50) }));
+      socket.on('participant:snapshot', data => {
+        socketGates.roomJoined = true;
+        socketGates.snapshotReceived = true;
+        log({
+          event: 'snapshot_received', sessionId: data?.sessionId, participants: data?.participants,
+          activeParticipantCount: data?.activeParticipantCount, maxVideoParticipants: data?.maxVideoParticipants,
+          serverTime: data?.serverTime,
+        });
+        resolve();
+      });
+      socket.on('participant:joined', data => log({
+        event: 'participant_joined', sessionId: data?.sessionId, participantId: data?.participantId,
+        userId: data?.userId, role: data?.role, isHost: data?.isHost,
+      }));
+      socket.on('participant:left', data => log({
+        event: 'participant_left', sessionId: data?.sessionId, participantId: data?.participantId, userId: data?.userId,
+      }));
+      socket.on('participant:updated', data => log({
+        event: 'participant_updated', sessionId: data?.sessionId, participantId: data?.participantId,
+        role: data?.role, mediaState: data?.mediaState,
+      }));
+      socket.on('participant:media-state', data => log({
+        event: 'participant_media_state', sessionId: data?.sessionId, participantId: data?.participantId, mediaState: data?.mediaState,
+      }));
+      socket.on('participant:role-changed', data => log({
+        event: 'participant_role_changed', sessionId: data?.sessionId, previousRole: data?.previousRole, newRole: data?.newRole,
+      }));
+      socket.on('participant:capacity-reached', data => log({
+        event: 'participant_capacity_reached', sessionId: data?.sessionId, count: data?.count, capacity: data?.capacity,
+      }));
+      socket.on('live.error', () => {
+        log({ event: 'live_error', sessionId: cfg.sessionId });
+        reject(new Error('participant_join_failed'));
+      });
+    });
+  }
+
+  window.__harnessStop = () => {
+    if (stopPromise) return stopPromise;
+    stopPromise = (async () => {
+      const errors = [];
+      let resourceDeleted = resourceUrl === null;
+      if (resourceUrl) {
+        try {
+          const response = await fetch(resourceUrl, { method: 'DELETE' });
+          resourceDeleted = response.ok || response.status === 404 || response.status === 410;
+          if (!resourceDeleted) errors.push('resource_delete_failed');
+        } catch (e) { errors.push('resource_delete_failed'); }
+      }
+      try { if (pc) pc.close(); } catch (e) { errors.push('peer_close_failed'); }
+      try { if (stream) stream.getTracks().forEach(track => track.stop()); } catch (e) { errors.push('local_track_stop_failed'); }
+      let socketDisconnected = socket === null;
+      try {
+        if (socket) {
+          socket.disconnect();
+          socketDisconnected = socket.disconnected === true;
+          socket = null;
+        }
+      } catch (e) { errors.push('socket_disconnect_failed'); }
+      clearInterval(statsTimer);
+      clearInterval(gateTimer);
+      const peerClosed = !pc || pc.signalingState === 'closed';
+      const tracksStopped = !stream || stream.getTracks().every(track => track.readyState === 'ended');
+      const ok = errors.length === 0 && peerClosed && tracksStopped && socketDisconnected && resourceDeleted;
+      const result = { ok, completed: true, peerClosed, tracksStopped, socketDisconnected, resourceDeleted, errorCount: errors.length };
+      await log({ event: 'stopped_local', ...result });
+      return result;
+    })();
+    return stopPromise;
+  };
+
+  (async () => {
+    let stage = 'config';
+    try {
+      const response = await fetch(`/config?role=${encodeURIComponent(harnessRole)}`);
+      if (!response.ok) throw new Error('config_failed');
+      const cfg = await response.json();
+      if (!cfg.whipUrl || !cfg.token || !cfg.authToken || !cfg.sessionId) throw new Error('config_incomplete');
+      log({ event: 'config_loaded', hasToken: !!cfg.token, hasAuthToken: !!cfg.authToken, hasSessionId: !!cfg.sessionId });
+
+      stage = 'media_acquire';
+      stream = await navigator.mediaDevices.getUserMedia({ audio: true, video: { width: { ideal: 320 }, height: { ideal: 240 }, frameRate: { ideal: 15 } } });
+      const kinds = stream.getTracks().map(track => track.kind);
+      if (!kinds.includes('audio') || !kinds.includes('video')) throw new Error('media_tracks_missing');
+      log({ event: 'media_acquired', tracks: stream.getTracks().map(track => ({ kind: track.kind, readyState: track.readyState })) });
+
+      stage = 'whip';
+      pc = new RTCPeerConnection({ iceServers: Array.isArray(cfg.iceServers) ? cfg.iceServers : [] });
+      stream.getTracks().forEach(track => pc.addTrack(track, stream));
+      pc.oniceconnectionstatechange = () => log({ event: 'ice_state', state: pc.iceConnectionState });
+      pc.onconnectionstatechange = () => log({ event: 'pc_state', state: pc.connectionState });
+      const offer = await pc.createOffer({ offerToReceiveAudio: false, offerToReceiveVideo: false });
+      await pc.setLocalDescription(offer);
+      await waitForIceGathering(pc);
+      const whipUrl = new URL(cfg.whipUrl);
+      if (!whipUrl.searchParams.get('token')) whipUrl.searchParams.set('token', cfg.token);
+      const whipResponse = await fetch(whipUrl.toString(), { method: 'POST', headers: { 'Content-Type': 'application/sdp' }, body: pc.localDescription?.sdp || offer.sdp || '' });
+      if (!whipResponse.ok) {
+        await whipResponse.body?.cancel();
+        log({ event: 'whip_failed', status: whipResponse.status });
+        return;
+      }
+      resourceUrl = whipResponse.headers.get('Location') || whipResponse.headers.get('location');
+      if (!resourceUrl) {
+        log({ event: 'whip_failed', status: whipResponse.status, reason: 'missing_location' });
+        return;
+      }
+      const answer = await whipResponse.text();
+      await pc.setRemoteDescription({ type: 'answer', sdp: answer });
+      log({ event: 'whip_ok', status: whipResponse.status, hasLocation: true });
+
+      stage = 'socket_join';
+      await connectParticipantRoom(cfg);
+      gateTimer = setInterval(() => {
+        if (socketGates.connected && socketGates.roomJoined && socketGates.snapshotReceived) {
+          log({ event: 'socket_io_gates_complete', role: harnessRole });
+          clearInterval(gateTimer);
+        }
+      }, 1000);
+
+      statsTimer = setInterval(async () => {
+        try {
+          if (!pc) return;
+          const stats = await pc.getStats();
+          let outBytes = 0, outPackets = 0;
+          const kinds = [];
+          stats.forEach(record => {
+            if (record.type === 'outbound-rtp') {
+              outBytes += record.bytesSent || 0;
+              outPackets += record.packetsSent || 0;
+              kinds.push({ kind: record.kind, bytes: record.bytesSent || 0, packets: record.packetsSent || 0 });
+            }
+          });
+          log({ event: 'stats', pc: pc.connectionState, ice: pc.iceConnectionState, outBytes, outPackets, kinds });
+        } catch (e) {}
+      }, 3000);
+    } catch (e) {
+      log({ event: 'error', stage });
+    }
+  })();
+})();
+</script>
+</body></html>

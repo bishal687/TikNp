@@ -1,0 +1,313 @@
+.create-workflow-scope {
+  --create-bg: #0B0C10;
+  --create-surface: #14161C;
+  --create-primary: #F23868;
+  --create-secondary: #FF6B91;
+  --ds-bg: var(--create-bg);
+  --ds-bg-secondary: var(--create-bg);
+  --ds-bg-tertiary: var(--create-surface);
+  --ds-bg-sidebar: var(--create-bg);
+  --ds-surface: var(--create-surface);
+  --ds-surface-hover: #191C24;
+  --ds-surface-elevated: #191C24;
+  --ds-surface-pressed: #20232C;
+  --ds-card: var(--create-surface);
+  --ds-card-elevated: #191C24;
+  --ds-text-primary: #FFFFFF;
+  --ds-text-secondary: rgba(255, 255, 255, 0.68);
+  --ds-text-muted: rgba(255, 255, 255, 0.45);
+  --ds-border: rgba(255, 255, 255, 0.10);
+  --ds-border-hover: rgba(255, 255, 255, 0.18);
+  --ds-border-strong: rgba(255, 255, 255, 0.22);
+  --ds-border-subtle: rgba(255, 255, 255, 0.07);
+  --ds-input: #191C24;
+  --ds-accent: var(--create-primary);
+  --ds-accent-hover: var(--create-secondary);
+  --ds-accent-secondary: var(--create-secondary);
+  --ds-accent-muted: rgba(242, 56, 104, 0.15);
+  --ds-accent-subtle: rgba(242, 56, 104, 0.09);
+  --ds-accent-border: rgba(242, 56, 104, 0.32);
+  --ds-ring: rgba(255, 107, 145, 0.55);
+  --ds-gradient-primary: linear-gradient(135deg, var(--create-primary), var(--create-secondary));
+  --ds-gradient-surface: linear-gradient(180deg, var(--create-bg), var(--create-surface));
+  --ds-gradient-card: linear-gradient(180deg, #191C24, var(--create-surface));
+  --ds-overlay: rgba(0, 0, 0, 0.72);
+  --ds-overlay-strong: rgba(0, 0, 0, 0.84);
+  --ds-media-bg: #08090D;
+  color-scheme: dark;
+  font-family: var(--ds-font-sans);
+  background: var(--create-bg);
+}
+
+.create-workflow-scope button,
+.create-workflow-scope [role="button"] {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.create-workflow-shell,
+.create-workflow-details {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  height: 100dvh;
+}
+
+.create-workflow-details {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--create-bg);
+}
+
+.create-workflow-shell {
+  background-image: radial-gradient(ellipse at 50% 0%, rgba(242, 56, 104, 0.10), transparent 58%);
+}
+
+.create-workflow-actions {
+  position: sticky;
+  bottom: calc(12px + var(--ds-safe-bottom));
+  z-index: 10;
+}
+
+.create-workflow-scope .create-primary-action {
+  min-height: 48px;
+  background: var(--create-primary);
+  color: #FFFFFF;
+}
+
+.create-workflow-scope .create-primary-action:hover {
+  background: var(--create-secondary);
+}
+
+.video-editor-scope {
+  --editor-dock-height: calc(72px + var(--ds-safe-bottom));
+  background: #08090c;
+}
+
+.video-editor-scope button {
+  min-width: 44px;
+  min-height: 44px;
+}
+
+.video-editor-scope input[type="range"] {
+  min-height: 44px;
+}
+
+.video-editor-scope .editor-header {
+  height: calc(60px + env(safe-area-inset-top));
+  padding-top: env(safe-area-inset-top);
+}
+
+.video-editor-scope .editor-preview {
+  background:
+    radial-gradient(ellipse at 50% 45%, rgba(255, 255, 255, 0.045), transparent 62%),
+    #050608;
+}
+
+.video-editor-scope .editor-canvas {
+  width: auto;
+  height: auto;
+}
+
+.video-editor-scope .editor-timeline {
+  padding-right: max(1rem, env(safe-area-inset-right));
+  padding-left: max(1rem, env(safe-area-inset-left));
+}
+
+.video-editor-scope .editor-tool-dock {
+  height: var(--editor-dock-height);
+  padding-bottom: var(--ds-safe-bottom);
+}
+
+.video-editor-scope .editor-tool-panel {
+  position: absolute;
+  right: 0;
+  bottom: var(--editor-dock-height);
+  left: 0;
+  z-index: 30;
+  height: min(54dvh, 460px);
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 20px 20px 0 0;
+  box-shadow: 0 -24px 70px rgba(0, 0, 0, 0.5);
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(calc(100% + var(--editor-dock-height)));
+  transition: transform 180ms ease, opacity 180ms ease, visibility 180ms;
+  visibility: hidden;
+}
+
+.video-editor-scope .editor-tool-panel.is-open {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateY(0);
+  visibility: visible;
+}
+
+.video-editor-scope .editor-tool-content {
+  overscroll-behavior: contain;
+}
+
+@media (min-width: 768px) {
+  .video-editor-scope .editor-workspace {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 340px;
+  }
+
+  .video-editor-scope .editor-tool-panel {
+    position: relative;
+    inset: auto;
+    width: 340px;
+    height: auto;
+    border-top: 0;
+    border-left: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 0;
+    box-shadow: none;
+    opacity: 1;
+    pointer-events: auto;
+    transform: none;
+    visibility: visible;
+  }
+}
+
+@media (min-width: 1180px) {
+  .video-editor-scope .editor-workspace {
+    grid-template-columns: minmax(0, 1fr) 380px;
+  }
+
+  .video-editor-scope .editor-tool-panel {
+    width: 380px;
+  }
+
+  .video-editor-scope .editor-tool-content {
+    padding-right: 24px;
+    padding-left: 24px;
+  }
+}
+
+@media (max-height: 650px) {
+  .video-editor-scope .editor-header {
+    height: calc(52px + env(safe-area-inset-top));
+  }
+
+  .video-editor-scope .editor-preview {
+    min-height: 104px;
+  }
+
+  .video-editor-scope .editor-timeline {
+    padding-top: 4px;
+    padding-bottom: 4px;
+  }
+
+  .video-editor-scope .editor-timeline [role="group"] {
+    height: 50px;
+  }
+
+  .video-editor-scope .editor-tool-panel {
+    height: min(50dvh, 340px);
+  }
+}
+
+@media (max-width: 767px) {
+  .create-workflow-scope .mobile-page {
+    padding-right: var(--ds-mobile-gutter);
+    padding-left: var(--ds-mobile-gutter);
+  }
+
+  .create-workflow-scope input,
+  .create-workflow-scope textarea,
+  .create-workflow-scope select {
+    font-size: 16px;
+  }
+}
+
+/* ==========================================================================
+   Create Short — V1 neon-pink upgrade (shares live-v1 palette)
+   ========================================================================== */
+.create-workflow-scope {
+  --create-bg: #07080f;
+  --create-surface: #10131d;
+  --create-primary: #F23868;
+  --create-secondary: #B388FF;
+  --ds-gradient-primary: linear-gradient(135deg, #F23868 0%, #FF5C9E 55%, #B388FF 130%);
+  --ds-gradient-card: linear-gradient(180deg, #151824 0%, #0e1019 100%);
+  --ds-accent-muted: rgba(242, 56, 104, 0.18);
+  --ds-shadow-glow: 0 0 32px rgba(242, 56, 104, 0.22);
+}
+
+.create-workflow-shell {
+  background-image:
+    radial-gradient(ellipse at 50% -10%, rgba(242, 56, 104, 0.16), transparent 55%),
+    radial-gradient(ellipse at 85% 110%, rgba(179, 136, 255, 0.08), transparent 55%);
+}
+
+/* Stage progress — neon segments */
+.create-v1-progress span {
+  transition: all 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* Primary action glow */
+.create-workflow-scope .create-primary-action {
+  background: linear-gradient(135deg, #F23868 0%, #FF5C9E 55%, #B388FF 130%);
+  box-shadow: 0 6px 24px rgba(242, 56, 104, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  transition: transform 0.15s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease, filter 0.2s ease;
+}
+.create-workflow-scope .create-primary-action:hover {
+  background: linear-gradient(135deg, #FF4D7E 0%, #F23868 60%, #FF8FAB 100%);
+  box-shadow: 0 8px 32px rgba(242, 56, 104, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+}
+.create-workflow-scope .create-primary-action:active {
+  transform: scale(0.96);
+}
+
+/* Cards & surfaces get subtle depth */
+.create-workflow-scope .rounded-2xl,
+.create-workflow-scope .rounded-3xl,
+.create-workflow-scope .rounded-xl {
+  border-color: rgba(255, 255, 255, 0.08);
+}
+
+/* Option tiles (recorder mode cards, preset cards) — spring press */
+.create-workflow-scope button {
+  transition-property: transform, background-color, border-color, box-shadow, color;
+  transition-duration: 0.15s;
+  transition-timing-function: cubic-bezier(0.2, 0, 0, 1);
+}
+.create-workflow-scope button:active {
+  transform: scale(0.97);
+}
+
+/* Focus ring in brand pink */
+.create-workflow-scope :focus-visible {
+  outline: 2px solid rgba(242, 56, 104, 0.65);
+  outline-offset: 2px;
+}
+
+/* Inputs — neon focus glow */
+.create-workflow-scope input:focus,
+.create-workflow-scope textarea:focus,
+.create-workflow-scope select:focus {
+  border-color: rgba(242, 56, 104, 0.55) !important;
+  box-shadow: 0 0 0 3px rgba(242, 56, 104, 0.15), 0 0 20px rgba(242, 56, 104, 0.12);
+}
+
+/* Screen entrance */
+.create-v1-enter {
+  animation: create-v1-in 0.38s cubic-bezier(0.19, 1, 0.22, 1) both;
+}
+@keyframes create-v1-in {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Success check pop (result stage) */
+.create-v1-success {
+  animation: create-v1-pop 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+@keyframes create-v1-pop {
+  0% { transform: scale(0.4); opacity: 0; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .create-v1-enter, .create-v1-success { animation: none; }
+}

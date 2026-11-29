@@ -1,0 +1,45 @@
+import {
+  Entity,
+  Column,
+  PrimaryGeneratedColumn,
+  CreateDateColumn,
+  UpdateDateColumn,
+  Index,
+  ManyToOne,
+  JoinColumn,
+} from 'typeorm'
+import { Conversation } from './conversation.entity'
+import { User } from '../../users/entities/user.entity'
+
+@Entity('conversation_reads')
+@Index(['conversation_id', 'user_id'], { unique: true })
+export class ConversationRead {
+  @PrimaryGeneratedColumn('identity')
+  id: number
+
+  @Column('bigint')
+  conversation_id: number
+
+  @ManyToOne(() => Conversation, { onDelete: 'CASCADE' })
+  @JoinColumn({ name: 'conversation_id' })
+  conversation: Conversation
+
+  @Column('bigint')
+  user_id: number
+
+  @ManyToOne(() => User)
+  @JoinColumn({ name: 'user_id' })
+  user: User
+
+  @Column('bigint', { nullable: true })
+  last_read_message_id: number | null
+
+  @Column('timestamptz', { nullable: true })
+  last_read_at: Date | null
+
+  @CreateDateColumn({ type: 'timestamptz' })
+  created_at: Date
+
+  @UpdateDateColumn({ type: 'timestamptz' })
+  updated_at: Date
+}

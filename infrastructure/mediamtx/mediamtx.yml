@@ -1,0 +1,77 @@
+###############################################
+# TikNP MediaMTX configuration (aligned for 1.21.x / v1.x HTTP external auth)
+# Mounted at runtime; keep secrets out of git. Production must override via env-specific config/secret-backed values.
+###############################################
+
+logLevel: info
+logDestinations: [stdout]
+logStructured: false
+
+# Internal API/metrics only (do not publish 9997/9998 publicly)
+api: yes
+apiAddress: :9997
+apiEncryption: no
+apiAllowOrigins: []
+
+metrics: yes
+metricsAddress: :9998
+metricsEncryption: no
+
+pprof: no
+playback: no
+rtsp: yes
+rtspTransports: [udp, multicast, tcp]
+rtspAddress: :8554
+rtspsAddress: :8322
+rtmp: no
+rtmpAddress: :1935
+
+hls: yes
+hlsAddress: :8888
+hlsEncryption: no
+hlsAlwaysRemux: no
+hlsVariant: lowLatency
+hlsSegmentCount: 7
+hlsSegmentDuration: 1s
+hlsPartDuration: 200ms
+hlsSegmentMaxSize: 50M
+# Dev default; restrict via reverse proxy / env-specific config in production
+hlsAllowOrigins: ["*"]
+
+webrtc: yes
+webrtcAddress: :8889
+webrtcEncryption: no
+# Dev default; restrict via reverse proxy / env-specific config in production
+webrtcAllowOrigins: ["*"]
+webrtcLocalUDPAddress: :8189
+# webrtcAdditionalHosts: []
+webrtcICEServers2: []
+
+# MediaMTX cannot attach custom headers to external-auth requests. The relay injects the shared secret.
+authMethod: http
+authHTTPAddress: http://mediamtx-auth-proxy:3002/api/v1/internal/live/mediamtx/auth
+authHTTPExclude:
+  - action: api
+  - action: metrics
+  - action: pprof
+
+pathDefaults:
+  source: publisher
+  record: no
+  runOnOnline: >-
+    curl --fail --silent --show-error --max-time 5 --request POST
+    --header "Content-Type: application/x-www-form-urlencoded"
+    --header "x-mediamtx-hook-secret: $MEDIAMTX_HOOK_SECRET"
+    --data "action=online" --data-urlencode "path=$MTX_PATH"
+    "http://host.docker.internal:3001/api/v1/internal/live/mediamtx/publish"
+  runOnOffline: >-
+    curl --fail --silent --show-error --max-time 5 --request POST
+    --header "Content-Type: application/x-www-form-urlencoded"
+    --header "x-mediamtx-hook-secret: $MEDIAMTX_HOOK_SECRET"
+    --data "action=offline" --data-urlencode "path=$MTX_PATH"
+    "http://host.docker.internal:3001/api/v1/internal/live/mediamtx/publish"
+
+paths:
+  "~^live/.+$":
+    source: publisher
+    record: no

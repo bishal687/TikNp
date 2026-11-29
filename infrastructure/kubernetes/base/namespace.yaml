@@ -1,0 +1,7 @@
+﻿apiVersion: v1
+kind: Namespace
+metadata:
+  name: tiknp
+  labels:
+    app.kubernetes.io/part-of: tiknp-live
+    environment: base

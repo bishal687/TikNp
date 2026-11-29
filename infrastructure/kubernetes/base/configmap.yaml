@@ -1,0 +1,228 @@
+﻿apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: tiknp-backend-config
+  namespace: tiknp
+  labels:
+    app.kubernetes.io/name: backend
+data:
+  NODE_ENV: "production"
+  PORT: "3001"
+  API_PREFIX: "api/v1"
+  CORS_ORIGINS: "https://app.example.invalid"
+  STORAGE_REGION: "us-east-1"
+  MEDIAMTX_ENABLED: "true"
+  MEDIAMTX_API_URL: "http://tiknp-mediamtx-internal:9997"
+  MEDIAMTX_METRICS_URL: "http://tiknp-mediamtx-internal:9998/metrics"
+  MEDIAMTX_EXTERNAL_AUTH_ENABLED: "true"
+  MEDIAMTX_EXTERNAL_AUTH_URL: "http://tiknp-backend:3001/api/v1/internal/live/mediamtx/auth"
+  MEDIAMTX_PUBLIC_WEBRTC_BASE_URL: "https://webrtc.example.invalid"
+  MEDIAMTX_PUBLIC_HLS_BASE_URL: "https://hls.example.invalid"
+  MEDIAMTX_PUBLISH_BASE_URL: "https://webrtc.example.invalid"
+  MEDIAMTX_REQUEST_TIMEOUT_MS: "5000"
+  # DATABASE_URL, REDIS_*, JWT_*, STORAGE_*, MEDIAMTX_API_PASSWORD, MEDIAMTX_HOOK_SECRET must be provided via Secret/overlay.
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: tiknp-mediamtx-config
+  namespace: tiknp
+  labels:
+    app.kubernetes.io/name: mediamtx
+data:
+  mediamtx.yml: |
+    logLevel: info
+    logDestinations: [stdout]
+    logStructured: false
+
+    api: yes
+    apiAddress: :9997
+    apiEncryption: no
+    apiAllowOrigins: []
+
+    metrics: yes
+    metricsAddress: :9998
+    metricsEncryption: no
+
+    pprof: no
+    playback: no
+    rtsp: yes
+    rtspTransports: [udp, multicast, tcp]
+    rtspAddress: :8554
+    rtspsAddress: :8322
+    rtmp: no
+
+    hls: yes
+    hlsAddress: :8888
+    hlsEncryption: no
+    hlsAlwaysRemux: no
+    hlsVariant: lowLatency
+    hlsSegmentCount: 7
+    hlsSegmentDuration: 1s
+    hlsPartDuration: 200ms
+    hlsSegmentMaxSize: 50M
+    hlsAllowOrigins: []
+
+    webrtc: yes
+    webrtcAddress: :8889
+    webrtcEncryption: no
+    webrtcAllowOrigins: []
+    webrtcLocalUDPAddress: :8189
+    # webrtcAdditionalHosts/webrtcIPs/ICE/TURN MUST be set per environment.
+    webrtcICEServers2: []
+
+    # The loopback sidecar injects the hook-secret header because MediaMTX external auth cannot.
+    authMethod: http
+    authHTTPAddress: http://127.0.0.1:3002/api/v1/internal/live/mediamtx/auth
+    authHTTPExclude:
+      - action: api
+      - action: metrics
+      - action: pprof
+
+    pathDefaults:
+      source: publisher
+      record: no
+      runOnOnline: >-
+        curl --fail --silent --show-error --max-time 5 --request POST
+        --header "Content-Type: application/x-www-form-urlencoded"
+        --header "x-mediamtx-hook-secret: $MEDIAMTX_HOOK_SECRET"
+        --data "action=online" --data-urlencode "path=$MTX_PATH"
+        "http://tiknp-backend:3001/api/v1/internal/live/mediamtx/publish"
+      runOnOffline: >-
+        curl --fail --silent --show-error --max-time 5 --request POST
+        --header "Content-Type: application/x-www-form-urlencoded"
+        --header "x-mediamtx-hook-secret: $MEDIAMTX_HOOK_SECRET"
+        --data "action=offline" --data-urlencode "path=$MTX_PATH"
+        "http://tiknp-backend:3001/api/v1/internal/live/mediamtx/publish"
+
+    paths:
+      "~^live/.+$":
+        source: publisher
+        record: no
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: tiknp-mediamtx-auth-proxy
+  namespace: tiknp
+  labels:
+    app.kubernetes.io/name: mediamtx
+data:
+  auth-proxy.cjs: |
+    'use strict'
+
+    const http = require('node:http')
+    const https = require('node:https')
+
+    const authPath = '/api/v1/internal/live/mediamtx/auth'
+    const maxBodyBytes = 128 * 1024
+    const secret = process.env.MEDIAMTX_HOOK_SECRET || ''
+    const upstream = new URL(process.env.MEDIAMTX_AUTH_UPSTREAM_URL || '')
+
+    if (!secret || /[\r\n]/.test(secret)) {
+      console.error('MEDIAMTX_HOOK_SECRET must be configured without line breaks')
+      process.exit(1)
+    }
+    if (
+      !['http:', 'https:'].includes(upstream.protocol) ||
+      upstream.username ||
+      upstream.password ||
+      upstream.search ||
+      upstream.hash ||
+      upstream.pathname !== authPath
+    ) {
+      console.error('MEDIAMTX_AUTH_UPSTREAM_URL must be the internal HTTP(S) auth endpoint without credentials or query parameters')
+      process.exit(1)
+    }
+
+    const transport = upstream.protocol === 'https:' ? https : http
+    const hopByHopHeaders = new Set([
+      'connection',
+      'keep-alive',
+      'proxy-authenticate',
+      'proxy-authorization',
+      'te',
+      'trailer',
+      'transfer-encoding',
+      'upgrade',
+    ])
+
+    function filteredHeaders(headers) {
+      const result = {}
+      for (const [name, value] of Object.entries(headers)) {
+        if (!hopByHopHeaders.has(name.toLowerCase())) result[name] = value
+      }
+      return result
+    }
+
+    const server = http.createServer((req, res) => {
+      if (req.method === 'GET' && req.url === '/healthz') {
+        res.writeHead(200, { 'content-type': 'application/json' })
+        res.end('{"ok":true}')
+        return
+      }
+      if (req.method !== 'POST' || req.url !== authPath) {
+        res.writeHead(404, { 'content-type': 'application/json' })
+        res.end('{"ok":false}')
+        return
+      }
+
+      const declaredLength = Number(req.headers['content-length'] || 0)
+      if (Number.isFinite(declaredLength) && declaredLength > maxBodyBytes) {
+        res.writeHead(413, { 'content-type': 'application/json' })
+        res.end('{"allowed":false}')
+        req.resume()
+        return
+      }
+
+      const chunks = []
+      let size = 0
+      req.on('data', (chunk) => {
+        size += chunk.length
+        if (size > maxBodyBytes) {
+          res.writeHead(413, { 'content-type': 'application/json' })
+          res.end('{"allowed":false}')
+          req.destroy()
+          return
+        }
+        chunks.push(chunk)
+      })
+      req.on('end', () => {
+        if (res.destroyed) return
+        const body = Buffer.concat(chunks)
+        const headers = filteredHeaders(req.headers)
+        headers.host = upstream.host
+        headers['content-length'] = body.length
+        headers['x-mediamtx-hook-secret'] = secret
+
+        const outbound = transport.request(upstream, { method: 'POST', headers }, (upstreamRes) => {
+          const responseChunks = []
+          let responseSize = 0
+          upstreamRes.on('data', (chunk) => {
+            responseSize += chunk.length
+            if (responseSize > maxBodyBytes) {
+              upstreamRes.destroy()
+              res.destroy()
+              return
+            }
+            responseChunks.push(chunk)
+          })
+          upstreamRes.on('end', () => {
+            if (res.destroyed) return
+            res.writeHead(upstreamRes.statusCode || 502, filteredHeaders(upstreamRes.headers))
+            res.end(Buffer.concat(responseChunks))
+          })
+        })
+        outbound.setTimeout(5000, () => outbound.destroy(new Error('upstream_timeout')))
+        outbound.on('error', () => {
+          if (res.destroyed) return
+          res.writeHead(502, { 'content-type': 'application/json' })
+          res.end('{"allowed":false}')
+        })
+        outbound.end(body)
+      })
+    })
+
+    server.listen(3002, '127.0.0.1', () => {
+      console.log('MediaMTX auth relay listening on loopback')
+    })

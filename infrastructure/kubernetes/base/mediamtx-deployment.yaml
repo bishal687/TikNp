@@ -1,0 +1,149 @@
+﻿apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: tiknp-mediamtx
+  namespace: tiknp
+  labels:
+    app.kubernetes.io/name: mediamtx
+    app.kubernetes.io/component: streaming-plane
+    app.kubernetes.io/part-of: tiknp-live
+spec:
+  replicas: 1
+  revisionHistoryLimit: 5
+  strategy:
+    # For active streams, prefer controlled rollout/drain in future stages; Recreate reduces split-brain for single-node dev.
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 0
+      maxUnavailable: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: mediamtx
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: mediamtx
+        app.kubernetes.io/component: streaming-plane
+    spec:
+      serviceAccountName: tiknp-mediamtx
+      automountServiceAccountToken: false
+      terminationGracePeriodSeconds: 60
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: mediamtx
+          image: tiknp-mediamtx:1.21.3-foundation
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: MEDIAMTX_HOOK_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: tiknp-backend-secrets
+                  key: MEDIAMTX_HOOK_SECRET
+          args: ["/config/mediamtx.yml"]
+          ports:
+            - name: hls
+              containerPort: 8888
+              protocol: TCP
+            - name: webrtc-http
+              containerPort: 8889
+              protocol: TCP
+            - name: webrtc-udp
+              containerPort: 8189
+              protocol: UDP
+            - name: rtsp
+              containerPort: 8554
+              protocol: TCP
+            - name: api
+              containerPort: 9997
+              protocol: TCP
+            - name: metrics
+              containerPort: 9998
+              protocol: TCP
+          resources:
+            requests:
+              cpu: 250m
+              memory: 512Mi
+            limits:
+              cpu: 2000m
+              memory: 2Gi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: false
+            capabilities:
+              drop: ["ALL"]
+          startupProbe:
+            httpGet:
+              path: /v3/config/global/get
+              port: api
+            failureThreshold: 30
+            periodSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /v3/config/global/get
+              port: api
+            periodSeconds: 20
+            timeoutSeconds: 3
+            failureThreshold: 3
+          readinessProbe:
+            httpGet:
+              path: /v3/config/global/get
+              port: api
+            periodSeconds: 10
+            timeoutSeconds: 3
+            failureThreshold: 3
+          volumeMounts:
+            - name: config
+              mountPath: /config/mediamtx.yml
+              subPath: mediamtx.yml
+              readOnly: true
+            - name: recordings
+              mountPath: /var/lib/mediamtx
+        - name: mediamtx-auth-proxy
+          image: node:24-alpine
+          imagePullPolicy: IfNotPresent
+          command: ["node"]
+          args: ["/etc/tiknp/auth-proxy.cjs"]
+          env:
+            - name: MEDIAMTX_HOOK_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: tiknp-backend-secrets
+                  key: MEDIAMTX_HOOK_SECRET
+            - name: MEDIAMTX_AUTH_UPSTREAM_URL
+              value: "http://tiknp-backend:3001/api/v1/internal/live/mediamtx/auth"
+          ports:
+            - name: auth-relay
+              containerPort: 3002
+              protocol: TCP
+          resources:
+            requests:
+              cpu: 10m
+              memory: 32Mi
+            limits:
+              cpu: 100m
+              memory: 128Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            runAsUser: 1000
+            runAsGroup: 1000
+            capabilities:
+              drop: ["ALL"]
+          volumeMounts:
+            - name: auth-proxy
+              mountPath: /etc/tiknp/auth-proxy.cjs
+              subPath: auth-proxy.cjs
+              readOnly: true
+      volumes:
+        - name: config
+          configMap:
+            name: tiknp-mediamtx-config
+        - name: recordings
+          emptyDir: {}
+        - name: auth-proxy
+          configMap:
+            name: tiknp-mediamtx-auth-proxy
+

@@ -1,0 +1,59 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 640" role="img" aria-label="Stylized Mount Everest landscape">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0B0C10"/>
+      <stop offset="45%" stop-color="#14161C"/>
+      <stop offset="75%" stop-color="#2a1230"/>
+      <stop offset="100%" stop-color="#1b1033"/>
+    </linearGradient>
+    <linearGradient id="aurora" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#F23868" stop-opacity="0"/>
+      <stop offset="35%" stop-color="#F23868" stop-opacity="0.35"/>
+      <stop offset="65%" stop-color="#8B7CFF" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#38BDF8" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="snow" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.95"/>
+      <stop offset="100%" stop-color="#d7def5" stop-opacity="0.75"/>
+    </linearGradient>
+    <linearGradient id="peakMain" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#5f6788"/>
+      <stop offset="55%" stop-color="#232736"/>
+      <stop offset="100%" stop-color="#10131b"/>
+    </linearGradient>
+    <linearGradient id="peakSide" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#4a516d"/>
+      <stop offset="100%" stop-color="#141824"/>
+    </linearGradient>
+    <linearGradient id="ridgeGlow" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FF6B91" stop-opacity="0.65"/>
+      <stop offset="100%" stop-color="#8B7CFF" stop-opacity="0.25"/>
+    </linearGradient>
+    <radialGradient id="sun" cx="50%" cy="35%" r="30%">
+      <stop offset="0%" stop-color="#FF6B91" stop-opacity="0.55"/>
+      <stop offset="60%" stop-color="#F23868" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#F23868" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="softGlow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="18"/>
+    </filter>
+  </defs>
+  <rect width="1440" height="640" fill="url(#sky)"/>
+  <ellipse cx="980" cy="220" rx="320" ry="180" fill="url(#sun)" filter="url(#softGlow)"/>
+  <ellipse cx="360" cy="170" rx="420" ry="90" fill="url(#aurora)" opacity="0.55"/>
+  <g opacity="0.55" fill="#fff">
+    <circle cx="120" cy="90" r="1.5"/><circle cx="210" cy="140" r="1"/><circle cx="340" cy="70" r="1.2"/>
+    <circle cx="520" cy="110" r="1.4"/><circle cx="690" cy="60" r="1"/><circle cx="860" cy="95" r="1.3"/>
+    <circle cx="1040" cy="50" r="1.1"/><circle cx="1180" cy="120" r="1.5"/><circle cx="1310" cy="80" r="1"/>
+    <circle cx="420" cy="210" r="1"/><circle cx="760" cy="170" r="1.2"/><circle cx="1120" cy="190" r="1"/>
+  </g>
+  <path d="M0 430 L220 360 L420 420 L620 300 L760 360 L980 250 L1180 340 L1440 280 L1440 640 L0 640 Z" fill="url(#peakSide)" opacity="0.75"/>
+  <path d="M180 640 L520 360 L720 250 L900 330 L1120 210 L1320 360 L1440 300 L1440 640 Z" fill="url(#peakMain)"/>
+  <path d="M720 250 L640 305 L700 318 L760 285 Z" fill="url(#snow)"/>
+  <path d="M1120 210 L1048 270 L1108 282 L1182 245 Z" fill="url(#snow)" opacity="0.9"/>
+  <path d="M520 360 L468 398 L512 404 L556 382 Z" fill="url(#snow)" opacity="0.75"/>
+  <path d="M720 250 L760 285 L900 330 L1120 210 L1182 245 L1320 360 L1240 350 L1120 250 L900 360 L760 320 Z" fill="url(#ridgeGlow)" opacity="0.22"/>
+  <path d="M0 520 C220 470, 380 560, 620 500 C860 440, 1040 560, 1240 500 C1320 475, 1380 470, 1440 490 L1440 640 L0 640 Z" fill="#10131b" opacity="0.95"/>
+  <path d="M0 560 C260 520, 420 610, 700 545 C940 490, 1120 600, 1440 540 L1440 640 L0 640 Z" fill="#0B0C10"/>
+  <rect width="1440" height="640" fill="url(#sky)" opacity="0.08"/>
+</svg>

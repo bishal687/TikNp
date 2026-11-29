@@ -1,0 +1,21 @@
+{
+  "name": "tiknp",
+  "private": true,
+  "version": "0.0.0",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev:user": "npm run dev --workspace apps/user",
+    "dev:admin": "npm run dev --workspace apps/admin",
+    "dev": "concurrently \"npm run dev:user\" \"npm run dev:admin\"",
+    "build:user": "npm run build --workspace apps/user",
+    "build:admin": "npm run build --workspace apps/admin",
+    "build": "npm run build:user && npm run build:admin",
+    "backend:dev": "npm run start:dev --prefix backend"
+  },
+  "devDependencies": {
+    "concurrently": "^9.2.5"
+  }
+}

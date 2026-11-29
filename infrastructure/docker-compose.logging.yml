@@ -1,0 +1,33 @@
+﻿# Optional centralized logging stack (Loki + Promtail) overlay.
+# Usage: docker compose -f infrastructure/docker-compose.yml -f infrastructure/docker-compose.monitoring.yml -f infrastructure/docker-compose.logging.yml up -d
+services:
+  loki:
+    image: grafana/loki:3.2.1
+    container_name: tiknp-loki
+    command: -config.file=/etc/loki/local-config.yaml
+    volumes:
+      - ./docker/monitoring/loki/loki-config.yml:/etc/loki/local-config.yaml:ro
+      - loki_data:/loki
+    ports:
+      - "${LOKI_PORT:-3100}:3100"
+    networks: [live-infra]
+    restart: unless-stopped
+    security_opt: [no-new-privileges:true]
+  promtail:
+    image: grafana/promtail:3.2.1
+    container_name: tiknp-promtail
+    command: -config.file=/etc/promtail/config.yml
+    volumes:
+      - ./docker/monitoring/promtail/promtail-config.yml:/etc/promtail/config.yml:ro
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - /var/lib/docker/containers:/var/lib/docker/containers:ro
+    networks: [live-infra]
+    restart: unless-stopped
+    security_opt: [no-new-privileges:true]
+networks:
+  live-infra:
+    external: true
+    name: tiknp-live-infra
+volumes:
+  loki_data:
+    name: tiknp_loki_data

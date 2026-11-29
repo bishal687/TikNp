@@ -1,0 +1,164 @@
+# Production configuration — secrets via env_file/CI, no dev bind mounts.
+services:
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile.prod
+    container_name: tiknp-prod-backend
+    # No host port — reachable only via frontend nginx /api proxy on the private network.
+    env_file:
+      - .env.production
+    environment:
+      - NODE_ENV=production
+      - DATABASE_URL=${DATABASE_URL:?required}
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+      - REDIS_PASSWORD=${REDIS_PASSWORD:?required}
+      - PORT=3001
+      - API_PREFIX=api/v1
+      - CORS_ORIGINS=${CORS_ORIGINS:?required}
+      - JWT_ACCESS_SECRET=${JWT_ACCESS_SECRET:?required}
+      - JWT_REFRESH_SECRET=${JWT_REFRESH_SECRET:?required}
+      - STORAGE_ENDPOINT=${STORAGE_ENDPOINT:?required}
+      - STORAGE_BUCKET=${STORAGE_BUCKET:?required}
+      - STORAGE_ACCESS_KEY=${STORAGE_ACCESS_KEY:?required}
+      - STORAGE_SECRET_KEY=${STORAGE_SECRET_KEY:?required}
+      - STORAGE_REGION=${STORAGE_REGION:-us-east-1}
+      - ADMIN_USER_IDS=${ADMIN_USER_IDS:-}
+      - MEDIAMTX_ENABLED=${MEDIAMTX_ENABLED:-true}
+      - MEDIAMTX_API_URL=http://mediamtx:9997
+      - MEDIAMTX_METRICS_URL=http://mediamtx:${MEDIAMTX_METRICS_PORT:-9998}/metrics
+      - MEDIAMTX_PUBLIC_WEBRTC_BASE_URL=${MEDIAMTX_PUBLIC_WEBRTC_BASE_URL:?required}
+      - MEDIAMTX_PUBLIC_HLS_BASE_URL=${MEDIAMTX_PUBLIC_HLS_BASE_URL:?required}
+      - MEDIAMTX_PUBLIC_PLAYBACK_BASE_URL=${MEDIAMTX_PUBLIC_PLAYBACK_BASE_URL:-}
+      - MEDIAMTX_PUBLISH_BASE_URL=${MEDIAMTX_PUBLISH_BASE_URL:?required}
+      - MEDIAMTX_EXTERNAL_AUTH_ENABLED=true
+      - MEDIAMTX_EXTERNAL_AUTH_URL=http://backend:3001/api/v1/internal/live/mediamtx/auth
+      - MEDIAMTX_HOOK_SECRET=${MEDIAMTX_HOOK_SECRET:?required}
+      - MEDIAMTX_STUN_URLS=${MEDIAMTX_STUN_URLS:-stun:stun.l.google.com:19302}
+      # NOTE: MEDIAMTX_ALLOW_INSECURE_HOOK_IN_DEV intentionally absent in prod.
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+    networks: [tiknp-network]
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "node", "-e", "require('http').get('http://localhost:3001/api/v1/health',r=>process.exit(r.statusCode===200?0:1)).on('error',()=>process.exit(1))"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+
+  user-app:
+    build:
+      context: ./apps/user
+      dockerfile: Dockerfile
+      args:
+        VITE_API_URL: ${VITE_API_URL:-/api/v1}
+    container_name: tiknp-prod-user-app
+    ports: ["8080:80"]
+    networks: [tiknp-network]
+    restart: unless-stopped
+
+  admin-app:
+    build:
+      context: ./apps/admin
+      dockerfile: Dockerfile
+      args:
+        VITE_API_URL: ${VITE_API_URL:-/api/v1}
+    container_name: tiknp-prod-admin-app
+    ports: ["8081:80"]
+    networks: [tiknp-network]
+    restart: unless-stopped
+
+  postgres:
+    image: postgres:16-alpine
+    container_name: tiknp-prod-postgres
+    env_file: [.env.production]
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:?required}
+      POSTGRES_USER: ${POSTGRES_USER:?required}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?required}
+      PGDATA: /var/lib/postgresql/data/pgdata
+    volumes: [tiknp_postgres_data:/var/lib/postgresql/data]
+    networks: [tiknp-network]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+    # NOTE: no host port published in prod — internal network only.
+
+  redis:
+    image: redis:7-alpine
+    container_name: tiknp-prod-redis
+    command: redis-server --appendonly yes --requirepass ${REDIS_PASSWORD:?required}
+    environment:
+      - REDIS_PASSWORD=${REDIS_PASSWORD:?required}
+    volumes: [tiknp_redis_data:/data]
+    networks: [tiknp-network]
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli -a \"$${REDIS_PASSWORD}\" ping | grep PONG"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+    # NOTE: no host port published in prod.
+
+  mediamtx:
+    build:
+      context: ./infrastructure/docker/mediamtx
+      dockerfile: Dockerfile
+    image: tiknp-mediamtx:1.21.3-foundation
+    container_name: tiknp-prod-mediamtx
+    init: true
+    restart: unless-stopped
+    environment:
+      - MEDIAMTX_HOOK_SECRET=${MEDIAMTX_HOOK_SECRET:?required}
+      - MEDIAMTX_WEBRTC_ADDITIONAL_HOSTS=${MEDIAMTX_WEBRTC_ADDITIONAL_HOSTS:-}
+    volumes:
+      - ./infrastructure/docker/mediamtx/mediamtx.yml:/config/mediamtx.yml:ro
+      - mediamtx_recordings:/var/lib/mediamtx
+    ports:
+      - "${MEDIAMTX_WEBRTC_HTTP_PORT:-8889}:8889/tcp"
+      - "${MEDIAMTX_WEBRTC_UDP_PORT:-8189}:8189/udp"
+      - "${MEDIAMTX_HLS_PORT:-8888}:8888/tcp"
+      - "${MEDIAMTX_RTSP_PORT:-8554}:8554/tcp"
+      # API/metrics: localhost-only, never public.
+      - "127.0.0.1:${MEDIAMTX_API_PORT:-9997}:9997/tcp"
+      - "127.0.0.1:${MEDIAMTX_METRICS_PORT:-9998}:9998/tcp"
+    networks: [tiknp-network]
+    depends_on:
+      backend: { condition: service_healthy }
+      mediamtx-auth-proxy: { condition: service_started }
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:9997/v3/config/global/get"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  mediamtx-auth-proxy:
+    # Required: MediaMTX auth hooks are proxied here -> backend on the private network.
+    image: node:24-alpine
+    container_name: tiknp-prod-mediamtx-auth-proxy
+    init: true
+    restart: unless-stopped
+    command: ["node", "/etc/tiknp/auth-proxy.cjs"]
+    environment:
+      - MEDIAMTX_HOOK_SECRET=${MEDIAMTX_HOOK_SECRET:?required}
+      - MEDIAMTX_AUTH_UPSTREAM_URL=http://backend:3001/api/v1/internal/live/mediamtx/auth
+    volumes:
+      - ./infrastructure/docker/mediamtx/auth-proxy.cjs:/etc/tiknp/auth-proxy.cjs:ro
+    networks: [tiknp-network]
+    depends_on:
+      backend: { condition: service_healthy }
+
+networks:
+  tiknp-network:
+    driver: bridge
+
+volumes:
+  tiknp_postgres_data:
+  tiknp_redis_data:
+  mediamtx_recordings:

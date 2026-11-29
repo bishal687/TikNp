@@ -1,0 +1,79 @@
+﻿groups:
+  - name: tiknp-availability
+    rules:
+      - alert: TiknpBackendDown
+        expr: up{job="tiknp-backend"} == 0
+        for: 2m
+        labels: { severity: critical, service: backend }
+        annotations:
+          summary: TikNP backend metrics target unavailable
+          description: Prometheus cannot scrape backend /api/v1/metrics for 2m.
+          remediation: Check backend container/process, logs, DB/Redis readiness, and network reachability.
+      - alert: MediaMtxDown
+        expr: up{job="mediamtx"} == 0
+        for: 2m
+        labels: { severity: critical, service: mediamtx }
+        annotations:
+          summary: MediaMTX metrics target unavailable
+          description: Prometheus cannot scrape MediaMTX metrics endpoint for 2m.
+          remediation: Check mediamtx container health, config, ports 9998 internal reachability, and process logs.
+      - alert: BackendNotReady
+        expr: max_over_time(tiknp_mediamtx_reachable[5m]) < 0
+        for: 10m
+        labels: { severity: warning, service: backend }
+        annotations:
+          summary: Backend readiness/streaming dependency degraded (placeholder)
+          description: No healthy MediaMTX reachability samples observed; verify backend readiness and MediaMTX.
+          remediation: Inspect /api/v1/health/ready and /api/v1/health/streaming (internal), and dependency connectivity.
+  - name: tiknp-api
+    rules:
+      - alert: HighApiErrorRate
+        expr: (sum(rate(tiknp_http_errors_total[5m])) / clamp_min(sum(rate(tiknp_http_requests_total[5m])), 1)) > 0.05
+        for: 10m
+        labels: { severity: warning, service: backend }
+        annotations:
+          summary: High API error rate (>5% for 10m)
+          description: HTTP 4xx/5xx ratio is elevated.
+          remediation: Check logs by requestId/route, recent deploys, dependency health, and auth/rate-limit spikes.
+      - alert: HighApiLatencyP95
+        expr: histogram_quantile(0.95, sum by (le) (rate(tiknp_http_request_duration_seconds_bucket[5m]))) > 1.5
+        for: 10m
+        labels: { severity: warning, service: backend }
+        annotations:
+          summary: High API latency (p95 > 1.5s)
+          description: Request latency is above configured threshold.
+          remediation: Inspect DB/Redis latency, slow routes, CPU/memory saturation, and downstream services.
+      - alert: HighAuthFailureRate
+        expr: sum(rate(tiknp_auth_failures_total[10m])) > 5
+        for: 10m
+        labels: { severity: warning, service: auth }
+        annotations:
+          summary: Elevated authentication failures
+          description: Sustained 401/403/auth failure events detected.
+          remediation: Check credential abuse, token expiry/config issues, and client behavior; verify JWT secrets/config.
+  - name: tiknp-live-financial
+    rules:
+      - alert: GiftTransactionFailureSpike
+        expr: sum(rate(tiknp_gift_transactions_total{result="failure"}[10m])) > 1
+        for: 10m
+        labels: { severity: critical, service: live-gifts }
+        annotations:
+          summary: Abnormal gift transaction failure rate
+          description: Gift transaction failures exceed threshold (aggregated, no user identifiers).
+          remediation: Check wallet/ledger DB transactions, idempotency conflicts, Redis/DB health; do not retry charges blindly.
+      - alert: WebsocketEventFailures
+        expr: sum(rate(tiknp_ws_event_failures_total[10m])) > 2
+        for: 10m
+        labels: { severity: warning, service: live-ws }
+        annotations:
+          summary: WebSocket event failures elevated
+          description: Live chat/presence/gift WS event handling failures detected.
+          remediation: Inspect gateway logs, Redis adapter/state, auth/payload validation, and room isolation.
+      - alert: MediamtxHealthDegraded
+        expr: increase(tiknp_mediamtx_health_checks_total{status!="healthy"}[15m]) > 3
+        for: 10m
+        labels: { severity: warning, service: mediamtx }
+        annotations:
+          summary: MediaMTX health checks reporting non-healthy states
+          description: Repeated degraded/unhealthy/disabled/config/auth issues observed.
+          remediation: Check /api/v1/health/streaming (internal), MediaMTX API reachability, credentials, and node health.
