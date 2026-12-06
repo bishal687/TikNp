@@ -237,6 +237,114 @@ const STAGE_PROFILES: Record<string, StageVisualProfile> = {
     accentHex: '#EF4444',
     particleEmojis: ['🪘', '💚', '🎶', '✨'],
   },
+  g_ice_cream: {
+    gradient: 'from-[#163B2D] via-[#0E241E] to-[#060E0C]',
+    borderGlow: 'rgba(255, 209, 102, 0.78)',
+    accentHex: '#FFD166',
+    particleEmojis: ['🍦', '❄️', '✨', '💚'],
+  },
+  g_heart_me: {
+    gradient: 'from-[#4E0B28] via-[#260918] to-[#0E050B]',
+    borderGlow: 'rgba(255, 46, 110, 0.84)',
+    accentHex: '#FF2E6E',
+    particleEmojis: ['🫶', '💖', '✨', '🔥'],
+  },
+  g_gg_pulse: {
+    gradient: 'from-[#0D2E46] via-[#131838] to-[#060814]',
+    borderGlow: 'rgba(37, 244, 238, 0.88)',
+    accentHex: '#25F4EE',
+    particleEmojis: ['⚡', '🎮', '🔥', '💎'],
+  },
+  g_finger_heart: {
+    gradient: 'from-[#4E0B28] via-[#29091D] to-[#0E050B]',
+    borderGlow: 'rgba(255, 77, 136, 0.82)',
+    accentHex: '#FF4D88',
+    particleEmojis: ['🫰', '💖', '✨', '🌸'],
+  },
+  g_friendship_band: {
+    gradient: 'from-[#422806] via-[#241606] to-[#0E0905]',
+    borderGlow: 'rgba(245, 158, 11, 0.82)',
+    accentHex: '#F59E0B',
+    particleEmojis: ['📿', '✨', '🤝', '💛'],
+  },
+  g_perfume: {
+    gradient: 'from-[#46114B] via-[#230B29] to-[#0B0510]',
+    borderGlow: 'rgba(232, 121, 249, 0.85)',
+    accentHex: '#E879F9',
+    particleEmojis: ['✨', '🌸', '💎', '💫'],
+  },
+  g_confetti_blast: {
+    gradient: 'from-[#3B2508] via-[#1F1228] to-[#0A0612]',
+    borderGlow: 'rgba(255, 209, 102, 0.88)',
+    accentHex: '#FFD166',
+    particleEmojis: ['🎉', '🎊', '✨', '💎'],
+  },
+  g_sunglasses_ar: {
+    gradient: 'from-[#0C2B42] via-[#220C2E] to-[#060814]',
+    borderGlow: 'rgba(37, 244, 238, 0.9)',
+    accentHex: '#25F4EE',
+    particleEmojis: ['🕶️', '⚡', '💎', '✨'],
+  },
+  g_birthday_stage: {
+    gradient: 'from-[#520D2D] via-[#2B1038] to-[#0C0612]',
+    borderGlow: 'rgba(255, 143, 177, 0.88)',
+    accentHex: '#FF8FB1',
+    particleEmojis: ['🎂', '🕯️', '🎉', '✨'],
+  },
+  g_money_gun: {
+    gradient: 'from-[#0D3B1E] via-[#102612] to-[#060E08]',
+    borderGlow: 'rgba(34, 197, 94, 0.92)',
+    accentHex: '#22C55E',
+    particleEmojis: ['💸', '🪙', '💵', '✨'],
+  },
+  g_rocket: {
+    gradient: 'from-[#42150B] via-[#1B1035] to-[#060814]',
+    borderGlow: 'rgba(255, 123, 84, 0.92)',
+    accentHex: '#FF7B54',
+    particleEmojis: ['🚀', '🔥', '⭐', '⚡'],
+  },
+  g_diamond_gun: {
+    gradient: 'from-[#0C3152] via-[#17113B] to-[#060814]',
+    borderGlow: 'rgba(56, 189, 248, 0.95)',
+    accentHex: '#38BDF8',
+    particleEmojis: ['💎', '⚡', '✨', '💠'],
+  },
+  g_interstellar: {
+    gradient: 'from-[#16274F] via-[#1C0D3E] to-[#050412]',
+    borderGlow: 'rgba(37, 244, 238, 0.95)',
+    accentHex: '#25F4EE',
+    particleEmojis: ['🛸', '🌌', '⭐', '⚡'],
+  },
+  g_planet: {
+    gradient: 'from-[#163459] via-[#1A133B] to-[#050614]',
+    borderGlow: 'rgba(245, 158, 11, 0.95)',
+    accentHex: '#F59E0B',
+    particleEmojis: ['🪐', '✨', '🌟', '💎'],
+  },
+  g_diamond_flight: {
+    gradient: 'from-[#0C3559] via-[#111B38] to-[#050814]',
+    borderGlow: 'rgba(56, 189, 248, 0.95)',
+    accentHex: '#38BDF8',
+    particleEmojis: ['🛩️', '💎', '⚡', '✨'],
+  },
+  g_lion: {
+    gradient: 'from-[#542805] via-[#2B1207] to-[#0D0604]',
+    borderGlow: 'rgba(255, 209, 102, 0.98)',
+    accentHex: '#FFD166',
+    particleEmojis: ['🦁', '👑', '🔥', '⚡'],
+  },
+  g_thunder_garuda: {
+    gradient: 'from-[#4E2307] via-[#16193B] to-[#060712]',
+    borderGlow: 'rgba(255, 209, 102, 0.98)',
+    accentHex: '#FFD166',
+    particleEmojis: ['⚡', '🦅', '🔥', '👑'],
+  },
+  g_universe: {
+    gradient: 'from-[#3B0C66] via-[#150A3B] to-[#04020D]',
+    borderGlow: 'rgba(232, 121, 249, 0.98)',
+    accentHex: '#E879F9',
+    particleEmojis: ['🌠', '🪐', '👑', '💎'],
+  },
 };
 
 export function getStageProfile(giftId?: string): StageVisualProfile {
@@ -641,21 +749,28 @@ export const GiftAnimationStage: React.FC<{
         </div>
       )}
 
-      {/* Minimal Combo / Festival HUD when active (never crowds the 3D scene) */}
-      {(comboCount >= 2 || celebration.festiveEventName) && (
-        <div className="pointer-events-none absolute top-2.5 left-2.5 z-[var(--z-stage)] flex items-center gap-1.5 flex-wrap">
-          {celebration.festiveEventName && (
-            <span
-              className="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold border whitespace-nowrap"
-              style={{
-                backgroundColor: 'rgba(15, 7, 26, 0.72)',
-                borderColor: `${celebration.festiveAccentHex ?? '#FFD166'}99`,
-                color: celebration.festiveAccentHex ?? '#FFD166',
-              }}
-            >
-              🪔 {celebration.festiveEventName}
-            </span>
-          )}
+      {/* Minimal Combo / Festival / Tier 4 Gold VIP HUD when active */}
+      {(comboCount >= 2 || celebration.festiveEventName || celebration.totalCoins >= 1000) && (
+        <div className="pointer-events-none absolute top-2.5 left-2.5 right-2.5 z-[var(--z-stage)] flex items-center justify-between gap-1.5 flex-wrap">
+          <div className="flex items-center gap-1.5 flex-wrap">
+            {celebration.totalCoins >= 1000 && (
+              <span className="px-3 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-gradient-to-r from-[#FFD166] via-[#F59E0B] to-[#FFD166] text-[#090612] shadow-[0_0_20px_rgba(255,209,102,0.75)] whitespace-nowrap">
+                👑 VIP TAKEOVER · {celebration.totalCoins.toLocaleString()} 🪙
+              </span>
+            )}
+            {celebration.festiveEventName && (
+              <span
+                className="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold border whitespace-nowrap"
+                style={{
+                  backgroundColor: 'rgba(15, 7, 26, 0.72)',
+                  borderColor: `${celebration.festiveAccentHex ?? '#FFD166'}99`,
+                  color: celebration.festiveAccentHex ?? '#FFD166',
+                }}
+              >
+                🪔 {celebration.festiveEventName}
+              </span>
+            )}
+          </div>
           {comboCount >= 2 && (
             <span
               key={comboCount}

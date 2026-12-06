@@ -22,6 +22,7 @@ import {
   GiftCelebrationOverlay,
   MoreMenuBottomSheet,
 } from './components/ModalsAndSheets';
+import { GiftComboHUD } from './components/GiftComboHUD';
 import { GiftSendingAnimation } from './components/GiftSendingAnimation';
 import { OfflineIndicator } from './components/PWAComponents';
 import { triggerHaptic, usePowerEfficiency } from './services/AVYRAEffects';
@@ -587,6 +588,7 @@ const AppShell: React.FC = () => {
         celebration={latestGiftCelebration}
         onDismiss={clearGiftCelebration}
       />
+      <GiftComboHUD />
       <GiftSendingAnimation
         event={latestAutonomousGiftSend}
         onComplete={clearAutonomousGiftSend}

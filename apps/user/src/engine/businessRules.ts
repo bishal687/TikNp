@@ -351,3 +351,119 @@ export function getCommissionAndWithdrawalPolicyDisclosure(): PolicyDisclosureSu
   };
 }
 
+export type GiftAnimTierNumber = 1 | 2 | 3 | 4;
+
+export interface GiftAnimationTierMeta {
+  tier: GiftAnimTierNumber;
+  label: string;
+  shortLabel: string;
+  coinRangeLabel: string;
+  surfaceNote: string;
+  accentHex: string;
+}
+
+export function getGiftAnimationTier(coinCost: number): GiftAnimTierNumber {
+  if (coinCost <= 20) return 1;
+  if (coinCost <= 199) return 2;
+  if (coinCost <= 999) return 3;
+  return 4;
+}
+
+export function getAnimationTierMeta(tier: GiftAnimTierNumber): GiftAnimationTierMeta {
+  switch (tier) {
+    case 1:
+      return {
+        tier: 1,
+        label: 'Tier 1 · Micro Combo Sticker',
+        shortLabel: 'T1 Combo (1–20)',
+        coinRangeLabel: '1–20 Coins',
+        surfaceNote: 'Lower-left slide banner + 3s tap combo',
+        accentHex: '#25F4EE',
+      };
+    case 2:
+      return {
+        tier: 2,
+        label: 'Tier 2 · Interactive & AR FX',
+        shortLabel: 'T2 AR/FX (21–199)',
+        coinRangeLabel: '21–199 Coins',
+        surfaceNote: 'Screen & AR burst (<100 Short & LIVE; 100+ LIVE)',
+        accentHex: '#FF7B54',
+      };
+    case 3:
+      return {
+        tier: 3,
+        label: 'Tier 3 · Mid-Screen 3D Overlay',
+        shortLabel: 'T3 Stage (200–999)',
+        coinRangeLabel: '200–999 Coins',
+        surfaceNote: '3–5s transparent 3D choreography (LIVE)',
+        accentHex: '#B388FF',
+      };
+    case 4:
+      return {
+        tier: 4,
+        label: 'Tier 4 · Full-Screen Cinematic',
+        shortLabel: 'T4 VIP (1K–45K)',
+        coinRangeLabel: '1,000–44,999 Coins',
+        surfaceNote: 'Priority queue takeover + gold announcement (LIVE)',
+        accentHex: '#FFD166',
+      };
+  }
+}
+
+export const NEPAL_BLENDED_NPR_PER_COIN = 0.85;
+
+export function estimateGiftNpr(coinCost: number): number {
+  if (!Number.isFinite(coinCost) || coinCost <= 0) return 0;
+  return Math.max(1, Math.round(coinCost * NEPAL_BLENDED_NPR_PER_COIN));
+}
+
+export interface GifterLevelInfo {
+  level: number;
+  title: string;
+  currentCoins: number;
+  nextLevelCoins: number;
+  coinsRemaining: number;
+  progressPct: number;
+  badgeHex: string;
+}
+
+const GIFTER_LEVEL_BANDS: Array<{
+  level: number;
+  title: string;
+  minCoins: number;
+  badgeHex: string;
+}> = [
+  { level: 1, title: 'Chiya Supporter', minCoins: 0, badgeHex: '#25F4EE' },
+  { level: 3, title: 'Kathmandu Fan', minCoins: 100, badgeHex: '#38BDF8' },
+  { level: 5, title: 'Pokhara Patron', minCoins: 500, badgeHex: '#A78BFA' },
+  { level: 10, title: 'Himalayan Ace', minCoins: 2_500, badgeHex: '#F59E0B' },
+  { level: 15, title: 'Patan Royalty', minCoins: 10_000, badgeHex: '#F23868' },
+  { level: 25, title: 'Everest Sovereign', minCoins: 35_000, badgeHex: '#FFD166' },
+  { level: 35, title: 'Universe Legend', minCoins: 100_000, badgeHex: '#E879F9' },
+];
+
+export function getGifterLevelInfo(totalSpentCoins: number): GifterLevelInfo {
+  const spent = Number.isFinite(totalSpentCoins) && totalSpentCoins > 0 ? Math.floor(totalSpentCoins) : 0;
+  let idx = 0;
+  for (let i = 0; i < GIFTER_LEVEL_BANDS.length; i += 1) {
+    if (spent >= GIFTER_LEVEL_BANDS[i].minCoins) idx = i;
+  }
+  const current = GIFTER_LEVEL_BANDS[idx];
+  const next = GIFTER_LEVEL_BANDS[idx + 1];
+  const span = next ? Math.max(1, next.minCoins - current.minCoins) : 1;
+  const progressPct = next
+    ? Math.max(4, Math.min(99, Math.round(((spent - current.minCoins) / span) * 100)))
+    : 100;
+
+  return {
+    level: current.level,
+    title: current.title,
+    currentCoins: spent,
+    nextLevelCoins: next ? next.minCoins : current.minCoins,
+    coinsRemaining: next ? Math.max(0, next.minCoins - spent) : 0,
+    progressPct,
+    badgeHex: current.badgeHex,
+  };
+}
+
+

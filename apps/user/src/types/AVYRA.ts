@@ -268,6 +268,18 @@ export interface CoinPackage {
   isPopular?: boolean;
 }
 
+export type GiftPanelGroup = 'classic' | 'interactive' | 'team' | 'festival';
+export type GiftAnimationTier = 1 | 2 | 3 | 4;
+export type GiftBadgeLabel =
+  | 'Combo'
+  | 'Interactive'
+  | 'AR FX'
+  | 'Team'
+  | 'Festival'
+  | '3D Stage'
+  | 'VIP'
+  | 'Universe';
+
 export interface GiftItem {
   id: string;
   name: string;
@@ -275,6 +287,11 @@ export interface GiftItem {
   coinCost: number;
   category: GiftCategory;
   tier: 'short_feed' | 'live_premium';
+  panelGroup?: GiftPanelGroup;
+  animationTier?: GiftAnimationTier;
+  badgeLabel?: GiftBadgeLabel;
+  comboEligible?: boolean;
+  nprApprox?: number;
   recommendedFor?: 'female' | 'male' | 'all';
   animated?: boolean;
   rarity: GiftRarity;
@@ -304,11 +321,15 @@ export interface GiftCelebrationEvent {
   giftId?: string;
   category?: GiftCategory;
   rarity?: GiftRarity;
+  animationTier?: GiftAnimationTier;
   isPackage?: boolean;
   packageEmojis?: string[];
   senderUsername: string;
   recipientName: string;
   recipientUsername?: string;
+  recipientGender?: CreatorGender;
+  liveSessionId?: string;
+  pkSide?: 'host' | 'opponent';
   giftName: string;
   giftEmoji: string;
   quantity: number;

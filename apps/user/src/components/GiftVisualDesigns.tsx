@@ -22,7 +22,12 @@ export type GiftAnimationArchetype =
   | 'royal_palace'
   | 'everest_summit'
   | 'cosmic_galaxy'
-  | 'festival_glow';
+  | 'festival_glow'
+  | 'money_rain'
+  | 'rocket_launch'
+  | 'ar_glasses'
+  | 'lion_roar'
+  | 'universe_takeover';
 
 export interface GiftAnimationMeta {
   archetype: GiftAnimationArchetype;
@@ -330,6 +335,150 @@ const GIFT_ANIMATION_META_MAP: Record<string, GiftAnimationMeta> = {
     accentHex: '#A78BFA',
     secondaryHex: '#FFD166',
   },
+  g_ice_cream: {
+    archetype: 'boba_fizz',
+    choreographyTitle: 'Himalayan Kulfi Combo Pop',
+    screenPathLabel: 'Quick corner sticker pop + frost shimmer',
+    fxTags: ['Combo xN', 'Frost Pop'],
+    accentHex: '#FFD166',
+    secondaryHex: '#34D399',
+  },
+  g_heart_me: {
+    archetype: 'love_aura',
+    choreographyTitle: 'Fan Club Heart Me Badge',
+    screenPathLabel: 'Lower-left supporter pulse + team badge spark',
+    fxTags: ['Team Badge', 'Combo Streak'],
+    accentHex: '#FF2E6E',
+    secondaryHex: '#25F4EE',
+  },
+  g_gg_pulse: {
+    archetype: 'dj_drop',
+    choreographyTitle: 'Pixel GG Neon Bolt',
+    screenPathLabel: 'Electric PK hype bolt + cyan combo flash',
+    fxTags: ['PK Surge', 'Neon Spark'],
+    accentHex: '#25F4EE',
+    secondaryHex: '#FFD166',
+  },
+  g_finger_heart: {
+    archetype: 'love_aura',
+    choreographyTitle: 'Snap Finger Heart Pop',
+    screenPathLabel: 'Floating double-heart burst + shimmer ring',
+    fxTags: ['Quick Combo', 'Heart Pop'],
+    accentHex: '#FF4D88',
+    secondaryHex: '#FFD166',
+  },
+  g_friendship_band: {
+    archetype: 'festival_glow',
+    choreographyTitle: 'Squad Rudraksha Bracelet',
+    screenPathLabel: 'Golden cord loop + supporter aura flash',
+    fxTags: ['Fan Club', 'Gold Aura'],
+    accentHex: '#F59E0B',
+    secondaryHex: '#25F4EE',
+  },
+  g_perfume: {
+    archetype: 'bouquet_bloom',
+    choreographyTitle: 'Himalayan Musk Starlight',
+    screenPathLabel: 'Crystal mist spray + golden shimmer cloud',
+    fxTags: ['Starlight Mist', 'Glass Glint'],
+    accentHex: '#E879F9',
+    secondaryHex: '#FFD166',
+  },
+  g_confetti_blast: {
+    archetype: 'trophy_victory',
+    choreographyTitle: 'LIVE Confetti Cannon',
+    screenPathLabel: 'Full-width party streamer burst across chat',
+    fxTags: ['Party Cannon', 'Gold Streamers'],
+    accentHex: '#FFD166',
+    secondaryHex: '#25F4EE',
+  },
+  g_sunglasses_ar: {
+    archetype: 'ar_glasses',
+    choreographyTitle: 'Neon Sunglasses AR Drop',
+    screenPathLabel: 'Holographic visor glide + lens laser glint',
+    fxTags: ['AR Face FX', 'Neon Glint'],
+    accentHex: '#25F4EE',
+    secondaryHex: '#F23868',
+  },
+  g_birthday_stage: {
+    archetype: 'trophy_victory',
+    choreographyTitle: 'Celebration Cake Stage',
+    screenPathLabel: '3-tier sparkler rise + stage confetti halo',
+    fxTags: ['3D Cake', 'Sparkler Halo'],
+    accentHex: '#FF8FB1',
+    secondaryHex: '#FFD166',
+  },
+  g_money_gun: {
+    archetype: 'money_rain',
+    choreographyTitle: 'Himalayan Money Gun Rain',
+    screenPathLabel: 'Golden blaster recoil + fluttering rupee & coin shower',
+    fxTags: ['Cash Shower', '3D Blaster', 'Coin Rain'],
+    accentHex: '#22C55E',
+    secondaryHex: '#FFD166',
+  },
+  g_rocket: {
+    archetype: 'rocket_launch',
+    choreographyTitle: 'Pokhara Neon Rocket Launch',
+    screenPathLabel: 'Ignition countdown + supersonic vertical blastoff',
+    fxTags: ['Booster Flame', 'Sonic Boom', 'Star Trail'],
+    accentHex: '#FF7B54',
+    secondaryHex: '#25F4EE',
+  },
+  g_diamond_gun: {
+    archetype: 'money_rain',
+    choreographyTitle: 'Diamond Khukuri Cannon',
+    screenPathLabel: 'Prismatic crystal blaster + diamond storm takeover',
+    fxTags: ['Diamond Storm', 'VIP Cannon', 'Laser Flash'],
+    accentHex: '#38BDF8',
+    secondaryHex: '#E879F9',
+  },
+  g_interstellar: {
+    archetype: 'rocket_launch',
+    choreographyTitle: 'Interstellar Mustang Warp',
+    screenPathLabel: 'Hyper-drive warp tunnel + orbiting saucer sweep',
+    fxTags: ['Warp Tunnel', 'Tractor Beam', 'VIP Takeover'],
+    accentHex: '#25F4EE',
+    secondaryHex: '#A855F7',
+  },
+  g_planet: {
+    archetype: 'cosmic_galaxy',
+    choreographyTitle: 'Himalayan Saturnian Planet',
+    screenPathLabel: 'Cinematic planetary eclipse + golden ring sweep',
+    fxTags: ['Twin Gold Rings', 'Orbiting Moons', 'VIP Aura'],
+    accentHex: '#F59E0B',
+    secondaryHex: '#38BDF8',
+  },
+  g_diamond_flight: {
+    archetype: 'chopper_flyover',
+    choreographyTitle: 'Diamond Jet Supersonic',
+    screenPathLabel: 'Full-viewport supersonic flyby + aurora contrails',
+    fxTags: ['Mach Trail', 'Diamond Wing', 'Gold Banner'],
+    accentHex: '#38BDF8',
+    secondaryHex: '#FFD166',
+  },
+  g_lion: {
+    archetype: 'lion_roar',
+    choreographyTitle: 'Royal Himalayan Lion Roar',
+    screenPathLabel: 'Sovereign gold lion charge + full-screen roar shockwave',
+    fxTags: ['Roar Shockwave', 'Gold Crown', 'VIP Takeover'],
+    accentHex: '#FFD166',
+    secondaryHex: '#F23868',
+  },
+  g_thunder_garuda: {
+    archetype: 'phoenix_soar',
+    choreographyTitle: 'Thunder Garuda Lightning',
+    screenPathLabel: 'Mythic wing flare + electric gold lightning strikes',
+    fxTags: ['Thunderbolts', 'Garuda Wings', 'VIP Takeover'],
+    accentHex: '#FFD166',
+    secondaryHex: '#38BDF8',
+  },
+  g_universe: {
+    archetype: 'universe_takeover',
+    choreographyTitle: 'AVYRA Cosmic Universe',
+    screenPathLabel: '44,999-Coin full-viewport cosmic nebula + throne takeover',
+    fxTags: ['44,999 Ultimate', 'Cosmic Orbit', 'Gold Banner'],
+    accentHex: '#E879F9',
+    secondaryHex: '#FFD166',
+  },
 };
 
 export function getGiftAnimationMeta(giftId?: string): GiftAnimationMeta {
@@ -587,6 +736,106 @@ export const GiftVectorEmblem: React.FC<{
           <rect x="22" y="23" width="20" height="8" fill="#BE123C" />
           <path d="M18 23L32 13L46 23H18Z" fill="#FFD166" />
           <line x1="32" y1="8" x2="32" y2="14" stroke="#FFFBEB" strokeWidth="2.2" />
+        </svg>
+      );
+
+    case 'g_money_gun':
+      return (
+        <svg width={s} height={s} viewBox="0 0 64 64" fill="none" aria-hidden="true" className={className}>
+          <rect x="14" y="22" width="32" height="14" rx="4" fill="#FFD166" stroke="#B45309" strokeWidth="1.5" />
+          <path d="M22 36L17 52H26L30 36H22Z" fill="#B45309" />
+          <rect x="44" y="25" width="8" height="8" rx="2" fill="#22C55E" />
+          <rect x="46" y="13" width="12" height="7" rx="1.5" transform="rotate(-14 46 13)" fill="#22C55E" stroke="#DCFCE7" strokeWidth="1" />
+          <rect x="40" y="9" width="11" height="6" rx="1.5" transform="rotate(12 40 9)" fill="#4ADE80" />
+          <circle cx="24" cy="29" r="3.5" fill="#16A34A" />
+        </svg>
+      );
+
+    case 'g_rocket':
+      return (
+        <svg width={s} height={s} viewBox="0 0 64 64" fill="none" aria-hidden="true" className={className}>
+          <path d="M32 8C40 16 42 28 40 40H24C22 28 24 16 32 8Z" fill="#F8FAFC" stroke="#25F4EE" strokeWidth="1.8" />
+          <path d="M32 8C36 13 38 18 39 22H25C26 18 28 13 32 8Z" fill="#F23868" />
+          <circle cx="32" cy="28" r="5" fill="#0F172A" stroke="#38BDF8" strokeWidth="2" />
+          <path d="M24 34L15 44L24 41V34Z" fill="#FF7B54" />
+          <path d="M40 34L49 44L40 41V34Z" fill="#FF7B54" />
+          <path d="M27 42L32 56L37 42H27Z" fill="#FFD166" />
+        </svg>
+      );
+
+    case 'g_sunglasses_ar':
+      return (
+        <svg width={s} height={s} viewBox="0 0 64 64" fill="none" aria-hidden="true" className={className}>
+          <rect x="7" y="24" width="22" height="15" rx="4" fill="#0F172A" stroke="#25F4EE" strokeWidth="2.4" />
+          <rect x="35" y="24" width="22" height="15" rx="4" fill="#0F172A" stroke="#F23868" strokeWidth="2.4" />
+          <path d="M29 29H35" stroke="#FFD166" strokeWidth="2.8" strokeLinecap="round" />
+          <path d="M12 28L20 35M40 28L48 35" stroke="#38BDF8" strokeWidth="2" strokeLinecap="round" opacity="0.85" />
+        </svg>
+      );
+
+    case 'g_diamond_gun':
+      return (
+        <svg width={s} height={s} viewBox="0 0 64 64" fill="none" aria-hidden="true" className={className}>
+          <rect x="12" y="23" width="34" height="13" rx="4" fill="#38BDF8" stroke="#E0F2FE" strokeWidth="1.5" />
+          <path d="M20 36L16 52H25L29 36H20Z" fill="#0284C7" />
+          <polygon points="48,14 57,21 48,30 39,21" fill="#E0F2FE" stroke="#25F4EE" strokeWidth="1.6" />
+          <circle cx="24" cy="29" r="3" fill="#FFD166" />
+        </svg>
+      );
+
+    case 'g_lion':
+      return (
+        <svg width={s} height={s} viewBox="0 0 64 64" fill="none" aria-hidden="true" className={className}>
+          <circle cx="32" cy="34" r="19" fill="#B45309" stroke="#FFD166" strokeWidth="2.2" />
+          <circle cx="32" cy="35" r="13" fill="#F59E0B" />
+          <path d="M22 15L26 10L32 14L38 10L42 15H22Z" fill="#FFD166" />
+          <circle cx="27" cy="32" r="2.2" fill="#0F172A" />
+          <circle cx="37" cy="32" r="2.2" fill="#0F172A" />
+          <polygon points="32,37 29,40 35,40" fill="#78350F" />
+        </svg>
+      );
+
+    case 'g_planet':
+      return (
+        <svg width={s} height={s} viewBox="0 0 64 64" fill="none" aria-hidden="true" className={className}>
+          <ellipse cx="32" cy="32" rx="25" ry="8.5" transform="rotate(-18 32 32)" stroke="#FFD166" strokeWidth="2.8" />
+          <circle cx="32" cy="32" r="13" fill="#0EA5E9" />
+          <path d="M22 27C27 29 36 28 42 24" stroke="#BAE6FD" strokeWidth="2" strokeLinecap="round" />
+          <circle cx="51" cy="22" r="3" fill="#F23868" />
+        </svg>
+      );
+
+    case 'g_diamond_flight':
+      return (
+        <svg width={s} height={s} viewBox="0 0 64 64" fill="none" aria-hidden="true" className={className}>
+          <path d="M8 38L54 18L40 46L30 37L19 46L23 34L8 38Z" fill="#38BDF8" stroke="#E0F2FE" strokeWidth="1.5" />
+          <path d="M30 37L54 18L40 46L30 37Z" fill="#25F4EE" />
+          <circle cx="14" cy="49" r="2.2" fill="#FFD166" />
+        </svg>
+      );
+
+    case 'g_universe':
+      return (
+        <svg width={s} height={s} viewBox="0 0 64 64" fill="none" aria-hidden="true" className={className}>
+          <circle cx="32" cy="32" r="22" fill="#1E1B4B" stroke="#E879F9" strokeWidth="2" />
+          <ellipse cx="32" cy="32" rx="26" ry="9" transform="rotate(24 32 32)" stroke="#FFD166" strokeWidth="2.2" />
+          <ellipse cx="32" cy="32" rx="24" ry="8" transform="rotate(-28 32 32)" stroke="#25F4EE" strokeWidth="2" />
+          <circle cx="32" cy="32" r="7" fill="#FFD166" />
+          <circle cx="17" cy="18" r="2" fill="#FFFFFF" />
+          <circle cx="48" cy="46" r="2" fill="#25F4EE" />
+        </svg>
+      );
+
+    case 'g_heart_me':
+      return (
+        <svg width={s} height={s} viewBox="0 0 64 64" fill="none" aria-hidden="true" className={className}>
+          <path
+            d="M32 52C32 52 12 39 12 24C12 17.5 17 13 23 13C27 13 30 15 32 18C34 15 37 13 41 13C47 13 52 17.5 52 24C52 39 32 52 32 52Z"
+            fill="#FF2E6E"
+            stroke="#FFD166"
+            strokeWidth="2.2"
+          />
+          <path d="M25 29H39M32 22V36" stroke="#FFFFFF" strokeWidth="2.6" strokeLinecap="round" />
         </svg>
       );
 
@@ -868,6 +1117,99 @@ export const GiftScreenMotionChoreography: React.FC<{
               transition={{ duration: 1.8, delay: ring * 0.55, repeat: Infinity, ease: 'easeOut' }}
               className="absolute w-32 h-32 rounded-full border"
               style={{ borderColor: meta.accentHex }}
+            />
+          ))}
+        </div>
+      );
+
+    case 'money_rain':
+      return (
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 overflow-hidden z-[var(--z-stage)]"
+        >
+          {Array.from({ length: 12 }).map((_, idx) => (
+            <motion.div
+              key={idx}
+              initial={{ y: -24, x: `${6 + (idx * 8) % 88}%`, opacity: 0, rotate: -20 }}
+              animate={{
+                y: 300,
+                opacity: [0, 1, 1, 0],
+                rotate: idx % 2 === 0 ? 220 : -200,
+              }}
+              transition={{
+                duration: 1.8 + (idx % 3) * 0.25,
+                delay: idx * 0.11,
+                repeat: Infinity,
+                ease: 'linear',
+              }}
+              className="absolute top-0 w-7 h-4 rounded-sm border border-white/40 shadow-md"
+              style={{
+                background: idx % 3 === 0 ? '#FFD166' : '#22C55E',
+              }}
+            />
+          ))}
+        </div>
+      );
+
+    case 'rocket_launch':
+      return (
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 overflow-hidden z-[var(--z-stage)]"
+        >
+          <motion.div
+            initial={{ y: '85%', scale: 0.7, opacity: 0 }}
+            animate={{ y: ['85%', '15%', '-20%'], scale: [0.7, 1.15, 0.9], opacity: [0, 1, 0] }}
+            transition={{ duration: 1.8, repeat: 1, ease: [0.16, 1, 0.3, 1] }}
+            className="absolute left-1/2 -translate-x-1/2"
+          >
+            <GiftVectorEmblem giftId={celebration.giftId} size={56} />
+          </motion.div>
+          {[0, 1, 2, 3].map((i) => (
+            <motion.div
+              key={i}
+              initial={{ scale: 0.3, opacity: 0.7 }}
+              animate={{ scale: 2.2, opacity: 0 }}
+              transition={{ duration: 1.1, delay: i * 0.28, repeat: Infinity }}
+              className="absolute bottom-6 left-1/2 -translate-x-1/2 w-24 h-24 rounded-full border-2 border-[#FF7B54]"
+            />
+          ))}
+        </div>
+      );
+
+    case 'ar_glasses':
+      return (
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 overflow-hidden z-[var(--z-stage)]"
+        >
+          <motion.div
+            initial={{ y: -60, scale: 0.65, opacity: 0 }}
+            animate={{ y: 24, scale: 1.05, opacity: [0, 1, 0.4] }}
+            transition={{ duration: 1.1, ease: [0.16, 1, 0.3, 1] }}
+            className="absolute top-4 left-1/2 -translate-x-1/2"
+          >
+            <GiftVectorEmblem giftId="g_sunglasses_ar" size={64} />
+          </motion.div>
+        </div>
+      );
+
+    case 'lion_roar':
+    case 'universe_takeover':
+      return (
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 overflow-hidden z-[var(--z-stage)]"
+        >
+          {[0, 1, 2, 3].map((ring) => (
+            <motion.div
+              key={ring}
+              initial={{ scale: 0.3, opacity: 0.85 }}
+              animate={{ scale: 2.6, opacity: 0 }}
+              transition={{ duration: 1.5, delay: ring * 0.35, repeat: Infinity, ease: 'easeOut' }}
+              className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-36 h-36 rounded-full border-2"
+              style={{ borderColor: ring % 2 === 0 ? meta.accentHex : meta.secondaryHex }}
             />
           ))}
         </div>

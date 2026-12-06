@@ -34,6 +34,7 @@ import {
   GiftCelebrationEvent,
   GiftCategory,
   GiftItem,
+  GiftPanelGroup,
   VideoPost,
 } from '../types/AVYRA';
 import {
@@ -56,7 +57,13 @@ import {
 } from './CommonComponents';
 import { CreatorCard } from './creator/CreatorCard';
 import { GiftEligibilityNotice } from './BusinessRuleCards';
-import { isGiftEligibleForSurface } from '../engine/businessRules';
+import {
+  estimateGiftNpr,
+  getAnimationTierMeta,
+  getGiftAnimationTier,
+  getGifterLevelInfo,
+  isGiftEligibleForSurface,
+} from '../engine/businessRules';
 
 const SheetOverlay: React.FC<{
   open: boolean;
@@ -312,6 +319,8 @@ export const SendCoinsBottomSheet: React.FC<{
     giftSurface === 'live' ? 'all' : 'short_feed';
 
   const [tierTab, setTierTab] = useState<GiftSheetTab>(initialTab);
+  const [panelTab, setPanelTab] = useState<'all' | GiftPanelGroup>('all');
+  const [animTierFilter, setAnimTierFilter] = useState<'all' | 1 | 2 | 3 | 4>('all');
   const [categoryFilter, setCategoryFilter] = useState<'All' | GiftCategory>('All');
   const [selectedGift, setSelectedGift] = useState<GiftItem>(GIFT_CATALOG[0]);
   const [selectedPackage, setSelectedPackage] = useState<ExpenseGiftPackage>(
@@ -319,6 +328,11 @@ export const SendCoinsBottomSheet: React.FC<{
   );
   const [quantity, setQuantity] = useState<number>(1);
   const [selectedSide, setSelectedSide] = useState<'host' | 'opponent'>(pkSide ?? 'host');
+
+  const gifterLevel = useMemo(
+    () => getGifterLevelInfo(preferences.totalSpentCoins),
+    [preferences.totalSpentCoins]
+  );
 
   const hasPkChoice = Boolean(pkOpponentName && pkOpponentUsername);
   const targetName =
@@ -354,6 +368,8 @@ export const SendCoinsBottomSheet: React.FC<{
     const resolvedTab: GiftSheetTab =
       giftSurface === 'live' ? (defaultTier ?? 'all') : 'short_feed';
     setTierTab(resolvedTab);
+    setPanelTab('all');
+    setAnimTierFilter('all');
     setCategoryFilter('All');
     const firstMatch =
       GIFT_CATALOG.find(
@@ -377,10 +393,13 @@ export const SendCoinsBottomSheet: React.FC<{
       }
       if (tierTab === 'short_feed' && g.coinCost >= 100) return false;
       if (tierTab === 'live_premium' && g.coinCost < 100) return false;
+      if (panelTab !== 'all' && g.panelGroup !== panelTab) return false;
+      const gTier = g.animationTier ?? getGiftAnimationTier(g.coinCost);
+      if (animTierFilter !== 'all' && gTier !== animTierFilter) return false;
       if (categoryFilter !== 'All' && g.category !== categoryFilter) return false;
       return true;
     });
-  }, [tierTab, categoryFilter, giftSurface, recipientFollowersCount]);
+  }, [tierTab, panelTab, animTierFilter, categoryFilter, giftSurface, recipientFollowersCount]);
 
   const isPackageMode = tierTab === 'packages';
   const totalCost = isPackageMode
@@ -653,29 +672,54 @@ export const SendCoinsBottomSheet: React.FC<{
           recipientFollowersCount={recipientFollowersCount}
         />
 
-        {/* Balance Pill */}
-        <div className="flex items-center justify-between gap-2 p-2.5 rounded-2xl lg-crystal">
-          <div className="flex items-center gap-2.5">
-            <Coin3DBadge size={32} spin />
-            <div>
-              <div className="text-[10px] uppercase tracking-wider text-[var(--text-secondary)]">
-                {t.sendGiftBalance}
-              </div>
-              <div className="font-mono-num font-extrabold text-sm text-[var(--text-primary)]">
-                {preferences.coinBalance.toLocaleString()} {t.coins}
+        {/* Balance & Gifter Level Progress Card */}
+        <div className="p-3 rounded-2xl lg-crystal space-y-2.5">
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2.5">
+              <Coin3DBadge size={32} spin />
+              <div>
+                <div className="text-[10px] uppercase tracking-wider text-[var(--text-secondary)]">
+                  {t.sendGiftBalance}
+                </div>
+                <div className="font-mono-num font-extrabold text-sm text-[var(--text-primary)]">
+                  {preferences.coinBalance.toLocaleString()} {t.coins}
+                </div>
               </div>
             </div>
+            <button
+              type="button"
+              onClick={() => {
+                onClose();
+                onNavigateWallet();
+              }}
+              className="px-3.5 py-1.5 rounded-full bg-[#FFD166] text-[#0A0A0F] text-xs font-extrabold hover:opacity-90 whitespace-nowrap cursor-pointer"
+            >
+              {t.sendGiftRecharge}
+            </button>
           </div>
-          <button
-            type="button"
-            onClick={() => {
-              onClose();
-              onNavigateWallet();
-            }}
-            className="px-3.5 py-1.5 rounded-full bg-[#FFD166] text-[#0A0A0F] text-xs font-extrabold hover:opacity-90 whitespace-nowrap cursor-pointer"
-          >
-            {t.sendGiftRecharge}
-          </button>
+
+          {/* Gifter Level Progress Bar */}
+          <div className="pt-2 border-t border-[var(--border-color)]/50 space-y-1">
+            <div className="flex items-center justify-between text-[10px] font-bold">
+              <span style={{ color: gifterLevel.badgeHex }}>
+                Lv.{gifterLevel.level} · {gifterLevel.title}
+              </span>
+              <span className="font-mono-num text-[var(--text-secondary)]">
+                {gifterLevel.coinsRemaining > 0
+                  ? `${gifterLevel.coinsRemaining.toLocaleString()} 🪙 to next badge`
+                  : 'Max Gifter Prestige'}
+              </span>
+            </div>
+            <div className="h-1.5 rounded-full bg-black/30 overflow-hidden">
+              <div
+                className="h-full rounded-full transition-all duration-300"
+                style={{
+                  width: `${gifterLevel.progressPct}%`,
+                  background: `linear-gradient(90deg, ${gifterLevel.badgeHex}, #FFD166)`,
+                }}
+              />
+            </div>
+          </div>
         </div>
 
         {/* Tier Tabs: Short Feed (<100) only vs LIVE (All Gifts + Short + Stage 100+ + Packages) */}
@@ -822,7 +866,64 @@ export const SendCoinsBottomSheet: React.FC<{
           </div>
         ) : (
           <>
-            {/* Gifted Category Filter Chips */}
+            {/* TikTok Panel Category Tabs (Classic, Interactive AR, Team, Nepal & Festival) */}
+            <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+              {(
+                [
+                  { id: 'all', label: 'All Panel' },
+                  { id: 'classic', label: 'Classic' },
+                  { id: 'interactive', label: 'Interactive AR' },
+                  { id: 'team', label: 'Team / Fan' },
+                  { id: 'festival', label: 'Nepal & Festival' },
+                ] as const
+              ).map((pt) => (
+                <button
+                  key={pt.id}
+                  type="button"
+                  onClick={() => setPanelTab(pt.id)}
+                  className={`px-3 py-1.5 rounded-xl text-[11px] font-extrabold whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
+                    panelTab === pt.id
+                      ? 'bg-[#25F4EE] text-[#090612] shadow'
+                      : 'lg-floating text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                  }`}
+                >
+                  {pt.label}
+                </button>
+              ))}
+            </div>
+
+            {/* 4-Tier Animation Filter Chips (Short Feed locks strictly to T1 & T2 <100) */}
+            <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+              {(giftSurface === 'short_feed'
+                ? ([
+                    { id: 'all', label: 'All <100' },
+                    { id: 1, label: 'T1 Combo (1–20)' },
+                    { id: 2, label: 'T2 AR/FX (21–99)' },
+                  ] as const)
+                : ([
+                    { id: 'all', label: 'All Tiers' },
+                    { id: 1, label: 'T1 Combo (1–20)' },
+                    { id: 2, label: 'T2 AR (21–199)' },
+                    { id: 3, label: 'T3 Stage (200–999)' },
+                    { id: 4, label: 'T4 VIP (1K–45K)' },
+                  ] as const)
+              ).map((chip) => (
+                <button
+                  key={String(chip.id)}
+                  type="button"
+                  onClick={() => setAnimTierFilter(chip.id)}
+                  className={`px-2.5 py-1 rounded-full text-[10px] font-bold whitespace-nowrap shrink-0 cursor-pointer transition-colors border ${
+                    animTierFilter === chip.id
+                      ? 'border-[#FFD166] bg-[#FFD166]/20 text-[#FFD166]'
+                      : 'border-[var(--border-color)] bg-[var(--bg-primary)]/40 text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                  }`}
+                >
+                  {chip.label}
+                </button>
+              ))}
+            </div>
+
+            {/* Secondary Theme Filter Chips */}
             <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
               {(['All', ...GIFT_CATEGORIES] as const).map((cat) => (
                 <button
@@ -839,10 +940,10 @@ export const SendCoinsBottomSheet: React.FC<{
                     );
                     if (first) setSelectedGift(first);
                   }}
-                  className={`px-3 py-1 rounded-full text-[11px] font-bold whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
+                  className={`px-2.5 py-0.5 rounded-full text-[10px] font-semibold whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
                     categoryFilter === cat
-                      ? 'bg-[#25F4EE] text-[#090612]'
-                      : 'lg-floating text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                      ? 'bg-[#F23868]/25 text-[#FF8FB1] border border-[#F23868]/50'
+                      : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                   }`}
                 >
                   {translateCategory(cat, t)}
@@ -858,35 +959,49 @@ export const SendCoinsBottomSheet: React.FC<{
               <div className="grid grid-cols-3 sm:grid-cols-4 gap-2">
                 {visibleGifts.map((gift) => {
                   const selected = selectedGift.id === gift.id;
-                  const meta = getGiftAnimationMeta(gift.id);
+                  const gTier = gift.animationTier ?? getGiftAnimationTier(gift.coinCost);
+                  const tierMeta = getAnimationTierMeta(gTier);
+                  const badge =
+                    gift.badgeLabel ??
+                    (gTier === 4 ? 'VIP' : gTier === 3 ? '3D Stage' : gTier === 2 ? 'Interactive' : 'Combo');
+                  const nprVal = gift.nprApprox ?? estimateGiftNpr(gift.coinCost);
+
                   return (
                     <button
                       key={gift.id}
                       type="button"
                       onClick={() => setSelectedGift(gift)}
-                      className={`relative p-2.5 rounded-2xl border text-center cursor-pointer flex flex-col items-center transition-all ${
+                      className={`relative p-2.5 pt-5 rounded-2xl border text-center cursor-pointer flex flex-col items-center transition-all ${
                         selected
                           ? 'border-[#F23868] lg-crystal shadow-[0_0_18px_rgba(242,56,104,0.3)] scale-[1.02]'
                           : 'lg-primary hover:border-[#F23868]/45'
                       }`}
                     >
-                      {gift.coinCost >= 100 && (
-                        <span className="absolute top-1.5 right-1.5 px-1.5 py-0.5 rounded-md bg-black/60 text-[8px] font-extrabold text-[#25F4EE]">
-                          3D FX
-                        </span>
-                      )}
+                      <span
+                        className="absolute top-1.5 left-1.5 px-1.5 py-0.2 rounded text-[8px] font-extrabold uppercase tracking-tight"
+                        style={{
+                          backgroundColor: `${tierMeta.accentHex}24`,
+                          color: tierMeta.accentHex,
+                        }}
+                      >
+                        {badge}
+                      </span>
+                      <span className="absolute top-1.5 right-1.5 text-[8px] font-mono-num font-bold text-[var(--text-secondary)]">
+                        T{gTier}
+                      </span>
+
                       <div className="w-10 h-10 flex items-center justify-center">
                         <GiftVectorEmblem giftId={gift.id} emoji={gift.emoji} size={36} />
                       </div>
                       <div className="mt-1 font-semibold text-[11px] text-[var(--text-primary)] truncate w-full">
                         {gift.name}
                       </div>
-                      <div className="text-[9px] text-[var(--text-secondary)] truncate w-full">
-                        {meta.fxTags[0] ?? '3D FX'}
-                      </div>
                       <div className="mt-0.5 font-mono-num text-[11px] font-extrabold text-[#FFD166] inline-flex items-center gap-0.5">
                         <span>🪙</span>
                         <span>{gift.coinCost.toLocaleString()}</span>
+                      </div>
+                      <div className="font-mono-num text-[9px] text-[var(--text-secondary)]">
+                        ≈ NPR {nprVal.toLocaleString()}
                       </div>
                     </button>
                   );
@@ -919,14 +1034,20 @@ export const GiftCelebrationOverlay: React.FC<{
     Boolean(matchedCatalogGift) &&
     preferences.coinBalance >= (matchedCatalogGift?.coinCost ?? Infinity);
 
+  const isLiveTakeover = !celebration.isPreview && !celebration.isPackage && (celebration.animationTier ?? 4) >= 3;
+
   return createPortal(
     <div
-      onClick={onDismiss}
-      className="fixed inset-0 z-[var(--z-modal-top)] flex items-center justify-center bg-black/35 backdrop-blur-[2px] p-3 sm:p-6 cursor-pointer"
+      onClick={isLiveTakeover ? undefined : onDismiss}
+      className={`fixed inset-0 z-[var(--z-modal-top)] flex items-center justify-center p-3 sm:p-6 ${
+        isLiveTakeover
+          ? 'pointer-events-none bg-transparent'
+          : 'bg-black/35 backdrop-blur-[2px] cursor-pointer'
+      }`}
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="relative w-full max-w-xs sm:max-w-md lg:max-w-lg max-h-[94dvh] overflow-y-auto no-scrollbar p-2 sm:p-4 text-center text-white gift-pop-3d space-y-2.5 bg-transparent"
+        className="pointer-events-auto relative w-full max-w-xs sm:max-w-md lg:max-w-lg max-h-[94dvh] overflow-y-auto no-scrollbar p-2 sm:p-4 text-center text-white gift-pop-3d space-y-2.5 bg-transparent"
       >
         {/* Transparent Bespoke Three.js 3D + Motion Choreography Stage */}
         <GiftAnimationStage celebration={celebration} />

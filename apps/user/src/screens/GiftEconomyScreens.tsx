@@ -22,6 +22,11 @@ import { giftAnimationEngine } from '../engine/GiftAnimationEngine';
 import { getUpcomingNepaliFestivals } from '../utils/nepaliCalendar';
 import { formatT, translateCategory, useAVYRAI18n } from '../i18n/translations';
 import {
+  estimateGiftNpr,
+  getAnimationTierMeta,
+  getGiftAnimationTier,
+} from '../engine/businessRules';
+import {
   AVYRAButton,
   AVYRAPageHeader,
   AVYRATabs,
@@ -38,6 +43,7 @@ export const GiftCatalogScreen: React.FC<{
   const { t } = useAVYRAI18n();
 
   const [tierFilter, setTierFilter] = useState<'all' | 'short_feed' | 'live_premium' | 'seasonal'>('all');
+  const [animTierFilter, setAnimTierFilter] = useState<'all' | 1 | 2 | 3 | 4>('all');
   const [categoryFilter, setCategoryFilter] = useState<'all' | GiftCategory>('all');
   const [query, setQuery] = useState('');
   const [sendTargetGift, setSendTargetGift] = useState<GiftItem | null>(null);
@@ -50,20 +56,23 @@ export const GiftCatalogScreen: React.FC<{
       if (tierFilter === 'seasonal' && !gift.seasonalExclusive && !(gift.festivalIds && gift.festivalIds.length > 0)) {
         return false;
       }
+      const gTier = gift.animationTier ?? getGiftAnimationTier(gift.coinCost);
+      if (animTierFilter !== 'all' && gTier !== animTierFilter) return false;
       if (categoryFilter !== 'all' && gift.category !== categoryFilter) return false;
       if (q) {
         const meta = getGiftAnimationMeta(gift.id);
-        return `${gift.name} ${gift.category} ${gift.description ?? ''} ${meta.choreographyTitle}`.toLowerCase().includes(q);
+        return `${gift.name} ${gift.category} ${gift.badgeLabel ?? ''} ${gift.description ?? ''} ${meta.choreographyTitle}`.toLowerCase().includes(q);
       }
       return true;
     });
-  }, [categoryFilter, query, tierFilter]);
+  }, [animTierFilter, categoryFilter, query, tierFilter]);
 
   const preview3D = (gift: GiftItem) => {
     giftAnimationEngine.enqueue({
       id: Date.now() + Math.floor(Math.random() * 1000),
       giftId: gift.id,
       category: gift.category,
+      animationTier: gift.animationTier,
       giftName: gift.name,
       giftEmoji: gift.emoji,
       quantity: 1,
@@ -86,7 +95,7 @@ export const GiftCatalogScreen: React.FC<{
       <AVYRAPageHeader
         onBack={onBack}
         title={t.walletGiftCatalogBtn || 'Virtual Gift Catalog'}
-        subtitle={`${GIFT_CATALOG.length} custom 3D & screen-animated gifts · <100 Coins in Short Feed · All unlocked in LIVE`}
+        subtitle={`${GIFT_CATALOG.length} Nepal + TikTok 4-tier gifts (1 to 44,999 Coins) · <100 Coins on Short Feed · All unlocked in LIVE`}
         actions={
           <>
             <AVYRAButton
@@ -130,12 +139,38 @@ export const GiftCatalogScreen: React.FC<{
         ]}
       />
 
+      {/* 4-Tier Animation Filter Chips */}
+      <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5">
+        {(
+          [
+            { id: 'all', label: 'All 4 Tiers' },
+            { id: 1, label: 'T1 Combo Stickers (1–20)' },
+            { id: 2, label: 'T2 Interactive & AR (21–199)' },
+            { id: 3, label: 'T3 Mid-Screen 3D (200–999)' },
+            { id: 4, label: 'T4 Full-Screen VIP (1K–45K)' },
+          ] as const
+        ).map((tChip) => (
+          <button
+            key={String(tChip.id)}
+            type="button"
+            onClick={() => setAnimTierFilter(tChip.id)}
+            className={`px-3 py-1.5 rounded-full text-[11px] font-bold whitespace-nowrap shrink-0 cursor-pointer border transition-colors ${
+              animTierFilter === tChip.id
+                ? 'border-[#FFD166] bg-[#FFD166]/20 text-[#FFD166]'
+                : 'border-[var(--border-color)] bg-[var(--surface-2)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+            }`}
+          >
+            {tChip.label}
+          </button>
+        ))}
+      </div>
+
       <div className="flex flex-col sm:flex-row gap-2.5">
         <input
           type="search"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="Search gifts or screen animations (e.g. Bike, Helicopter, Phoenix)..."
+          placeholder="Search gifts or animations (e.g. Rose, Money Gun, Lion, Universe)..."
           className="flex-1 min-h-[44px] px-4 py-2 rounded-2xl bg-[var(--surface-2)] border border-[var(--border-color)] text-xs text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] focus:outline-none focus:border-[#25F4EE]"
         />
         <select
@@ -160,6 +195,7 @@ export const GiftCatalogScreen: React.FC<{
           actionLabel="Reset filters"
           onAction={() => {
             setTierFilter('all');
+            setAnimTierFilter('all');
             setCategoryFilter('all');
             setQuery('');
           }}
@@ -169,6 +205,10 @@ export const GiftCatalogScreen: React.FC<{
           {filteredGifts.map((gift) => {
             const meta = getGiftAnimationMeta(gift.id);
             const isShortEligible = gift.coinCost < 100;
+            const gTier = gift.animationTier ?? getGiftAnimationTier(gift.coinCost);
+            const tierMeta = getAnimationTierMeta(gTier);
+            const nprVal = gift.nprApprox ?? estimateGiftNpr(gift.coinCost);
+
             return (
               <div
                 key={gift.id}
@@ -184,8 +224,19 @@ export const GiftCatalogScreen: React.FC<{
                         <GiftVectorEmblem giftId={gift.id} emoji={gift.emoji} size={36} />
                       </div>
                       <div className="min-w-0">
-                        <div className="font-display text-sm font-extrabold text-[var(--text-primary)] truncate">
-                          {gift.name}
+                        <div className="flex items-center gap-1.5 flex-wrap">
+                          <span className="font-display text-sm font-extrabold text-[var(--text-primary)] truncate">
+                            {gift.name}
+                          </span>
+                          <span
+                            className="px-1.5 py-0.2 rounded text-[9px] font-extrabold uppercase"
+                            style={{
+                              backgroundColor: `${tierMeta.accentHex}24`,
+                              color: tierMeta.accentHex,
+                            }}
+                          >
+                            T{gTier} · {gift.badgeLabel ?? 'Combo'}
+                          </span>
                         </div>
                         <div className="text-[11px] text-[var(--text-secondary)] truncate">
                           {translateCategory(gift.category, t)} ·{' '}
@@ -196,9 +247,14 @@ export const GiftCatalogScreen: React.FC<{
                       </div>
                     </div>
 
-                    <span className="font-mono-num text-xs font-extrabold text-[#FFD166] shrink-0">
-                      {gift.coinCost.toLocaleString()} 🪙
-                    </span>
+                    <div className="text-right shrink-0">
+                      <div className="font-mono-num text-xs font-extrabold text-[#FFD166]">
+                        {gift.coinCost.toLocaleString()} 🪙
+                      </div>
+                      <div className="font-mono-num text-[10px] text-[var(--text-secondary)]">
+                        ≈ NPR {nprVal.toLocaleString()}
+                      </div>
+                    </div>
                   </div>
 
                   {/* Per-Gift Screen Animation Choreography Spec */}
@@ -208,7 +264,7 @@ export const GiftCatalogScreen: React.FC<{
                         🎬 {meta.choreographyTitle}
                       </span>
                       <span className="text-[10px] font-semibold text-[var(--text-secondary)] shrink-0">
-                        {meta.fxTags[0]}
+                        {tierMeta.coinRangeLabel}
                       </span>
                     </div>
                     <p className="text-[11px] text-[var(--text-secondary)] leading-snug line-clamp-1">

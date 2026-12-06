@@ -4320,6 +4320,314 @@ function buildBobaScene(tr: ResourceTracker): Gift3DInstance {
   };
 }
 
+// ============================================================================
+// NEPAL + TIKTOK 4-TIER ADDITIONAL 3D SCENES (Money Gun, Rocket, Lion, Planet, Universe, AR Glasses, Cake)
+// ============================================================================
+
+function buildMoneyGunScene(tr: ResourceTracker, isDiamond = false): Gift3DInstance {
+  const root = new THREE.Group();
+  const blaster = new THREE.Group();
+  blaster.position.set(-0.35, 0.08, 0);
+  root.add(blaster);
+
+  const bodyColor = isDiamond ? 0x38bdf8 : 0xffd166;
+  const trimColor = isDiamond ? 0xe0f2fe : 0xf59e0b;
+  const bodyMat = tr.mat(
+    new THREE.MeshPhysicalMaterial({ color: bodyColor, roughness: 0.14, metalness: 0.92, clearcoat: 0.8 })
+  );
+  const trimMat = tr.mat(
+    new THREE.MeshStandardMaterial({ color: trimColor, roughness: 0.2, metalness: 0.85 })
+  );
+  const billMat = tr.mat(
+    new THREE.MeshStandardMaterial({
+      color: isDiamond ? 0x25f4ee : 0x22c55e,
+      emissive: isDiamond ? 0x0e7490 : 0x15803d,
+      emissiveIntensity: 0.45,
+      side: THREE.DoubleSide,
+    })
+  );
+
+  const barrel = new THREE.Mesh(tr.geo(new THREE.BoxGeometry(1.1, 0.42, 0.28)), bodyMat);
+  const grip = new THREE.Mesh(tr.geo(new THREE.BoxGeometry(0.28, 0.62, 0.24)), trimMat);
+  grip.position.set(-0.3, -0.42, 0);
+  grip.rotation.z = -0.25;
+  const nozzle = new THREE.Mesh(tr.geo(new THREE.CylinderGeometry(0.14, 0.16, 0.26, 16)), trimMat);
+  nozzle.rotation.z = Math.PI / 2;
+  nozzle.position.set(0.62, 0.05, 0);
+  blaster.add(barrel, grip, nozzle);
+
+  const noteGeo = tr.geo(isDiamond ? new THREE.OctahedronGeometry(0.11, 0) : new THREE.PlaneGeometry(0.32, 0.16));
+  const noteCount = 26;
+  const notes = new THREE.InstancedMesh(noteGeo, billMat, noteCount);
+  notes.frustumCulled = false;
+  root.add(notes);
+
+  return {
+    root,
+    cameraPos: new THREE.Vector3(0.4, 0.6, 3.55),
+    cameraTarget: new THREE.Vector3(0.1, 0.1, 0),
+    fogColor: isDiamond ? 0x071828 : 0x0b1f12,
+    fogDensity: 0.045,
+    keyLightColor: isDiamond ? 0xe0f2fe : 0xfef3c7,
+    keyLightIntensity: 3.1,
+    rimLightColor: isDiamond ? 0x25f4ee : 0x4ade80,
+    update(elapsed) {
+      const kick = Math.sin(elapsed * 12) * 0.08;
+      blaster.position.x = -0.35 - Math.max(0, kick);
+      blaster.rotation.z = Math.max(0, kick) * 0.8 + 0.12;
+      blaster.rotation.y = Math.sin(elapsed * 1.4) * 0.22;
+
+      for (let i = 0; i < noteCount; i += 1) {
+        const cyc = (elapsed * 0.95 + i / noteCount) % 1;
+        const spread = ((i % 7) - 3) * 0.24;
+        _dummy.position.set(
+          0.35 + cyc * 2.1,
+          0.18 + Math.sin(cyc * Math.PI) * 0.85 - cyc * 0.9 + (i % 3) * 0.12,
+          spread
+        );
+        _dummy.rotation.set(elapsed * 5 + i, elapsed * 4 + i, elapsed * 3);
+        _dummy.scale.setScalar(0.8 + (i % 3) * 0.22);
+        _dummy.updateMatrix();
+        notes.setMatrixAt(i, _dummy.matrix);
+      }
+      notes.instanceMatrix.needsUpdate = true;
+    },
+    dispose() {
+      tr.dispose();
+    },
+  };
+}
+
+function buildRocketScene(tr: ResourceTracker): Gift3DInstance {
+  const root = new THREE.Group();
+  const rocket = new THREE.Group();
+  root.add(rocket);
+
+  const hullMat = tr.mat(
+    new THREE.MeshPhysicalMaterial({ color: 0xf8fafc, roughness: 0.18, metalness: 0.55, clearcoat: 0.95 })
+  );
+  const noseMat = tr.mat(
+    new THREE.MeshPhysicalMaterial({ color: 0xf23868, roughness: 0.2, metalness: 0.65 })
+  );
+  const finMat = tr.mat(new THREE.MeshStandardMaterial({ color: 0xff7b54, roughness: 0.3 }));
+  const flameMat = tr.mat(new THREE.MeshBasicMaterial({ color: 0xffd166 }));
+
+  const body = new THREE.Mesh(tr.geo(new THREE.CylinderGeometry(0.32, 0.36, 1.25, 24)), hullMat);
+  const nose = new THREE.Mesh(tr.geo(new THREE.ConeGeometry(0.32, 0.62, 24)), noseMat);
+  nose.position.y = 0.93;
+  const windowRing = new THREE.Mesh(
+    tr.geo(new THREE.SphereGeometry(0.14, 16, 16)),
+    tr.mat(new THREE.MeshStandardMaterial({ color: 0x25f4ee, emissive: 0x0e7490, emissiveIntensity: 0.8 }))
+  );
+  windowRing.position.set(0, 0.22, 0.28);
+  rocket.add(body, nose, windowRing);
+
+  for (let i = 0; i < 3; i += 1) {
+    const a = (i / 3) * Math.PI * 2;
+    const fin = new THREE.Mesh(tr.geo(new THREE.BoxGeometry(0.08, 0.42, 0.36)), finMat);
+    fin.position.set(Math.sin(a) * 0.4, -0.45, Math.cos(a) * 0.4);
+    fin.rotation.y = a;
+    rocket.add(fin);
+  }
+
+  const flame = new THREE.Mesh(tr.geo(new THREE.ConeGeometry(0.24, 0.72, 16)), flameMat);
+  flame.rotation.x = Math.PI;
+  flame.position.y = -0.96;
+  rocket.add(flame);
+
+  return {
+    root,
+    cameraPos: new THREE.Vector3(0.4, 0.6, 3.65),
+    cameraTarget: new THREE.Vector3(0, 0.1, 0),
+    fogColor: 0x090b1f,
+    fogDensity: 0.045,
+    keyLightColor: 0xe0f2fe,
+    keyLightIntensity: 3.0,
+    rimLightColor: 0xff7b54,
+    update(elapsed) {
+      const enter = Math.min(1, elapsed / 0.7);
+      rocket.position.y = -1.2 + easeOutBack(enter) * 1.2 + Math.sin(elapsed * 4) * 0.08;
+      rocket.rotation.y = elapsed * 1.2;
+      rocket.rotation.z = -0.15;
+      flame.scale.set(1, 0.85 + Math.abs(Math.sin(elapsed * 24)) * 0.7, 1);
+    },
+    dispose() {
+      tr.dispose();
+    },
+  };
+}
+
+function buildSunglassesScene(tr: ResourceTracker): Gift3DInstance {
+  const root = new THREE.Group();
+  const glasses = new THREE.Group();
+  root.add(glasses);
+
+  const frameMat = tr.mat(new THREE.MeshPhysicalMaterial({ color: 0x0f172a, roughness: 0.12, metalness: 0.8, clearcoat: 1 }));
+  const lensMatCyan = tr.mat(new THREE.MeshPhysicalMaterial({ color: 0x25f4ee, emissive: 0x0e7490, emissiveIntensity: 0.65, roughness: 0.08, clearcoat: 1 }));
+  const lensMatPink = tr.mat(new THREE.MeshPhysicalMaterial({ color: 0xf23868, emissive: 0x881337, emissiveIntensity: 0.65, roughness: 0.08, clearcoat: 1 }));
+
+  const leftLens = new THREE.Mesh(tr.geo(new THREE.BoxGeometry(0.82, 0.48, 0.08)), lensMatCyan);
+  leftLens.position.set(-0.56, 0, 0);
+  const rightLens = new THREE.Mesh(tr.geo(new THREE.BoxGeometry(0.82, 0.48, 0.08)), lensMatPink);
+  rightLens.position.set(0.56, 0, 0);
+  const bridge = new THREE.Mesh(tr.geo(new THREE.BoxGeometry(0.32, 0.1, 0.08)), frameMat);
+  bridge.position.set(0, 0.08, 0);
+  glasses.add(leftLens, rightLens, bridge);
+
+  for (const dir of [-1, 1]) {
+    const arm = new THREE.Mesh(tr.geo(new THREE.BoxGeometry(0.08, 0.1, 1.05)), frameMat);
+    arm.position.set(dir * 0.98, 0.08, -0.52);
+    glasses.add(arm);
+  }
+
+  return {
+    root,
+    cameraPos: new THREE.Vector3(0, 0.35, 3.2),
+    cameraTarget: new THREE.Vector3(0, 0, 0),
+    fogColor: 0x090b18,
+    fogDensity: 0.04,
+    keyLightColor: 0xe0f2fe,
+    keyLightIntensity: 3.1,
+    rimLightColor: 0x25f4ee,
+    update(elapsed) {
+      const drop = Math.min(1, elapsed / 0.55);
+      glasses.position.y = (1 - easeOutBack(drop)) * 1.6 + Math.sin(elapsed * 2.5) * 0.06;
+      glasses.rotation.y = Math.sin(elapsed * 1.5) * 0.45;
+    },
+    dispose() {
+      tr.dispose();
+    },
+  };
+}
+
+function buildLionScene(tr: ResourceTracker): Gift3DInstance {
+  const root = new THREE.Group();
+  addContactShadow(tr, root, -0.98, 1.75);
+  const lion = new THREE.Group();
+  root.add(lion);
+
+  const goldMat = tr.mat(
+    new THREE.MeshPhysicalMaterial({ color: 0xffd166, emissive: 0x92400e, emissiveIntensity: 0.4, roughness: 0.18, metalness: 0.92, clearcoat: 0.8 })
+  );
+  const maneMat = tr.mat(
+    new THREE.MeshStandardMaterial({ color: 0xb45309, roughness: 0.45, metalness: 0.45 })
+  );
+  const eyeMat = tr.mat(new THREE.MeshBasicMaterial({ color: 0x25f4ee }));
+
+  const head = new THREE.Mesh(tr.geo(new THREE.SphereGeometry(0.62, 24, 20)), goldMat);
+  const snout = new THREE.Mesh(tr.geo(new THREE.BoxGeometry(0.42, 0.32, 0.44)), goldMat);
+  snout.position.set(0, -0.14, 0.52);
+  lion.add(head, snout);
+
+  // Sculpted radial mane spikes
+  for (let i = 0; i < 16; i += 1) {
+    const a = (i / 16) * Math.PI * 2;
+    const spike = new THREE.Mesh(tr.geo(new THREE.ConeGeometry(0.2, 0.56, 6)), maneMat);
+    spike.position.set(Math.cos(a) * 0.68, Math.sin(a) * 0.68, -0.08);
+    spike.rotation.z = a - Math.PI / 2;
+    lion.add(spike);
+  }
+
+  // Crown + glowing eyes
+  const crown = new THREE.Mesh(tr.geo(new THREE.CylinderGeometry(0.32, 0.25, 0.2, 6)), goldMat);
+  crown.position.set(0, 0.72, 0.05);
+  const leftEye = new THREE.Mesh(tr.geo(new THREE.SphereGeometry(0.075, 10, 10)), eyeMat);
+  leftEye.position.set(-0.22, 0.14, 0.54);
+  const rightEye = leftEye.clone();
+  rightEye.position.x = 0.22;
+  lion.add(crown, leftEye, rightEye);
+
+  return {
+    root,
+    cameraPos: new THREE.Vector3(0, 0.45, 3.65),
+    cameraTarget: new THREE.Vector3(0, 0.05, 0),
+    fogColor: 0x210d04,
+    fogDensity: 0.045,
+    keyLightColor: 0xfef3c7,
+    keyLightIntensity: 3.3,
+    rimLightColor: 0xf23868,
+    update(elapsed) {
+      const enter = Math.min(1, elapsed / 0.65);
+      const roarPulse = 1 + Math.sin(elapsed * 6) * 0.05;
+      lion.scale.setScalar(Math.max(0.01, easeOutBack(enter) * roarPulse));
+      lion.rotation.y = Math.sin(elapsed * 1.4) * 0.38;
+    },
+    dispose() {
+      tr.dispose();
+    },
+  };
+}
+
+function buildUniverseScene(tr: ResourceTracker, isPlanet = false): Gift3DInstance {
+  const root = new THREE.Group();
+  const stage = new THREE.Group();
+  root.add(stage);
+
+  const coreMat = tr.mat(
+    new THREE.MeshPhysicalMaterial({
+      color: isPlanet ? 0x0ea5e9 : 0xe879f9,
+      emissive: isPlanet ? 0x0369a1 : 0x7e22ce,
+      emissiveIntensity: 0.85,
+      roughness: 0.12,
+      metalness: 0.5,
+      clearcoat: 1,
+    })
+  );
+  const goldRingMat = tr.mat(
+    new THREE.MeshStandardMaterial({ color: 0xffd166, emissive: 0xb45309, emissiveIntensity: 0.5, metalness: 0.9, roughness: 0.2 })
+  );
+  const cyanRingMat = tr.mat(
+    new THREE.MeshStandardMaterial({ color: 0x25f4ee, emissive: 0x0e7490, emissiveIntensity: 0.7, metalness: 0.85, roughness: 0.2 })
+  );
+
+  const sphere = new THREE.Mesh(tr.geo(new THREE.SphereGeometry(0.68, 32, 24)), coreMat);
+  const ring1 = new THREE.Mesh(tr.geo(new THREE.TorusGeometry(1.22, 0.045, 12, 64)), goldRingMat);
+  ring1.rotation.set(1.2, 0.25, 0);
+  const ring2 = new THREE.Mesh(tr.geo(new THREE.TorusGeometry(1.52, 0.032, 12, 64)), cyanRingMat);
+  ring2.rotation.set(-0.95, -0.35, 0);
+  stage.add(sphere, ring1, ring2);
+
+  const starCount = 120;
+  const stars = new THREE.InstancedMesh(
+    tr.geo(new THREE.OctahedronGeometry(0.03, 0)),
+    tr.mat(new THREE.MeshBasicMaterial({ color: 0xffffff })),
+    starCount
+  );
+  stars.frustumCulled = false;
+  stage.add(stars);
+
+  return {
+    root,
+    cameraPos: new THREE.Vector3(0, 0.85, 3.95),
+    cameraTarget: new THREE.Vector3(0, 0, 0),
+    fogColor: 0x050214,
+    fogDensity: 0.045,
+    keyLightColor: 0xf5d0fe,
+    keyLightIntensity: 3.1,
+    rimLightColor: 0x25f4ee,
+    update(elapsed) {
+      const enter = Math.min(1, elapsed / 0.75);
+      stage.scale.setScalar(easeOutBack(enter));
+      sphere.rotation.y = elapsed * 0.7;
+      ring1.rotation.z = elapsed * 0.9;
+      ring2.rotation.z = -elapsed * 0.75;
+
+      for (let i = 0; i < starCount; i += 1) {
+        const a = elapsed * 0.55 + (i / starCount) * Math.PI * 6;
+        const r = 0.9 + (i % 12) * 0.12;
+        _dummy.position.set(Math.cos(a) * r, Math.sin(i * 1.7 + elapsed) * 0.8, Math.sin(a) * r);
+        _dummy.scale.setScalar(0.6 + Math.sin(elapsed * 4 + i) * 0.4);
+        _dummy.updateMatrix();
+        stars.setMatrixAt(i, _dummy.matrix);
+      }
+      stars.instanceMatrix.needsUpdate = true;
+    },
+    dispose() {
+      tr.dispose();
+    },
+  };
+}
+
 export function buildGift3DScene(
   giftId: string | undefined,
   options: { accentHex: string; isPackage?: boolean }
@@ -4336,22 +4644,31 @@ export function buildGift3DScene(
     case 'g_scooter':
       return buildScooterScene(tr);
     case 'g_helicopter':
+    case 'g_diamond_flight':
       return buildHelicopterScene(tr);
     case 'g_phoenix':
+    case 'g_thunder_garuda':
       return buildPhoenixScene(tr);
     case 'g_dj_booth':
+    case 'g_gg_pulse':
       return buildDjBoothScene(tr);
     case 'g_trophy':
+    case 'g_confetti_blast':
+    case 'g_birthday_stage':
       return buildTrophyScene(tr);
     case 'g_shooting_star':
       return buildShootingStarScene(tr);
     case 'g_paper_plane':
       return buildPaperPlaneScene(tr);
     case 'g_bouquet':
+    case 'g_perfume':
       return buildBouquetScene(tr);
     case 'g_boba':
+    case 'g_ice_cream':
       return buildBobaScene(tr);
     case 'g_love_heart':
+    case 'g_heart_me':
+    case 'g_finger_heart':
       return buildLoveHeartScene(tr);
     case 'g_flying_kiss':
       return buildFlyingKissScene(tr);
@@ -4372,6 +4689,7 @@ export function buildGift3DScene(
     case 'g_laphing':
       return buildLaphingScene(tr);
     case 'g_marigold':
+    case 'g_friendship_band':
       return buildMarigoldScene(tr);
     case 'g_khukuri':
       return buildKhukuriScene(tr);
@@ -4405,6 +4723,21 @@ export function buildGift3DScene(
       return buildDamaruTrishulScene(tr);
     case 'g_teej_madal':
       return buildTeejMadalScene(tr);
+    case 'g_money_gun':
+      return buildMoneyGunScene(tr, false);
+    case 'g_diamond_gun':
+      return buildMoneyGunScene(tr, true);
+    case 'g_rocket':
+    case 'g_interstellar':
+      return buildRocketScene(tr);
+    case 'g_sunglasses_ar':
+      return buildSunglassesScene(tr);
+    case 'g_lion':
+      return buildLionScene(tr);
+    case 'g_planet':
+      return buildUniverseScene(tr, true);
+    case 'g_universe':
+      return buildUniverseScene(tr, false);
     default:
       return buildPackageScene(tr, options.accentHex);
   }

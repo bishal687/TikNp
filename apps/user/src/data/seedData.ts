@@ -911,6 +911,8 @@ export const COIN_PACKAGES: CoinPackage[] = [
   { id: 'pkg_2000', name: 'Pokhara Pack', coins: 2000, bonusCoins: 350, priceNpr: 1500, badge: 'Best Value' },
   { id: 'pkg_5000', name: 'Annapurna Pack', coins: 5000, bonusCoins: 1000, priceNpr: 3500, badge: '+20% Bonus' },
   { id: 'pkg_10000', name: 'Everest VIP', coins: 10000, bonusCoins: 2500, priceNpr: 6500, badge: 'Creator Tier' },
+  { id: 'pkg_25000', name: 'Sagarmatha Sovereign', coins: 25000, bonusCoins: 6000, priceNpr: 15500, badge: '+24% VIP' },
+  { id: 'pkg_50000', name: 'AVYRA Universe Vault', coins: 50000, bonusCoins: 15000, priceNpr: 29999, badge: 'Universe VIP' },
 ];
 
 export const GIFT_CATEGORIES: GiftCategory[] = [
@@ -923,57 +925,95 @@ export const GIFT_CATEGORIES: GiftCategory[] = [
 ];
 
 export const GIFT_CATALOG: GiftItem[] = [
-  // Short Feed Animated Gifts (< 100 coins — shown in BOTH Short Feed & LIVE)
-  { id: 'g_chiya', name: 'Himalayan Chiya', emoji: '☕', coinCost: 1, category: 'Nepali Snacks', tier: 'short_feed', recommendedFor: 'all', animated: true, rarity: GiftRarity.COMMON, description: 'Steaming cup of spiced Nepali masala chiya with curling aroma clouds.' },
-  { id: 'g_paper_plane', name: 'Paper Jet', emoji: '✈️', coinCost: 3, category: 'Luxury & Rides', tier: 'short_feed', recommendedFor: 'all', animated: true, rarity: GiftRarity.COMMON, description: 'Origami glider banking across the screen with a neon cyan contrail.' },
-  { id: 'g_momo', name: 'Chicken Momo', emoji: '🥟', coinCost: 5, category: 'Nepali Snacks', tier: 'short_feed', recommendedFor: 'male', animated: true, rarity: GiftRarity.COMMON, description: 'Hot bamboo steamer of Kathmandu chicken momo with jhol shockwave.' },
-  { id: 'g_love_heart', name: 'Heart Pulse', emoji: '💖', coinCost: 10, category: 'Love', tier: 'short_feed', recommendedFor: 'all', animated: true, rarity: GiftRarity.COMMON, description: 'Glowing 3D crystal heart pulsing with warm sparkles.' },
-  { id: 'g_rose', name: 'Laligurans Rose', emoji: '🌹', coinCost: 10, category: 'Floral & Love', tier: 'short_feed', recommendedFor: 'female', animated: true, rarity: GiftRarity.COMMON, description: "Nepal's national rhododendron bloom with cascading petals." },
-  { id: 'g_boba', name: 'Iced Boba & Matcha', emoji: '🧋', coinCost: 12, category: 'Nepali Snacks', tier: 'short_feed', recommendedFor: 'all', animated: true, rarity: GiftRarity.COMMON, description: 'Frosty matcha boba cup with bouncing tapioca pearls and chill fizz.' },
-  { id: 'g_selroti', name: 'Sel Roti & Achar', emoji: '🍩', coinCost: 15, category: 'Nepali Snacks', tier: 'short_feed', recommendedFor: 'all', animated: true, rarity: GiftRarity.RARE, festivalIds: ['maghe_sankranti', 'tihar'], availableBsMonths: [6, 9], description: 'Crispy festive Nepali ring bread spinning over a brass thal.' },
-  { id: 'g_laphing', name: 'Boudha Laphing', emoji: '🌶️', coinCost: 20, category: 'Nepali Snacks', tier: 'short_feed', recommendedFor: 'male', animated: true, rarity: GiftRarity.RARE, description: 'Spicy Kathmandu street treat erupting with fiery chili embers.' },
-  { id: 'g_marigold', name: 'Marigold Garland', emoji: '🌼', coinCost: 25, category: 'Floral & Love', tier: 'short_feed', recommendedFor: 'female', animated: true, rarity: GiftRarity.RARE, festivalIds: ['tihar', 'dashain'], availableBsMonths: [5, 6], description: 'Golden Sayapatri garland swaying gently across the screen.' },
-  { id: 'g_khukuri', name: 'Khukuri Charm', emoji: '⚔️', coinCost: 30, category: 'Culture & Music', tier: 'short_feed', recommendedFor: 'male', animated: true, rarity: GiftRarity.RARE, description: 'Heroic twin Gorkha Khukuri cross-slash with steel sparks.' },
-  { id: 'g_yomari', name: 'Steamed Yomari Platter', emoji: '🥮', coinCost: 35, category: 'Nepali Snacks', tier: 'short_feed', recommendedFor: 'all', animated: true, rarity: GiftRarity.RARE, festivalIds: ['yomari_punhi', 'maghe_sankranti'], availableBsMonths: [7, 8, 9], seasonalExclusive: true, description: 'Steaming Newa Yomari with melted chaku & sesame in a brass Tapari.' },
-  { id: 'g_shooting_star', name: 'Shooting Star', emoji: '🌠', coinCost: 45, category: 'Himalayan VIP', tier: 'short_feed', recommendedFor: 'all', animated: true, rarity: GiftRarity.RARE, description: 'Blazing golden comet streaking diagonally across a starry sky.' },
-  { id: 'g_teej_madal', name: 'Teej Crimson Madal', emoji: '🪘', coinCost: 45, category: 'Culture & Music', tier: 'short_feed', recommendedFor: 'female', animated: true, rarity: GiftRarity.RARE, festivalIds: ['teej'], availableBsMonths: [3, 4], seasonalExclusive: true, description: 'Rhythmic Dhaka-trimmed Madal drum with emerald & gold bangles.' },
-  { id: 'g_flying_kiss', name: 'Flying Kiss', emoji: '💋', coinCost: 50, category: 'Love', tier: 'short_feed', recommendedFor: 'all', animated: true, rarity: GiftRarity.RARE, description: 'Sculpted flying kiss with golden Cupid halo & rising hearts.' },
-  { id: 'g_dhaka', name: 'Dhaka Topi Crown', emoji: '👑', coinCost: 50, category: 'Culture & Music', tier: 'short_feed', recommendedFor: 'all', animated: true, rarity: GiftRarity.RARE, festivalIds: ['dashain', 'nepali_new_year'], availableBsMonths: [0, 5], description: 'Handwoven Palpali Dhaka royalty crown descending in spotlight.' },
-  { id: 'g_holi_abir', name: 'Holi Pichkari & Abir', emoji: '🎨', coinCost: 65, category: 'Culture & Music', tier: 'short_feed', recommendedFor: 'all', animated: true, rarity: GiftRarity.RARE, festivalIds: ['fagu_purnima'], availableBsMonths: [10, 11], seasonalExclusive: true, description: 'Brass pichkari cannon bursting with seven vibrant Basantapur abir pigments.' },
-  { id: 'g_scooter', name: 'Thamel Street Moto', emoji: '🛵', coinCost: 69, category: 'Luxury & Rides', tier: 'short_feed', recommendedFor: 'all', animated: true, rarity: GiftRarity.RARE, description: 'Zippy retro-neon street moto weaving through Kathmandu neon light streaks.' },
-  { id: 'g_lantern', name: 'Swayambhu Lanterns', emoji: '🏮', coinCost: 75, category: 'Floral & Love', tier: 'short_feed', recommendedFor: 'female', animated: true, rarity: GiftRarity.EPIC, festivalIds: ['tihar', 'maha_shivaratri'], availableBsMonths: [6, 10], description: 'Glowing golden temple lanterns floating skyward with warm embers.' },
-  { id: 'g_tihar_diyo', name: 'Tihar Diyo & Rangoli', emoji: '🪔', coinCost: 88, category: 'Floral & Love', tier: 'short_feed', recommendedFor: 'all', animated: true, rarity: GiftRarity.EPIC, festivalIds: ['tihar'], availableBsMonths: [6], seasonalExclusive: true, description: 'Glowing clay diyo lamp centered over an illuminated mandala Rangoli.' },
-  { id: 'g_trophy', name: 'Clutch MVP Trophy', emoji: '🏆', coinCost: 89, category: 'Himalayan VIP', tier: 'short_feed', recommendedFor: 'all', animated: true, rarity: GiftRarity.EPIC, description: 'Spinning golden championship chalice with victory confetti & spotlights.' },
-  { id: 'g_bouquet', name: 'Velvet Rose Bouquet', emoji: '💐', coinCost: 95, category: 'Floral & Love', tier: 'short_feed', recommendedFor: 'female', animated: true, rarity: GiftRarity.EPIC, description: 'Velvet-wrapped crimson rose bouquet unfurling across the screen.' },
-  { id: 'g_love_letter', name: 'Love Letter', emoji: '💌', coinCost: 99, category: 'Love', tier: 'short_feed', recommendedFor: 'all', animated: true, rarity: GiftRarity.EPIC, description: 'Unsealing silk love letter releasing a rising ribbon of hearts.' },
+  // =========================================================================
+  // TIER 1: MICRO & COMBO STICKERS (1–20 Coins) — Short Feed (<100) & LIVE
+  // Lower-left slide-in combo banner + 3-second radial combo button
+  // =========================================================================
+  { id: 'g_rose', name: 'Laligurans Rose', emoji: '🌹', coinCost: 1, category: 'Floral & Love', tier: 'short_feed', panelGroup: 'classic', animationTier: 1, badgeLabel: 'Combo', comboEligible: true, nprApprox: 1, recommendedFor: 'female', animated: true, rarity: GiftRarity.COMMON, description: "Nepal's iconic 1-coin crimson rhododendron bloom with petal combo pop." },
+  { id: 'g_chiya', name: 'Himalayan Chiya', emoji: '☕', coinCost: 1, category: 'Nepali Snacks', tier: 'short_feed', panelGroup: 'festival', animationTier: 1, badgeLabel: 'Combo', comboEligible: true, nprApprox: 1, recommendedFor: 'all', animated: true, rarity: GiftRarity.COMMON, description: 'Steaming 1-coin cup of spiced Nepali masala chiya with curling aroma clouds.' },
+  { id: 'g_ice_cream', name: 'Himalayan Kulfi', emoji: '🍦', coinCost: 1, category: 'Nepali Snacks', tier: 'short_feed', panelGroup: 'classic', animationTier: 1, badgeLabel: 'Combo', comboEligible: true, nprApprox: 1, recommendedFor: 'all', animated: true, rarity: GiftRarity.COMMON, description: 'Cool pistachio-cardamom ice cream cone built for rapid 1-coin tap combos.' },
+  { id: 'g_heart_me', name: 'Heart Me Fan', emoji: '🫶', coinCost: 1, category: 'Love', tier: 'short_feed', panelGroup: 'team', animationTier: 1, badgeLabel: 'Team', comboEligible: true, nprApprox: 1, recommendedFor: 'all', animated: true, rarity: GiftRarity.COMMON, description: 'Join creator Fan Club streak and level up your supporter badge.' },
+  { id: 'g_gg_pulse', name: 'Pixel GG', emoji: '⚡', coinCost: 1, category: 'Culture & Music', tier: 'short_feed', panelGroup: 'team', animationTier: 1, badgeLabel: 'Team', comboEligible: true, nprApprox: 1, recommendedFor: 'male', animated: true, rarity: GiftRarity.COMMON, description: 'Clutch gaming & PK hype sticker with neon cyan spark.' },
+  { id: 'g_paper_plane', name: 'Paper Jet', emoji: '✈️', coinCost: 3, category: 'Luxury & Rides', tier: 'short_feed', panelGroup: 'classic', animationTier: 1, badgeLabel: 'Combo', comboEligible: true, nprApprox: 3, recommendedFor: 'all', animated: true, rarity: GiftRarity.COMMON, description: 'Origami glider banking across the screen with a neon cyan contrail.' },
+  { id: 'g_momo', name: 'Chicken Momo', emoji: '🥟', coinCost: 5, category: 'Nepali Snacks', tier: 'short_feed', panelGroup: 'festival', animationTier: 1, badgeLabel: 'Combo', comboEligible: true, nprApprox: 4, recommendedFor: 'male', animated: true, rarity: GiftRarity.COMMON, description: 'Hot bamboo steamer of Kathmandu chicken momo with jhol shockwave.' },
+  { id: 'g_finger_heart', name: 'Finger Heart', emoji: '🫰', coinCost: 5, category: 'Love', tier: 'short_feed', panelGroup: 'classic', animationTier: 1, badgeLabel: 'Combo', comboEligible: true, nprApprox: 4, recommendedFor: 'all', animated: true, rarity: GiftRarity.COMMON, description: 'Quick finger heart pop with sparkling pink shimmer.' },
+  { id: 'g_love_heart', name: 'Heart Pulse', emoji: '💖', coinCost: 10, category: 'Love', tier: 'short_feed', panelGroup: 'classic', animationTier: 1, badgeLabel: 'Combo', comboEligible: true, nprApprox: 9, recommendedFor: 'all', animated: true, rarity: GiftRarity.COMMON, description: 'Glowing 3D crystal heart pulsing with warm sparkles.' },
+  { id: 'g_friendship_band', name: 'Team Bracelet', emoji: '📿', coinCost: 10, category: 'Culture & Music', tier: 'short_feed', panelGroup: 'team', animationTier: 1, badgeLabel: 'Team', comboEligible: true, nprApprox: 9, recommendedFor: 'all', animated: true, rarity: GiftRarity.COMMON, description: 'Nepali rudraksha-gold squad bracelet celebrating loyal stream regulars.' },
+  { id: 'g_boba', name: 'Iced Boba & Matcha', emoji: '🧋', coinCost: 12, category: 'Nepali Snacks', tier: 'short_feed', panelGroup: 'classic', animationTier: 1, badgeLabel: 'Combo', comboEligible: true, nprApprox: 10, recommendedFor: 'all', animated: true, rarity: GiftRarity.COMMON, description: 'Frosty matcha boba cup with bouncing tapioca pearls and chill fizz.' },
+  { id: 'g_selroti', name: 'Sel Roti & Achar', emoji: '🍩', coinCost: 15, category: 'Nepali Snacks', tier: 'short_feed', panelGroup: 'festival', animationTier: 1, badgeLabel: 'Festival', comboEligible: true, nprApprox: 13, recommendedFor: 'all', animated: true, rarity: GiftRarity.RARE, festivalIds: ['maghe_sankranti', 'tihar'], availableBsMonths: [6, 9], description: 'Crispy festive Nepali ring bread spinning over a brass thal.' },
+  { id: 'g_laphing', name: 'Boudha Laphing', emoji: '🌶️', coinCost: 20, category: 'Nepali Snacks', tier: 'short_feed', panelGroup: 'festival', animationTier: 1, badgeLabel: 'Combo', comboEligible: true, nprApprox: 17, recommendedFor: 'male', animated: true, rarity: GiftRarity.RARE, description: 'Spicy Kathmandu street treat erupting with fiery chili embers.' },
+  { id: 'g_perfume', name: 'Himalayan Musk', emoji: '✨', coinCost: 20, category: 'Floral & Love', tier: 'short_feed', panelGroup: 'classic', animationTier: 1, badgeLabel: 'Combo', comboEligible: true, nprApprox: 17, recommendedFor: 'female', animated: true, rarity: GiftRarity.RARE, description: 'Crystal perfume bottle misting golden starlight across the screen.' },
 
-  // LIVE Stage & Luxury Gifts (>= 100 coins — LIVE Exclusive, unlocked in ALL LIVE rooms)
-  { id: 'g_sarangi', name: 'Sarangi Encore', emoji: '🎻', coinCost: 100, category: 'Culture & Music', tier: 'live_premium', recommendedFor: 'all', animated: true, rarity: GiftRarity.EPIC, description: 'Golden Himalayan folk strings serenade across the LIVE stage.' },
-  { id: 'g_tika_jamara', name: 'Dashain Tika & Jamara', emoji: '🌺', coinCost: 108, category: 'Culture & Music', tier: 'live_premium', recommendedFor: 'all', animated: true, rarity: GiftRarity.EPIC, festivalIds: ['dashain'], availableBsMonths: [5], seasonalExclusive: true, description: 'Sacred brass Puja Thali with crimson Tika, sprouted Jamara & auspicious Kalash.' },
-  { id: 'g_chhath_arghya', name: 'Chhath Surya Arghya', emoji: '🌞', coinCost: 125, category: 'Himalayan VIP', tier: 'live_premium', recommendedFor: 'all', animated: true, rarity: GiftRarity.EPIC, festivalIds: ['chhath'], availableBsMonths: [6, 7], seasonalExclusive: true, description: 'Woven bamboo Soop with golden Thekuwa offering toward the rising Sun.' },
-  { id: 'g_damaru_trishul', name: 'Pashupati Sacred Damaru', emoji: '🔱', coinCost: 150, category: 'Culture & Music', tier: 'live_premium', recommendedFor: 'all', animated: true, rarity: GiftRarity.LEGENDARY, festivalIds: ['maha_shivaratri'], availableBsMonths: [10], seasonalExclusive: true, description: 'Golden Trishul, resonating hourglass Damaru & Rudraksha orbit.' },
-  { id: 'g_dj_booth', name: 'Neon DJ Drop', emoji: '🎧', coinCost: 199, category: 'Culture & Music', tier: 'live_premium', recommendedFor: 'all', animated: true, rarity: GiftRarity.EPIC, description: 'Twin vinyl turntables with live audio equalizer laser beams & bass shockwave.' },
-  { id: 'g_yacht', name: 'Phewa Yacht', emoji: '⛵', coinCost: 299, category: 'Luxury & Rides', tier: 'live_premium', recommendedFor: 'female', animated: true, rarity: GiftRarity.EPIC, description: 'Luxury lakeside cruise animation slicing across Pokhara waves.' },
-  { id: 'g_superbike', name: 'Cyber Sport Bike', emoji: '🏍️', coinCost: 399, category: 'Luxury & Rides', tier: 'live_premium', recommendedFor: 'all', animated: true, rarity: GiftRarity.LEGENDARY, description: 'TikTok-style superbike wheelie entrance with xenon beam & exhaust flame jets.' },
-  { id: 'g_supercar', name: 'Thamel Supercar', emoji: '🏎️', coinCost: 500, category: 'Luxury & Rides', tier: 'live_premium', recommendedFor: 'male', animated: true, rarity: GiftRarity.LEGENDARY, description: 'Neon purple supercar stage drift entrance with twin laser trails.' },
-  { id: 'g_promise_ring', name: 'Promise Ring', emoji: '💍', coinCost: 520, category: 'Love', tier: 'live_premium', recommendedFor: 'all', animated: true, rarity: GiftRarity.LEGENDARY, description: 'Velvet ring box opening to reveal a sparkling solitaire diamond.' },
-  { id: 'g_palace', name: 'Patan Royal Palace', emoji: '🏰', coinCost: 1000, category: 'Culture & Music', tier: 'live_premium', recommendedFor: 'female', animated: true, rarity: GiftRarity.LEGENDARY, festivalIds: ['nepali_new_year'], availableBsMonths: [0], description: 'Golden heritage palace celebration with full-screen fireworks.' },
-  { id: 'g_love_wings', name: 'Love Wings', emoji: '🪽', coinCost: 1314, category: 'Love', tier: 'live_premium', recommendedFor: 'all', animated: true, rarity: GiftRarity.EXCLUSIVE, description: 'Golden feathered angel wings soaring around a crystal heart crown.' },
-  { id: 'g_helicopter', name: 'Everest Heli Flyover', emoji: '🚁', coinCost: 1500, category: 'Luxury & Rides', tier: 'live_premium', recommendedFor: 'all', animated: true, rarity: GiftRarity.LEGENDARY, description: 'Twin-blade VIP helicopter swooping across the screen with sweeping searchlight.' },
-  { id: 'g_everest', name: 'Sagarmatha Summit', emoji: '🏔️', coinCost: 2500, category: 'Himalayan VIP', tier: 'live_premium', recommendedFor: 'male', animated: true, rarity: GiftRarity.EXCLUSIVE, description: 'Summit of Everest golden crown storm & blizzard for PK champions.' },
-  { id: 'g_phoenix', name: 'Golden Phoenix', emoji: '🦅', coinCost: 3500, category: 'Himalayan VIP', tier: 'live_premium', recommendedFor: 'all', animated: true, rarity: GiftRarity.EXCLUSIVE, description: 'Blazing mythic phoenix soaring full-screen with molten ember feathers.' },
-  { id: 'g_galaxy', name: 'Annapurna Galaxy', emoji: '🌌', coinCost: 5000, category: 'Himalayan VIP', tier: 'live_premium', recommendedFor: 'all', animated: true, rarity: GiftRarity.EXCLUSIVE, description: 'Full-screen cosmic Himalayan nebula aurora drop.' },
+  // =========================================================================
+  // TIER 2 (SHORT FEED & LIVE): INTERACTIVE & AR FX (21–99 Coins)
+  // Allowed on BOTH Short Feed (<100) and LIVE
+  // =========================================================================
+  { id: 'g_marigold', name: 'Marigold Garland', emoji: '🌼', coinCost: 25, category: 'Floral & Love', tier: 'short_feed', panelGroup: 'festival', animationTier: 2, badgeLabel: 'Festival', comboEligible: true, nprApprox: 21, recommendedFor: 'female', animated: true, rarity: GiftRarity.RARE, festivalIds: ['tihar', 'dashain'], availableBsMonths: [5, 6], description: 'Golden Sayapatri garland swaying gently across the screen.' },
+  { id: 'g_khukuri', name: 'Khukuri Charm', emoji: '⚔️', coinCost: 30, category: 'Culture & Music', tier: 'short_feed', panelGroup: 'interactive', animationTier: 2, badgeLabel: 'Interactive', comboEligible: true, nprApprox: 26, recommendedFor: 'male', animated: true, rarity: GiftRarity.RARE, description: 'Heroic twin Gorkha Khukuri cross-slash with steel sparks.' },
+  { id: 'g_yomari', name: 'Steamed Yomari Platter', emoji: '🥮', coinCost: 35, category: 'Nepali Snacks', tier: 'short_feed', panelGroup: 'festival', animationTier: 2, badgeLabel: 'Festival', comboEligible: true, nprApprox: 30, recommendedFor: 'all', animated: true, rarity: GiftRarity.RARE, festivalIds: ['yomari_punhi', 'maghe_sankranti'], availableBsMonths: [7, 8, 9], seasonalExclusive: true, description: 'Steaming Newa Yomari with melted chaku & sesame in a brass Tapari.' },
+  { id: 'g_shooting_star', name: 'Shooting Star', emoji: '🌠', coinCost: 45, category: 'Himalayan VIP', tier: 'short_feed', panelGroup: 'interactive', animationTier: 2, badgeLabel: 'Interactive', comboEligible: true, nprApprox: 38, recommendedFor: 'all', animated: true, rarity: GiftRarity.RARE, description: 'Blazing golden comet streaking diagonally across a starry sky.' },
+  { id: 'g_teej_madal', name: 'Teej Crimson Madal', emoji: '🪘', coinCost: 45, category: 'Culture & Music', tier: 'short_feed', panelGroup: 'festival', animationTier: 2, badgeLabel: 'Festival', comboEligible: true, nprApprox: 38, recommendedFor: 'female', animated: true, rarity: GiftRarity.RARE, festivalIds: ['teej'], availableBsMonths: [3, 4], seasonalExclusive: true, description: 'Rhythmic Dhaka-trimmed Madal drum with emerald & gold bangles.' },
+  { id: 'g_flying_kiss', name: 'Flying Kiss', emoji: '💋', coinCost: 50, category: 'Love', tier: 'short_feed', panelGroup: 'interactive', animationTier: 2, badgeLabel: 'AR FX', comboEligible: true, nprApprox: 43, recommendedFor: 'all', animated: true, rarity: GiftRarity.RARE, description: 'Sculpted flying kiss with golden Cupid halo & rising hearts.' },
+  { id: 'g_dhaka', name: 'Dhaka Topi Crown', emoji: '👑', coinCost: 50, category: 'Culture & Music', tier: 'short_feed', panelGroup: 'festival', animationTier: 2, badgeLabel: 'AR FX', comboEligible: true, nprApprox: 43, recommendedFor: 'all', animated: true, rarity: GiftRarity.RARE, festivalIds: ['dashain', 'nepali_new_year'], availableBsMonths: [0, 5], description: 'Handwoven Palpali Dhaka royalty crown descending in spotlight.' },
+  { id: 'g_holi_abir', name: 'Holi Pichkari & Abir', emoji: '🎨', coinCost: 65, category: 'Culture & Music', tier: 'short_feed', panelGroup: 'festival', animationTier: 2, badgeLabel: 'Interactive', comboEligible: true, nprApprox: 55, recommendedFor: 'all', animated: true, rarity: GiftRarity.RARE, festivalIds: ['fagu_purnima'], availableBsMonths: [10, 11], seasonalExclusive: true, description: 'Brass pichkari cannon bursting with seven vibrant Basantapur abir pigments.' },
+  { id: 'g_scooter', name: 'Thamel Street Moto', emoji: '🛵', coinCost: 69, category: 'Luxury & Rides', tier: 'short_feed', panelGroup: 'interactive', animationTier: 2, badgeLabel: 'Interactive', comboEligible: true, nprApprox: 59, recommendedFor: 'all', animated: true, rarity: GiftRarity.RARE, description: 'Zippy retro-neon street moto weaving through Kathmandu neon light streaks.' },
+  { id: 'g_lantern', name: 'Swayambhu Lanterns', emoji: '🏮', coinCost: 75, category: 'Floral & Love', tier: 'short_feed', panelGroup: 'festival', animationTier: 2, badgeLabel: 'Festival', comboEligible: true, nprApprox: 64, recommendedFor: 'female', animated: true, rarity: GiftRarity.EPIC, festivalIds: ['tihar', 'maha_shivaratri'], availableBsMonths: [6, 10], description: 'Glowing golden temple lanterns floating skyward with warm embers.' },
+  { id: 'g_tihar_diyo', name: 'Tihar Diyo & Rangoli', emoji: '🪔', coinCost: 88, category: 'Floral & Love', tier: 'short_feed', panelGroup: 'festival', animationTier: 2, badgeLabel: 'Festival', comboEligible: true, nprApprox: 75, recommendedFor: 'all', animated: true, rarity: GiftRarity.EPIC, festivalIds: ['tihar'], availableBsMonths: [6], seasonalExclusive: true, description: 'Glowing clay diyo lamp centered over an illuminated mandala Rangoli.' },
+  { id: 'g_trophy', name: 'Clutch MVP Trophy', emoji: '🏆', coinCost: 89, category: 'Himalayan VIP', tier: 'short_feed', panelGroup: 'team', animationTier: 2, badgeLabel: 'Team', comboEligible: true, nprApprox: 76, recommendedFor: 'all', animated: true, rarity: GiftRarity.EPIC, description: 'Spinning golden championship chalice with victory confetti & spotlights.' },
+  { id: 'g_bouquet', name: 'Velvet Rose Bouquet', emoji: '💐', coinCost: 95, category: 'Floral & Love', tier: 'short_feed', panelGroup: 'classic', animationTier: 2, badgeLabel: 'Interactive', comboEligible: true, nprApprox: 81, recommendedFor: 'female', animated: true, rarity: GiftRarity.EPIC, description: 'Velvet-wrapped crimson rose bouquet unfurling across the screen.' },
+  { id: 'g_love_letter', name: 'Love Letter', emoji: '💌', coinCost: 99, category: 'Love', tier: 'short_feed', panelGroup: 'classic', animationTier: 2, badgeLabel: 'Interactive', comboEligible: true, nprApprox: 84, recommendedFor: 'all', animated: true, rarity: GiftRarity.EPIC, description: 'Unsealing silk love letter releasing a rising ribbon of hearts.' },
+
+  // =========================================================================
+  // TIER 2 (LIVE INTERACTIVE AR): 100–199 Coins — LIVE Exclusive
+  // =========================================================================
+  { id: 'g_sarangi', name: 'Sarangi Encore', emoji: '🎻', coinCost: 100, category: 'Culture & Music', tier: 'live_premium', panelGroup: 'festival', animationTier: 2, badgeLabel: 'Interactive', comboEligible: true, nprApprox: 85, recommendedFor: 'all', animated: true, rarity: GiftRarity.EPIC, description: 'Golden Himalayan folk strings serenade across the LIVE stage.' },
+  { id: 'g_confetti_blast', name: 'Confetti Cannon', emoji: '🎉', coinCost: 100, category: 'Culture & Music', tier: 'live_premium', panelGroup: 'interactive', animationTier: 2, badgeLabel: 'Interactive', comboEligible: true, nprApprox: 85, recommendedFor: 'all', animated: true, rarity: GiftRarity.EPIC, description: 'Party confetti blaster raining gold & cyan streamers across LIVE stream.' },
+  { id: 'g_tika_jamara', name: 'Dashain Tika & Jamara', emoji: '🌺', coinCost: 108, category: 'Culture & Music', tier: 'live_premium', panelGroup: 'festival', animationTier: 2, badgeLabel: 'Festival', comboEligible: false, nprApprox: 92, recommendedFor: 'all', animated: true, rarity: GiftRarity.EPIC, festivalIds: ['dashain'], availableBsMonths: [5], seasonalExclusive: true, description: 'Sacred brass Puja Thali with crimson Tika, sprouted Jamara & auspicious Kalash.' },
+  { id: 'g_chhath_arghya', name: 'Chhath Surya Arghya', emoji: '🌞', coinCost: 125, category: 'Himalayan VIP', tier: 'live_premium', panelGroup: 'festival', animationTier: 2, badgeLabel: 'Festival', comboEligible: false, nprApprox: 106, recommendedFor: 'all', animated: true, rarity: GiftRarity.EPIC, festivalIds: ['chhath'], availableBsMonths: [6, 7], seasonalExclusive: true, description: 'Woven bamboo Soop with golden Thekuwa offering toward the rising Sun.' },
+  { id: 'g_damaru_trishul', name: 'Pashupati Sacred Damaru', emoji: '🔱', coinCost: 150, category: 'Culture & Music', tier: 'live_premium', panelGroup: 'festival', animationTier: 2, badgeLabel: 'Festival', comboEligible: false, nprApprox: 128, recommendedFor: 'all', animated: true, rarity: GiftRarity.LEGENDARY, festivalIds: ['maha_shivaratri'], availableBsMonths: [10], seasonalExclusive: true, description: 'Golden Trishul, resonating hourglass Damaru & Rudraksha orbit.' },
+  { id: 'g_sunglasses_ar', name: 'Neon Sunglasses AR', emoji: '🕶️', coinCost: 199, category: 'Luxury & Rides', tier: 'live_premium', panelGroup: 'interactive', animationTier: 2, badgeLabel: 'AR FX', comboEligible: true, nprApprox: 169, recommendedFor: 'all', animated: true, rarity: GiftRarity.EPIC, description: '3D holographic visor glasses dropping onto stage with cool bass glint.' },
+  { id: 'g_dj_booth', name: 'Neon DJ Drop', emoji: '🎧', coinCost: 199, category: 'Culture & Music', tier: 'live_premium', panelGroup: 'interactive', animationTier: 2, badgeLabel: 'AR FX', comboEligible: false, nprApprox: 169, recommendedFor: 'all', animated: true, rarity: GiftRarity.EPIC, description: 'Twin vinyl turntables with live audio equalizer laser beams & bass shockwave.' },
+
+  // =========================================================================
+  // TIER 3: MID-SCREEN 3D OVERLAY ANIMATIONS (200–999 Coins) — LIVE Exclusive
+  // Transparent 3–5s overlay choreography + Priority Queue
+  // =========================================================================
+  { id: 'g_yacht', name: 'Phewa Yacht', emoji: '⛵', coinCost: 299, category: 'Luxury & Rides', tier: 'live_premium', panelGroup: 'classic', animationTier: 3, badgeLabel: '3D Stage', comboEligible: false, nprApprox: 254, recommendedFor: 'female', animated: true, rarity: GiftRarity.EPIC, description: 'Luxury lakeside cruise animation slicing across Pokhara waves.' },
+  { id: 'g_birthday_stage', name: 'Celebration Cake Stage', emoji: '🎂', coinCost: 300, category: 'Floral & Love', tier: 'live_premium', panelGroup: 'team', animationTier: 3, badgeLabel: 'Team', comboEligible: false, nprApprox: 255, recommendedFor: 'all', animated: true, rarity: GiftRarity.EPIC, description: '3-tier glowing sparkler cake & Fan Club celebration spotlight.' },
+  { id: 'g_superbike', name: 'Cyber Sport Bike', emoji: '🏍️', coinCost: 399, category: 'Luxury & Rides', tier: 'live_premium', panelGroup: 'classic', animationTier: 3, badgeLabel: '3D Stage', comboEligible: false, nprApprox: 339, recommendedFor: 'all', animated: true, rarity: GiftRarity.LEGENDARY, description: 'TikTok-style superbike wheelie entrance with xenon beam & exhaust flame jets.' },
+  { id: 'g_money_gun', name: 'Himalayan Money Gun', emoji: '💸', coinCost: 500, category: 'Luxury & Rides', tier: 'live_premium', panelGroup: 'interactive', animationTier: 3, badgeLabel: '3D Stage', comboEligible: false, nprApprox: 425, recommendedFor: 'all', animated: true, rarity: GiftRarity.LEGENDARY, description: 'Golden blaster raining fluttering NPR bank-notes & glowing AVYRA coins across screen.' },
+  { id: 'g_rocket', name: 'Pokhara Neon Rocket', emoji: '🚀', coinCost: 500, category: 'Luxury & Rides', tier: 'live_premium', panelGroup: 'interactive', animationTier: 3, badgeLabel: '3D Stage', comboEligible: false, nprApprox: 425, recommendedFor: 'all', animated: true, rarity: GiftRarity.LEGENDARY, description: 'Supersonic neon rocket ignition blasting upward through starlight clouds.' },
+  { id: 'g_supercar', name: 'Thamel Supercar', emoji: '🏎️', coinCost: 500, category: 'Luxury & Rides', tier: 'live_premium', panelGroup: 'classic', animationTier: 3, badgeLabel: '3D Stage', comboEligible: false, nprApprox: 425, recommendedFor: 'male', animated: true, rarity: GiftRarity.LEGENDARY, description: 'Neon purple supercar stage drift entrance with twin laser trails.' },
+  { id: 'g_promise_ring', name: 'Promise Ring', emoji: '💍', coinCost: 520, category: 'Love', tier: 'live_premium', panelGroup: 'classic', animationTier: 3, badgeLabel: '3D Stage', comboEligible: false, nprApprox: 442, recommendedFor: 'all', animated: true, rarity: GiftRarity.LEGENDARY, description: 'Velvet ring box opening to reveal a sparkling solitaire diamond.' },
+
+  // =========================================================================
+  // TIER 4: FULL-SCREEN CINEMATIC TAKEOVERS (1,000–44,999 Coins) — LIVE Exclusive
+  // Priority Queue + Gold Top Banner + Full-Viewport 3D Takeover
+  // =========================================================================
+  { id: 'g_palace', name: 'Patan Royal Palace', emoji: '🏰', coinCost: 1000, category: 'Culture & Music', tier: 'live_premium', panelGroup: 'festival', animationTier: 4, badgeLabel: 'VIP', comboEligible: false, nprApprox: 850, recommendedFor: 'female', animated: true, rarity: GiftRarity.LEGENDARY, festivalIds: ['nepali_new_year'], availableBsMonths: [0], description: 'Golden heritage pagoda palace celebration with full-screen fireworks.' },
+  { id: 'g_love_wings', name: 'Love Wings', emoji: '🪽', coinCost: 1314, category: 'Love', tier: 'live_premium', panelGroup: 'classic', animationTier: 4, badgeLabel: 'VIP', comboEligible: false, nprApprox: 1117, recommendedFor: 'all', animated: true, rarity: GiftRarity.EXCLUSIVE, description: 'Golden feathered angel wings soaring around a crystal heart crown.' },
+  { id: 'g_helicopter', name: 'Everest Heli Flyover', emoji: '🚁', coinCost: 1500, category: 'Luxury & Rides', tier: 'live_premium', panelGroup: 'classic', animationTier: 4, badgeLabel: 'VIP', comboEligible: false, nprApprox: 1275, recommendedFor: 'all', animated: true, rarity: GiftRarity.LEGENDARY, description: 'Twin-blade VIP helicopter swooping across the screen with sweeping searchlight.' },
+  { id: 'g_everest', name: 'Sagarmatha Summit', emoji: '🏔️', coinCost: 2500, category: 'Himalayan VIP', tier: 'live_premium', panelGroup: 'festival', animationTier: 4, badgeLabel: 'VIP', comboEligible: false, nprApprox: 2125, recommendedFor: 'male', animated: true, rarity: GiftRarity.EXCLUSIVE, description: 'Summit of Everest golden crown storm & blizzard for PK champions.' },
+  { id: 'g_phoenix', name: 'Golden Phoenix', emoji: '🦅', coinCost: 3500, category: 'Himalayan VIP', tier: 'live_premium', panelGroup: 'classic', animationTier: 4, badgeLabel: 'VIP', comboEligible: false, nprApprox: 2975, recommendedFor: 'all', animated: true, rarity: GiftRarity.EXCLUSIVE, description: 'Blazing mythic phoenix soaring full-screen with molten ember feathers.' },
+  { id: 'g_diamond_gun', name: 'Diamond Khukuri Gun', emoji: '💎', coinCost: 5000, category: 'Luxury & Rides', tier: 'live_premium', panelGroup: 'interactive', animationTier: 4, badgeLabel: 'VIP', comboEligible: false, nprApprox: 4250, recommendedFor: 'all', animated: true, rarity: GiftRarity.EXCLUSIVE, description: 'Crystal-plated diamond cannon firing prismatic gems & PK surge shockwaves.' },
+  { id: 'g_galaxy', name: 'Annapurna Galaxy', emoji: '🌌', coinCost: 5000, category: 'Himalayan VIP', tier: 'live_premium', panelGroup: 'classic', animationTier: 4, badgeLabel: 'VIP', comboEligible: false, nprApprox: 4250, recommendedFor: 'all', animated: true, rarity: GiftRarity.EXCLUSIVE, description: 'Full-screen cosmic Himalayan nebula aurora drop.' },
+  { id: 'g_interstellar', name: 'Interstellar Mustang', emoji: '🛸', coinCost: 10000, category: 'Himalayan VIP', tier: 'live_premium', panelGroup: 'classic', animationTier: 4, badgeLabel: 'VIP', comboEligible: false, nprApprox: 8500, recommendedFor: 'all', animated: true, rarity: GiftRarity.EXCLUSIVE, description: 'Hyper-warp orbital craft circling the Himalayan night sky.' },
+  { id: 'g_planet', name: 'Himalayan Planet', emoji: '🪐', coinCost: 15000, category: 'Himalayan VIP', tier: 'live_premium', panelGroup: 'classic', animationTier: 4, badgeLabel: 'VIP', comboEligible: false, nprApprox: 12750, recommendedFor: 'all', animated: true, rarity: GiftRarity.EXCLUSIVE, description: 'Saturnian crystal planet with twin gold rings & orbiting diamond moons.' },
+  { id: 'g_diamond_flight', name: 'Diamond Jet Flight', emoji: '🛩️', coinCost: 18000, category: 'Luxury & Rides', tier: 'live_premium', panelGroup: 'classic', animationTier: 4, badgeLabel: 'VIP', comboEligible: false, nprApprox: 15300, recommendedFor: 'all', animated: true, rarity: GiftRarity.EXCLUSIVE, description: 'VIP supersonic diamond jet tearing through golden aurora trails.' },
+  { id: 'g_lion', name: 'Royal Himalayan Lion', emoji: '🦁', coinCost: 29999, category: 'Himalayan VIP', tier: 'live_premium', panelGroup: 'classic', animationTier: 4, badgeLabel: 'VIP', comboEligible: false, nprApprox: 25499, recommendedFor: 'all', animated: true, rarity: GiftRarity.EXCLUSIVE, description: 'Sovereign golden lion roaring center-stage with shockwave roar rings.' },
+  { id: 'g_thunder_garuda', name: 'Thunder Garuda', emoji: '⚡', coinCost: 39999, category: 'Himalayan VIP', tier: 'live_premium', panelGroup: 'festival', animationTier: 4, badgeLabel: 'VIP', comboEligible: false, nprApprox: 33999, recommendedFor: 'all', animated: true, rarity: GiftRarity.EXCLUSIVE, description: 'Mythic Himalayan Garuda descending amidst electric gold thunderbolts.' },
+  { id: 'g_universe', name: 'AVYRA Universe', emoji: '🌠', coinCost: 44999, category: 'Himalayan VIP', tier: 'live_premium', panelGroup: 'classic', animationTier: 4, badgeLabel: 'Universe', comboEligible: false, nprApprox: 38249, recommendedFor: 'all', animated: true, rarity: GiftRarity.EXCLUSIVE, description: 'The ultimate 44,999-coin cosmic sovereign takeover across the entire LIVE room.' },
 ];
 
 export const EXPENSE_GIFT_PACKAGES: ExpenseGiftPackage[] = [
   {
     id: 'pkg_female_daily',
     name: 'Chiya & Laligurans Daily',
-    tagline: '1× Himalayan Chiya + 1× Laligurans Rose',
+    tagline: '1× Himalayan Chiya + 1× Laligurans Rose + 1× Heart Pulse',
     targetGender: 'female',
     expenseBand: 'Daily Micro',
-    giftIds: ['g_chiya', 'g_rose'],
-    totalCoins: 11,
+    giftIds: ['g_chiya', 'g_rose', 'g_love_heart'],
+    totalCoins: 12,
     priceNprEst: 10,
     dominantCategory: 'Floral & Love',
     badge: 'Female Daily',
@@ -988,7 +1028,7 @@ export const EXPENSE_GIFT_PACKAGES: ExpenseGiftPackage[] = [
     expenseBand: 'Weekly Social',
     giftIds: ['g_marigold', 'g_lantern', 'g_dhaka'],
     totalCoins: 150,
-    priceNprEst: 135,
+    priceNprEst: 128,
     dominantCategory: 'Floral & Love',
     badge: 'Female Weekly',
     accentColor: '#FF6B9D',
@@ -1002,7 +1042,7 @@ export const EXPENSE_GIFT_PACKAGES: ExpenseGiftPackage[] = [
     expenseBand: 'Monthly VIP',
     giftIds: ['g_palace', 'g_yacht', 'g_sarangi'],
     totalCoins: 1399,
-    priceNprEst: 1259,
+    priceNprEst: 1189,
     dominantCategory: 'Culture & Music',
     badge: 'Female Monthly VIP',
     accentColor: '#B388FF',
@@ -1016,7 +1056,7 @@ export const EXPENSE_GIFT_PACKAGES: ExpenseGiftPackage[] = [
     expenseBand: 'Daily Micro',
     giftIds: ['g_chiya', 'g_momo', 'g_laphing'],
     totalCoins: 26,
-    priceNprEst: 23,
+    priceNprEst: 22,
     dominantCategory: 'Nepali Snacks',
     badge: 'Male Daily',
     accentColor: '#25F4EE',
@@ -1030,7 +1070,7 @@ export const EXPENSE_GIFT_PACKAGES: ExpenseGiftPackage[] = [
     expenseBand: 'Weekly Social',
     giftIds: ['g_khukuri', 'g_dhaka', 'g_sarangi'],
     totalCoins: 180,
-    priceNprEst: 162,
+    priceNprEst: 153,
     dominantCategory: 'Culture & Music',
     badge: 'Male Weekly',
     accentColor: '#FFD166',
@@ -1044,7 +1084,7 @@ export const EXPENSE_GIFT_PACKAGES: ExpenseGiftPackage[] = [
     expenseBand: 'Monthly VIP',
     giftIds: ['g_supercar', 'g_dhaka'],
     totalCoins: 550,
-    priceNprEst: 495,
+    priceNprEst: 468,
     dominantCategory: 'Luxury & Rides',
     badge: 'Male Monthly VIP',
     accentColor: '#38BDF8',
