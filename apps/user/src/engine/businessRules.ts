@@ -466,4 +466,226 @@ export function getGifterLevelInfo(totalSpentCoins: number): GifterLevelInfo {
   };
 }
 
+export type GiftPriceBand = 1 | 2 | 3 | 4 | 5 | 6 | 7;
+
+export interface GiftPriceDesignSpec {
+  band: GiftPriceBand;
+  tierNumber: GiftAnimTierNumber;
+  prestigeName: string;
+  shortTag: string;
+  accentHex: string;
+  secondaryHex: string;
+  borderHex: string;
+  glowRgba: string;
+  cardBgCss: string;
+  selectedBgCss: string;
+  ctaGradientCss: string;
+  ctaTextHex: string;
+  particleCount: number;
+  shockwaveCount: number;
+  ambientMotifCount: number;
+  stageIntensity: number;
+  durationBonusMs: number;
+  hasFoilSheen: boolean;
+  hasHaloFrame: boolean;
+  hasFullTakeoverBeams: boolean;
+}
+
+/**
+ * Maps any gift coin cost (1 to 44,999+) to a calibrated 7-band visual & animation
+ * prestige specification so card framing, emblem aura, particle density, lighting,
+ * and motion choreography scale noticeably with gift price.
+ */
+export function getGiftPriceDesignSpec(coinCost: number): GiftPriceDesignSpec {
+  const cost = Number.isFinite(coinCost) && coinCost > 0 ? coinCost : 1;
+
+  if (cost >= 18_000) {
+    return {
+      band: 7,
+      tierNumber: 4,
+      prestigeName: 'Celestial Supreme',
+      shortTag: 'SUPREME',
+      accentHex: '#E879F9',
+      secondaryHex: '#FFD166',
+      borderHex: 'rgba(232, 121, 249, 0.72)',
+      glowRgba: 'rgba(232, 121, 249, 0.56)',
+      cardBgCss:
+        'linear-gradient(145deg, rgba(88, 28, 135, 0.58) 0%, rgba(30, 14, 68, 0.78) 52%, rgba(120, 53, 15, 0.42) 100%)',
+      selectedBgCss:
+        'linear-gradient(135deg, rgba(232, 121, 249, 0.28) 0%, rgba(255, 209, 102, 0.22) 50%, rgba(37, 244, 238, 0.24) 100%)',
+      ctaGradientCss: 'linear-gradient(90deg, #E879F9 0%, #FFD166 52%, #25F4EE 100%)',
+      ctaTextHex: '#090612',
+      particleCount: 34,
+      shockwaveCount: 5,
+      ambientMotifCount: 44,
+      stageIntensity: 1.55,
+      durationBonusMs: 950,
+      hasFoilSheen: true,
+      hasHaloFrame: true,
+      hasFullTakeoverBeams: true,
+    };
+  }
+
+  if (cost >= 5_000) {
+    return {
+      band: 6,
+      tierNumber: 4,
+      prestigeName: 'Mythic Sovereign',
+      shortTag: 'MYTHIC',
+      accentHex: '#38BDF8',
+      secondaryHex: '#FFD166',
+      borderHex: 'rgba(56, 189, 248, 0.65)',
+      glowRgba: 'rgba(56, 189, 248, 0.48)',
+      cardBgCss:
+        'linear-gradient(145deg, rgba(12, 74, 110, 0.52) 0%, rgba(23, 18, 59, 0.78) 55%, rgba(146, 64, 14, 0.34) 100%)',
+      selectedBgCss:
+        'linear-gradient(135deg, rgba(56, 189, 248, 0.26) 0%, rgba(168, 85, 247, 0.22) 55%, rgba(255, 209, 102, 0.24) 100%)',
+      ctaGradientCss: 'linear-gradient(90deg, #38BDF8 0%, #A855F7 52%, #FFD166 100%)',
+      ctaTextHex: '#FFFFFF',
+      particleCount: 26,
+      shockwaveCount: 4,
+      ambientMotifCount: 34,
+      stageIntensity: 1.4,
+      durationBonusMs: 700,
+      hasFoilSheen: true,
+      hasHaloFrame: true,
+      hasFullTakeoverBeams: true,
+    };
+  }
+
+  if (cost >= 1_000) {
+    return {
+      band: 5,
+      tierNumber: 4,
+      prestigeName: 'Royal VIP',
+      shortTag: 'ROYAL VIP',
+      accentHex: '#FFD166',
+      secondaryHex: '#F23868',
+      borderHex: 'rgba(255, 209, 102, 0.62)',
+      glowRgba: 'rgba(255, 209, 102, 0.45)',
+      cardBgCss:
+        'linear-gradient(145deg, rgba(120, 53, 15, 0.46) 0%, rgba(45, 16, 28, 0.76) 55%, rgba(20, 12, 34, 0.84) 100%)',
+      selectedBgCss:
+        'linear-gradient(135deg, rgba(255, 209, 102, 0.28) 0%, rgba(245, 158, 11, 0.22) 55%, rgba(242, 56, 104, 0.22) 100%)',
+      ctaGradientCss: 'linear-gradient(90deg, #FFD166 0%, #F59E0B 55%, #F23868 100%)',
+      ctaTextHex: '#090612',
+      particleCount: 20,
+      shockwaveCount: 3,
+      ambientMotifCount: 26,
+      stageIntensity: 1.25,
+      durationBonusMs: 450,
+      hasFoilSheen: true,
+      hasHaloFrame: true,
+      hasFullTakeoverBeams: true,
+    };
+  }
+
+  if (cost >= 200) {
+    return {
+      band: 4,
+      tierNumber: 3,
+      prestigeName: '3D Showpiece',
+      shortTag: '3D STAGE',
+      accentHex: '#B388FF',
+      secondaryHex: '#25F4EE',
+      borderHex: 'rgba(179, 136, 255, 0.52)',
+      glowRgba: 'rgba(179, 136, 255, 0.36)',
+      cardBgCss:
+        'linear-gradient(145deg, rgba(76, 29, 149, 0.38) 0%, rgba(20, 16, 46, 0.74) 60%, rgba(14, 116, 144, 0.24) 100%)',
+      selectedBgCss:
+        'linear-gradient(135deg, rgba(179, 136, 255, 0.24) 0%, rgba(37, 244, 238, 0.2) 100%)',
+      ctaGradientCss: 'linear-gradient(90deg, #9B5DE5 0%, #F23868 55%, #25F4EE 100%)',
+      ctaTextHex: '#FFFFFF',
+      particleCount: 14,
+      shockwaveCount: 2,
+      ambientMotifCount: 16,
+      stageIntensity: 1.12,
+      durationBonusMs: 250,
+      hasFoilSheen: true,
+      hasHaloFrame: false,
+      hasFullTakeoverBeams: false,
+    };
+  }
+
+  if (cost >= 50) {
+    return {
+      band: 3,
+      tierNumber: 2,
+      prestigeName: 'AR Stagecraft',
+      shortTag: 'AR FX',
+      accentHex: '#FF7B54',
+      secondaryHex: '#FFD166',
+      borderHex: 'rgba(255, 123, 84, 0.45)',
+      glowRgba: 'rgba(255, 123, 84, 0.3)',
+      cardBgCss:
+        'linear-gradient(145deg, rgba(124, 45, 18, 0.3) 0%, rgba(24, 16, 42, 0.72) 100%)',
+      selectedBgCss:
+        'linear-gradient(135deg, rgba(255, 123, 84, 0.24) 0%, rgba(255, 209, 102, 0.18) 100%)',
+      ctaGradientCss: 'linear-gradient(90deg, #FF7B54 0%, #F23868 100%)',
+      ctaTextHex: '#FFFFFF',
+      particleCount: 10,
+      shockwaveCount: 2,
+      ambientMotifCount: 10,
+      stageIntensity: 1.0,
+      durationBonusMs: 120,
+      hasFoilSheen: false,
+      hasHaloFrame: false,
+      hasFullTakeoverBeams: false,
+    };
+  }
+
+  if (cost >= 10) {
+    return {
+      band: 2,
+      tierNumber: cost > 20 ? 2 : 1,
+      prestigeName: 'Neon Charm',
+      shortTag: 'NEON',
+      accentHex: '#38BDF8',
+      secondaryHex: '#F23868',
+      borderHex: 'rgba(56, 189, 248, 0.38)',
+      glowRgba: 'rgba(56, 189, 248, 0.22)',
+      cardBgCss:
+        'linear-gradient(145deg, rgba(14, 116, 144, 0.22) 0%, rgba(22, 16, 40, 0.7) 100%)',
+      selectedBgCss:
+        'linear-gradient(135deg, rgba(56, 189, 248, 0.2) 0%, rgba(242, 56, 104, 0.18) 100%)',
+      ctaGradientCss: 'linear-gradient(90deg, #F23868 0%, #FF3B7F 100%)',
+      ctaTextHex: '#FFFFFF',
+      particleCount: 7,
+      shockwaveCount: 1,
+      ambientMotifCount: 6,
+      stageIntensity: 0.92,
+      durationBonusMs: 0,
+      hasFoilSheen: false,
+      hasHaloFrame: false,
+      hasFullTakeoverBeams: false,
+    };
+  }
+
+  return {
+    band: 1,
+    tierNumber: 1,
+    prestigeName: 'Spark Combo',
+    shortTag: 'SPARK',
+    accentHex: '#25F4EE',
+    secondaryHex: '#FF8FB1',
+    borderHex: 'rgba(37, 244, 238, 0.26)',
+    glowRgba: 'rgba(37, 244, 238, 0.16)',
+    cardBgCss:
+      'linear-gradient(145deg, rgba(30, 22, 54, 0.68) 0%, rgba(16, 11, 32, 0.62) 100%)',
+    selectedBgCss:
+      'linear-gradient(135deg, rgba(242, 56, 104, 0.22) 0%, rgba(37, 244, 238, 0.16) 100%)',
+    ctaGradientCss: 'linear-gradient(90deg, #F23868 0%, #FF3B7F 100%)',
+    ctaTextHex: '#FFFFFF',
+    particleCount: 4,
+    shockwaveCount: 1,
+    ambientMotifCount: 0,
+    stageIntensity: 0.85,
+    durationBonusMs: 0,
+    hasFoilSheen: false,
+    hasHaloFrame: false,
+    hasFullTakeoverBeams: false,
+  };
+}
+
+
 

@@ -9,6 +9,7 @@ import {
   triggerNepaliFolkHaptic,
 } from '../services/AVYRAEffects';
 import { getUpcomingNepaliFestivals } from '../utils/nepaliCalendar';
+import { getGiftPriceDesignSpec } from './businessRules';
 
 export interface GiftAudioTrigger {
   delayMs: number;
@@ -1063,9 +1064,14 @@ class GiftAnimationEngine {
     }
   }
 
-  private computeDurationMs(spec: GiftAnimationSpec, comboCount = 1): number {
+  private computeDurationMs(
+    spec: GiftAnimationSpec,
+    comboCount = 1,
+    totalCoins = 0
+  ): number {
     const comboExtension = comboCount >= 2 ? Math.min(1200, (comboCount - 1) * 320) : 0;
-    const base = spec.baseDurationMs + comboExtension;
+    const priceBonus = totalCoins > 0 ? getGiftPriceDesignSpec(totalCoins).durationBonusMs : 0;
+    const base = spec.baseDurationMs + comboExtension + priceBonus;
     if (!this.isPowerSaving) return base;
     return Math.max(1900, Math.round(base * 0.78));
   }
@@ -1114,7 +1120,7 @@ class GiftAnimationEngine {
     this.scheduleSpecAudio(spec, comboCount);
     const resolvedFestiveId =
       event.festiveEventId ?? detectDateTriggeredFestivalId(event.giftId);
-    const durationMs = this.computeDurationMs(spec, comboCount);
+    const durationMs = this.computeDurationMs(spec, comboCount, event.totalCoins);
 
     if (resolvedFestiveId) {
       const festive = resolveFestiveTriggerProfile(resolvedFestiveId);
@@ -1140,8 +1146,9 @@ class GiftAnimationEngine {
 
   private computePriorityScore(event: GiftCelebrationEvent): number {
     const baseSpecPriority = resolveGiftAnimationSpec(event).priority;
-    const coinScore = event.totalCoins >= 10000 ? 50 : event.totalCoins >= 1000 ? 25 : 0;
-    return baseSpecPriority + coinScore;
+    const priceSpec = getGiftPriceDesignSpec(event.totalCoins);
+    const logScore = Math.min(40, Math.round(Math.log10(Math.max(1, event.totalCoins)) * 9));
+    return baseSpecPriority + priceSpec.band * 6 + logScore;
   }
 
   private insertByPriority(event: GiftCelebrationEvent) {
@@ -1303,7 +1310,7 @@ class GiftAnimationEngine {
         this.emit();
 
         this.scheduleSpecAudio(spec, nextCount);
-        const durationMs = this.computeDurationMs(spec, nextCount);
+        const durationMs = this.computeDurationMs(spec, nextCount, this.active.totalCoins);
         this.activeTimerId = window.setTimeout(() => {
           this.dismissCurrent();
         }, durationMs);

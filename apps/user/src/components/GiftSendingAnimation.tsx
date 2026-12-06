@@ -8,6 +8,8 @@ import { festivalGiftEngine } from '../engine/FestivalGiftEngine';
 import { festivalRitualEngine } from '../engine/FestivalRitualEngine';
 import { generateDhakaPatternDataUri } from '../utils/nepaliPatterns';
 import { formatT, useAVYRAI18n } from '../i18n/translations';
+import { getGiftPriceDesignSpec } from '../engine/businessRules';
+import { GiftVectorEmblem } from './GiftArtworkEmblems';
 
 const DHAKA_PARTICLE_COLORS = [
   '#b91c3c',
@@ -34,13 +36,14 @@ interface DhakaParticle {
 
 function buildDhakaParticles(
   seed: number,
-  palette: readonly string[]
+  palette: readonly string[],
+  count = 22
 ): DhakaParticle[] {
-  const count = 22;
+  const safeCount = Math.max(12, Math.min(36, count));
   const particles: DhakaParticle[] = [];
-  for (let i = 0; i < count; i += 1) {
+  for (let i = 0; i < safeCount; i += 1) {
     const pseudo = ((seed * 31 + i * 73) % 997) / 997;
-    const angle = -Math.PI + (i / (count - 1)) * Math.PI + (pseudo - 0.5) * 0.28;
+    const angle = -Math.PI + (i / (safeCount - 1)) * Math.PI + (pseudo - 0.5) * 0.28;
     const radius = 64 + ((seed + i * 19) % 78);
     particles.push({
       id: i,
@@ -178,12 +181,28 @@ export const GiftSendingAnimation: React.FC<{
     [auraSpec.glowHex, auraSpec.hasAura]
   );
 
+  const priceSpec = useMemo(
+    () => getGiftPriceDesignSpec(event?.totalCoins ?? 1),
+    [event?.totalCoins]
+  );
+
   const particles = useMemo(() => {
     if (!event) return [];
-    const palette = auraSpec.hasAura ? auraSpec.particleColors : DHAKA_PARTICLE_COLORS;
+    const palette = auraSpec.hasAura
+      ? auraSpec.particleColors
+      : [priceSpec.accentHex, priceSpec.secondaryHex, ...DHAKA_PARTICLE_COLORS];
     const seed = blessingTriggered ? event.id + 77 : event.id;
-    return buildDhakaParticles(seed, palette);
-  }, [auraSpec.hasAura, auraSpec.particleColors, blessingTriggered, event]);
+    const scaledCount = Math.max(18, Math.min(36, priceSpec.particleCount + 10));
+    return buildDhakaParticles(seed, palette, scaledCount);
+  }, [
+    auraSpec.hasAura,
+    auraSpec.particleColors,
+    blessingTriggered,
+    event,
+    priceSpec.accentHex,
+    priceSpec.particleCount,
+    priceSpec.secondaryHex,
+  ]);
 
   if (typeof document === 'undefined') return null;
 
@@ -261,10 +280,10 @@ export const GiftSendingAnimation: React.FC<{
               style={{
                 backgroundImage: `${dhakaPatternBg}, linear-gradient(135deg, rgba(27, 7, 14, 0.95), rgba(39, 12, 21, 0.95))`,
                 backgroundSize: '44px 44px, cover',
-                borderColor: auraSpec.hasAura ? auraSpec.glowHex : 'rgba(234, 179, 8, 0.45)',
+                borderColor: auraSpec.hasAura ? auraSpec.glowHex : priceSpec.borderHex,
                 boxShadow: auraSpec.hasAura
                   ? `0 12px 32px rgba(27, 7, 14, 0.6), 0 0 26px ${auraSpec.glowRgba}`
-                  : '0 12px 32px rgba(27, 7, 14, 0.55)',
+                  : `0 12px 32px rgba(27, 7, 14, 0.55), 0 0 20px ${priceSpec.glowRgba}`,
               }}
               className={`pointer-events-auto relative w-full max-w-sm px-4 py-3 rounded-2xl border text-left space-y-2.5 ${
                 auraSpec.hasAura ? 'festive-gift-aura' : ''
@@ -355,10 +374,16 @@ export const GiftSendingAnimation: React.FC<{
                     backgroundColor: 'rgba(158, 27, 50, 0.38)',
                     borderColor: auraSpec.hasAura
                       ? auraSpec.glowHex
-                      : 'rgba(234, 179, 8, 0.42)',
+                      : priceSpec.accentHex,
                   }}
                 >
-                  <span>{event.giftEmoji}</span>
+                  <GiftVectorEmblem
+                    giftId={event.giftId}
+                    emoji={event.giftEmoji}
+                    size={30}
+                    coinCost={event.totalCoins}
+                    showPrestigeHalo={priceSpec.band >= 4}
+                  />
                 </button>
 
                 <button
