@@ -1,4 +1,4 @@
-﻿import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import {
   Award,
@@ -231,7 +231,7 @@ export const PkPowerSurgeMeter: React.FC<{
               key={hostDelta.key}
               className="absolute -top-4 left-2 px-1.5 py-0.5 rounded-full bg-[#F23868] text-white font-mono-num text-[10px] font-black shadow-lg pk-delta-rise pointer-events-none whitespace-nowrap"
             >
-              +{hostDelta.value.toLocaleString()} âš¡
+              +{hostDelta.value.toLocaleString()} ⚡
             </span>
           )}
         </div>
@@ -244,7 +244,7 @@ export const PkPowerSurgeMeter: React.FC<{
             </span>
           ) : inSurge ? (
             <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-gradient-to-r from-[#FFD166] to-[#FF7B54] text-[#090612] text-[10px] font-black font-mono-num uppercase whitespace-nowrap shadow">
-              <Zap size={10} fill="currentColor" /> {surgeMult}Ã— {t.liveSurgeActive}
+              <Zap size={10} fill="currentColor" /> {surgeMult}× {t.liveSurgeActive}
             </span>
           ) : diff === 0 ? (
             <span className="px-2.5 py-0.5 rounded-full feed-glass-pill text-white/90 text-[10px] font-extrabold tracking-wider uppercase whitespace-nowrap">
@@ -258,9 +258,9 @@ export const PkPowerSurgeMeter: React.FC<{
                   : 'bg-[#25F4EE]/20 border-[#25F4EE]/50 text-[#25F4EE]'
               }`}
             >
-              {leader === 'host' ? 'â—€ ' : ''}
+              {leader === 'host' ? '◀ ' : ''}
               {formatT(t.pkLeadBy, { pts: diff.toLocaleString() })}
-              {leader === 'opponent' ? ' â–¶' : ''}
+              {leader === 'opponent' ? ' ▶' : ''}
             </span>
           )}
         </div>
@@ -292,7 +292,7 @@ export const PkPowerSurgeMeter: React.FC<{
               key={oppDelta.key}
               className="absolute -top-4 right-2 px-1.5 py-0.5 rounded-full bg-[#25F4EE] text-[#090612] font-mono-num text-[10px] font-black shadow-lg pk-delta-rise pointer-events-none whitespace-nowrap"
             >
-              +{oppDelta.value.toLocaleString()} âš¡
+              +{oppDelta.value.toLocaleString()} ⚡
             </span>
           )}
         </div>
@@ -464,7 +464,7 @@ export const PkBattleScoreOverlay3D: React.FC<{
             <span className="truncate max-w-[92px]">
               @{lastImpact.contributorUsername}
             </span>
-            <span>Â·</span>
+            <span>·</span>
             <span className="font-mono-num tabular-nums font-black whitespace-nowrap">
               {formatT(t.pk3dContributedText, {
                 emoji: lastImpact.giftEmoji,
@@ -473,7 +473,7 @@ export const PkBattleScoreOverlay3D: React.FC<{
             </span>
             {lastImpact.streakCount > 1 && (
               <span className="font-mono-num tabular-nums font-black opacity-95">
-                Ã—{lastImpact.streakCount}
+                ×{lastImpact.streakCount}
               </span>
             )}
           </div>
@@ -513,7 +513,7 @@ export const PkDesktopScoreboardCard: React.FC<{
                 : 'bg-white/10 text-white'
           }`}
         >
-          R{pk.roundNumber} Â· {pk.status === 'ended' ? t.liveTimeUp : formatPkClock(pk.remainingSec)}
+          R{pk.roundNumber} · {pk.status === 'ended' ? t.liveTimeUp : formatPkClock(pk.remainingSec)}
         </span>
       </div>
 
@@ -649,7 +649,7 @@ export const PkBattleChatOverlay: React.FC<{ messages: LiveChatMessage[] }> = ({
           key={msg.id}
           className="inline-flex items-center gap-1.5 px-3 py-1 rounded-2xl lg-crystal border border-[#FFD166]/60 bg-gradient-to-r from-[#F23868]/45 to-[#9B5DE5]/45 text-[11px] text-white shadow-lg gift-pop-3d max-w-full"
         >
-          <span className="text-sm">{msg.giftEmoji ?? 'âš¡'}</span>
+          <span className="text-sm">{msg.giftEmoji ?? '⚡'}</span>
           <span className="font-extrabold text-[#FFD166] shrink-0">@{msg.senderName}</span>
           <span className="truncate">{msg.message}</span>
         </div>
@@ -658,7 +658,7 @@ export const PkBattleChatOverlay: React.FC<{ messages: LiveChatMessage[] }> = ({
   );
 };
 
-const REACTION_EMOJIS = ['â¤ï¸', 'ðŸ‘', 'ðŸ”¥', 'âš¡', 'ðŸ‘‘', 'ðŸ¥'];
+const REACTION_EMOJIS = ['❤️', '👏', '🔥', '⚡', '👑', '🥁'];
 
 export const PkReactionPanel: React.FC<{
   onSendReaction: (emoji: string) => void;
@@ -839,7 +839,7 @@ export const PkBattleInvitationModal: React.FC<{
             {formatT(t.pkChallengesYou, { name: challenger.displayName })}
           </h3>
           <p className="text-xs text-white/70 mt-1">
-            @{challenger.username} Â· {challenger.location} Â· {t.pkInviteDetail}
+            @{challenger.username} · {challenger.location} · {t.pkInviteDetail}
           </p>
         </div>
 
@@ -860,7 +860,7 @@ export const PkBattleInvitationModal: React.FC<{
             onClick={onAccept}
             className="py-2.5 rounded-full bg-gradient-to-r from-[#F23868] to-[#25F4EE] text-white text-xs font-extrabold cursor-pointer btn-3d"
           >
-            {t.liveBattleAccept} âš¡
+            {t.liveBattleAccept} ⚡
           </button>
         </div>
       </div>
@@ -882,9 +882,9 @@ export const PkPostMortemCard: React.FC<{
   const totalGifts = pk.hostScore + pk.opponentScore;
   const winnerLabel =
     pk.winnerSide === 'host'
-      ? `ðŸ† @${session.hostUsername} ${t.pkWinsExcl}`
+      ? `🏆 @${session.hostUsername} ${t.pkWinsExcl}`
       : pk.winnerSide === 'opponent'
-        ? `ðŸ† @${pk.opponentUsername} ${t.pkWinsExcl}`
+        ? `🏆 @${pk.opponentUsername} ${t.pkWinsExcl}`
         : t.pkDrawExcl;
 
   return (
@@ -897,8 +897,8 @@ export const PkPostMortemCard: React.FC<{
           <div className="font-display text-sm font-extrabold">{winnerLabel}</div>
         </div>
         <span className="px-2.5 py-1 rounded-full bg-white/10 font-mono-num text-[11px] font-bold">
-          {formatT(t.pkDurationMinShort, { min: Math.round(pk.durationSec / 60) })} Â·{' '}
-          {totalGifts.toLocaleString()} ðŸª™
+          {formatT(t.pkDurationMinShort, { min: Math.round(pk.durationSec / 60) })} ·{' '}
+          {totalGifts.toLocaleString()} 🪙
         </span>
       </div>
 
@@ -920,7 +920,7 @@ export const PkPostMortemCard: React.FC<{
       {supporters[0] && (
         <div className="text-[11px] text-[#FFD166] flex items-center gap-1.5">
           <Award size={13} /> {t.pkTopContribLabel}{' '}
-          <strong>@{supporters[0].username}</strong> ({supporters[0].coinsContributed.toLocaleString()} ðŸª™)
+          <strong>@{supporters[0].username}</strong> ({supporters[0].coinsContributed.toLocaleString()} 🪙)
         </div>
       )}
 
@@ -937,7 +937,7 @@ export const PkPostMortemCard: React.FC<{
           onClick={onRematch}
           className="py-2 rounded-full bg-gradient-to-r from-[#F23868] to-[#9B5DE5] text-[11px] font-extrabold cursor-pointer btn-3d"
         >
-          {t.liveRematch} âš¡
+          {t.liveRematch} ⚡
         </button>
         <button
           type="button"
@@ -1013,7 +1013,7 @@ export const PkBattleRecapModal: React.FC<{
             <span className="text-[#FFD166] font-mono-num">
               {isReplaying || replayPct > 0
                 ? `${replayPct}% ${t.pkReplayTag}`
-                : `${t.pkTotalLabel} ${total.toLocaleString()} ðŸª™`}
+                : `${t.pkTotalLabel} ${total.toLocaleString()} 🪙`}
             </span>
             <span className="text-[#25F4EE]">@{pk.opponentUsername}</span>
           </div>
@@ -1062,7 +1062,7 @@ export const PkBattleRecapModal: React.FC<{
                 #{idx + 1} {s.topGiftEmoji} @{s.username}
               </span>
               <span className="font-mono-num text-[#FFD166] font-bold">
-                {s.coinsContributed.toLocaleString()} ðŸª™
+                {s.coinsContributed.toLocaleString()} 🪙
               </span>
             </div>
           ))}
@@ -1142,7 +1142,7 @@ export const PkBattleHistoryTab: React.FC<{
                 {item.hostScore.toLocaleString()} : {item.opponentScore.toLocaleString()}
               </span>
               <span>
-                {t.pkTotalLabel} {item.totalCoins.toLocaleString()} ðŸª™ Â· MVP @{item.topContributor}
+                {t.pkTotalLabel} {item.totalCoins.toLocaleString()} 🪙 · MVP @{item.topContributor}
               </span>
             </div>
           </div>

@@ -15,12 +15,20 @@ export function isPgEnabled(): boolean {
 
 export function getPool(): pg.Pool {
   if (!pool) {
-    pool = new Pool({
-      connectionString: process.env.DATABASE_URL,
-      max: 10,
-      idleTimeoutMillis: 30_000,
-    });
-    pool.on('error', (err) => console.error('[pg] pool error:', err.message));
+    try {
+      pool = new Pool({
+        connectionString: process.env.DATABASE_URL,
+        max: 10,
+        idleTimeoutMillis: 30_000,
+      });
+      pool.on('error', (err) => console.error('[pg] pool error:', err.message));
+    } catch {
+      console.warn('[AI Studio] PostgreSQL not connected — mock active');
+      pool = {
+        query: async () => ({ rows: [] }),
+        connect: async () => ({ query: async () => ({ rows: [] }), release: () => {} }),
+      } as unknown as pg.Pool;
+    }
   }
   return pool;
 }

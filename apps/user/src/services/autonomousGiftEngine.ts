@@ -1,4 +1,4 @@
-﻿import { computeGiftCoinSplit } from '../engine/AVYRAAlgorithms';
+import { computeGiftCoinSplit } from '../engine/AVYRAAlgorithms';
 import { GIFT_CATALOG, SEED_CREATORS } from '../data/seedData';
 import {
   AutonomousGiftExecutionLog,
@@ -401,9 +401,9 @@ export function formatRuleDateMeta(
   const triggerDate = parseIsoDateLocal(rule.nextTriggerDateIso);
   const bs = convertAdToBs(triggerDate);
   if (isNe) {
-    return `${toNepaliDigits(bs.day)} ${bs.monthNameNe} ${toNepaliDigits(bs.year)} à¤µà¤¿.à¤¸à¤‚. Â· ${rule.nextTriggerDateIso} Â· ${rule.sendTimeLocal} NST`;
+    return `${toNepaliDigits(bs.day)} ${bs.monthNameNe} ${toNepaliDigits(bs.year)} वि.सं. · ${rule.nextTriggerDateIso} · ${rule.sendTimeLocal} NST`;
   }
-  return `${rule.nextTriggerDateIso} (${bs.day} ${bs.monthNameEn} ${bs.year} BS) Â· ${rule.sendTimeLocal} NST`;
+  return `${rule.nextTriggerDateIso} (${bs.day} ${bs.monthNameEn} ${bs.year} BS) · ${rule.sendTimeLocal} NST`;
 }
 
 export function buildFestivalAutoRuleInput(
@@ -421,7 +421,7 @@ export function buildFestivalAutoRuleInput(
   );
   const shortFestName = festival.nameEn.split(' (')[0];
   return {
-    title: `${shortFestName} Â· ${gift.name}`,
+    title: `${shortFestName} · ${gift.name}`,
     recipientCreatorId: creator.id,
     recipientName: creator.displayName,
     recipientUsername: creator.username,
@@ -836,7 +836,7 @@ export function createSeedAutonomousGiftLogs(
       ruleTitle: 'Weekly Morning Chiya Circle',
       direction: 'dispatched',
       status: 'processed',
-      giftName: `${chiya.name} Ã—3`,
+      giftName: `${chiya.name} ×3`,
       giftEmoji: chiya.emoji,
       giftCategory: chiya.category,
       coinCost: chiya.coinCost * 3,
@@ -856,7 +856,7 @@ export function createSeedAutonomousGiftLogs(
       ruleTitle: 'Momo Friday Loyalty Auto-Tip',
       direction: 'received',
       status: 'processed',
-      giftName: `${momo.name} Ã—4`,
+      giftName: `${momo.name} ×4`,
       giftEmoji: momo.emoji,
       giftCategory: momo.category,
       coinCost: momo.coinCost * 4,
@@ -876,7 +876,7 @@ export function createSeedAutonomousGiftLogs(
       ruleTitle: 'Creator Milestone Bonus',
       direction: 'dispatched',
       status: 'skipped_guardrail',
-      giftName: `${rose.name} Ã—2`,
+      giftName: `${rose.name} ×2`,
       giftEmoji: rose.emoji,
       giftCategory: rose.category,
       coinCost: rose.coinCost * 2,
@@ -897,7 +897,7 @@ export function createSeedAutonomousGiftLogs(
       ruleTitle: 'Weekly Morning Chiya Circle',
       direction: 'dispatched',
       status: 'processed',
-      giftName: `${chiya.name} Ã—3`,
+      giftName: `${chiya.name} ×3`,
       giftEmoji: chiya.emoji,
       giftCategory: chiya.category,
       coinCost: chiya.coinCost * 3,
@@ -977,7 +977,7 @@ export function createSeedAutonomousGiftLogs(
       ruleTitle: 'Morning Listener Appreciation',
       direction: 'received',
       status: 'processed',
-      giftName: `${chiya.name} Ã—3`,
+      giftName: `${chiya.name} ×3`,
       giftEmoji: chiya.emoji,
       giftCategory: chiya.category,
       coinCost: chiya.coinCost * 3,
@@ -997,7 +997,7 @@ export function createSeedAutonomousGiftLogs(
       ruleTitle: 'Initial Birthday Milestone Rule',
       direction: 'dispatched',
       status: 'processed',
-      giftName: `${rose.name} Ã—2`,
+      giftName: `${rose.name} ×2`,
       giftEmoji: rose.emoji,
       giftCategory: rose.category,
       coinCost: rose.coinCost * 2,

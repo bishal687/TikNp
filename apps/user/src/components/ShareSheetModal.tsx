@@ -1,4 +1,4 @@
-﻿import React, { useState } from 'react';
+import React, { useState } from 'react';
 import { createPortal } from 'react-dom';
 import {
   Bookmark,
@@ -113,32 +113,32 @@ export const ShareSheetModal: React.FC<{
     await handleCopy();
   };
 
-  const encodedText = encodeURIComponent(`${target.title} â€” ${target.subtitle} ${target.shareUrl}`);
+  const encodedText = encodeURIComponent(`${target.title} — ${target.subtitle} ${target.shareUrl}`);
   const encodedUrl = encodeURIComponent(target.shareUrl);
 
   const socialPlatforms = [
     {
       name: 'WhatsApp',
       bg: 'from-[#22C55E] to-[#16A34A]',
-      emoji: 'ðŸ’¬',
+      emoji: '💬',
       href: `https://wa.me/?text=${encodedText}`,
     },
     {
       name: 'Facebook',
       bg: 'from-[#1877F2] to-[#0C5AC8]',
-      emoji: 'ðŸ“˜',
+      emoji: '📘',
       href: `https://www.facebook.com/sharer/sharer.php?u=${encodedUrl}`,
     },
     {
       name: 'X / Twitter',
       bg: 'from-[#1F2937] to-[#090612]',
-      emoji: 'ð•',
+      emoji: '𝕏',
       href: `https://twitter.com/intent/tweet?text=${encodedText}`,
     },
     {
       name: 'Telegram',
       bg: 'from-[#38BDF8] to-[#0284C7]',
-      emoji: 'âœˆï¸',
+      emoji: '✈️',
       href: `https://t.me/share/url?url=${encodedUrl}&text=${encodeURIComponent(target.title)}`,
     },
   ];

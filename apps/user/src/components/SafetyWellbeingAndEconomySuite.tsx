@@ -1,4 +1,4 @@
-﻿import React, { useMemo, useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import {
   ArrowLeft,
@@ -233,7 +233,7 @@ export const WhySeeingThisModal: React.FC<{
         <div className="p-3 rounded-2xl bg-[var(--bg-primary)] border border-[var(--border-color)] text-xs space-y-1">
           <div className="font-bold text-[var(--text-primary)]">@{post.creatorUsername}</div>
           <div className="text-[var(--text-secondary)] capitalize">
-            Category: {post.genreKey} Â· Sound: {post.soundTitle}
+            Category: {post.genreKey} · Sound: {post.soundTitle}
           </div>
         </div>
         <AVYRAButton
@@ -337,7 +337,7 @@ export const DigitalWellbeingScreen: React.FC<{ onBack: () => void }> = ({ onBac
               <div>
                 <div className="text-xs font-bold">{t.wellbeingQuietMode}</div>
                 <div className="text-[11px] text-[var(--text-secondary)]">
-                  {wellbeing.quietStart} â€“ {wellbeing.quietEnd} NPT
+                  {wellbeing.quietStart} – {wellbeing.quietEnd} NPT
                 </div>
               </div>
             </div>
@@ -467,7 +467,7 @@ export const CreatorSafetyCenterScreen: React.FC<{ onBack: () => void }> = ({ on
                 className="flex items-center justify-between p-2.5 rounded-xl bg-[var(--bg-primary)] border border-[var(--border-color)]"
               >
                 <div className="text-xs font-bold">
-                  @{m.username} <span className="text-[11px] text-[#25F4EE]">Â· {m.role}</span>
+                  @{m.username} <span className="text-[11px] text-[#25F4EE]">· {m.role}</span>
                 </div>
                 <button
                   type="button"
@@ -650,7 +650,7 @@ export const ContentAppealsScreen: React.FC<{ onBack: () => void }> = ({ onBack 
                   </span>
                 </div>
                 <div className="text-[11px] text-[var(--text-secondary)]">
-                  {ap.targetType} Â· {ap.policyArea} Â· {ap.createdAtLabel}
+                  {ap.targetType} · {ap.policyArea} · {ap.createdAtLabel}
                 </div>
                 <p className="text-xs text-[var(--text-primary)]/90">{ap.statement}</p>
               </div>
@@ -691,7 +691,7 @@ export const CreatorMembershipsScreen: React.FC<{ onBack: () => void }> = ({ onB
                   <div>
                     <div className="font-display text-base font-extrabold">{tier.name}</div>
                     <div className="font-mono-num text-xs text-[#FFD166]">
-                      {tier.priceCoinsPerMonth} {t.coins}/mo Â· {tier.subscriberCountPreview} supporters
+                      {tier.priceCoinsPerMonth} {t.coins}/mo · {tier.subscriberCountPreview} supporters
                     </div>
                   </div>
                 </div>
@@ -750,7 +750,7 @@ export const CreatorMarketplaceScreen: React.FC<{ onBack: () => void }> = ({ onB
             <div className="text-sm font-extrabold">
               {preferences.myDisplayName} <span className="text-xs text-[var(--text-secondary)]">@{preferences.myUsername}</span>
             </div>
-            <div className="text-xs text-[var(--text-secondary)]">{preferences.myLocation} Â· Creator Portfolio Card</div>
+            <div className="text-xs text-[var(--text-secondary)]">{preferences.myLocation} · Creator Portfolio Card</div>
           </div>
         </div>
         <input
@@ -775,11 +775,11 @@ export const CreatorMarketplaceScreen: React.FC<{ onBack: () => void }> = ({ onB
                 <h3 className="font-display text-sm font-extrabold">{camp.title}</h3>
                 <div className="font-mono-num text-xs font-bold text-[#FFD166]">{camp.budgetBandNpr}</div>
                 <div className="text-[11px] text-[var(--text-secondary)]">
-                  {camp.category} Â· {camp.province}
+                  {camp.category} · {camp.province}
                 </div>
                 <div className="space-y-1 pt-1 text-[11px] text-[var(--text-secondary)]">
                   {camp.deliverables.map((d) => (
-                    <div key={d}>â€¢ {d}</div>
+                    <div key={d}>• {d}</div>
                   ))}
                 </div>
               </div>
@@ -882,7 +882,7 @@ export const OnboardingWizardScreen: React.FC<{
                   </div>
                   <div className="text-xs text-[var(--text-secondary)] mt-1">
                     {opt.code === 'en'
-                      ? 'English Â· Bilingual interface'
+                      ? 'English · Bilingual interface'
                       : opt.greeting}
                   </div>
                 </button>
@@ -908,7 +908,7 @@ export const OnboardingWizardScreen: React.FC<{
                 <optgroup label={t.settingsLanguageNepalOptGroup}>
                   {NEPAL_LOCAL_LANGUAGES.map((lang) => (
                     <option key={lang.code} value={lang.code}>
-                      {lang.nativeName} â€” {lang.name}
+                      {lang.nativeName} — {lang.name}
                     </option>
                   ))}
                 </optgroup>

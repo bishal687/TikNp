@@ -1,4 +1,4 @@
-﻿import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Bookmark,
   Check,
@@ -66,28 +66,28 @@ const AI_CONCEPT_IDEAS = [
   {
     id: 'idea-1',
     genre: 'travel',
-    hook: 'â€œI woke up at 4:45 AM in Sarangkot so you donâ€™t have to â€” wait for 0:08â€¦â€',
+    hook: '“I woke up at 4:45 AM in Sarangkot so you don’t have to — wait for 0:08…”',
     format: '9:16 Travel Reel',
     hashtags: ['#PokharaSunrise', '#NepalTravel', '#AVYRA'],
   },
   {
     id: 'idea-2',
     genre: 'food',
-    hook: 'â€œRating 3 hidden Patan jhol momo spots under NPR 250â€¦â€',
+    hook: '“Rating 3 hidden Patan jhol momo spots under NPR 250…”',
     format: 'Fast Cut Review',
     hashtags: ['#JholMomoRating', '#PatanEats', '#MomoHunt'],
   },
   {
     id: 'idea-3',
     genre: 'music',
-    hook: 'â€œPutting a Lo-Fi beat behind a classic Nepali Sarangi melody ðŸŽ»â€',
+    hook: '“Putting a Lo-Fi beat behind a classic Nepali Sarangi melody 🎻”',
     format: 'Duet / Audio Hook',
     hashtags: ['#SarangiLoFiRemix', '#NepaliMusic', '#ThamelNights'],
   },
   {
     id: 'idea-4',
     genre: 'comedy',
-    hook: 'â€œPOV: Asking your Kathmandu friend if 10 minutes means 1 hour ðŸ˜…â€',
+    hook: '“POV: Asking your Kathmandu friend if 10 minutes means 1 hour 😅”',
     format: 'Reaction Skit',
     hashtags: ['#KathmanduLife', '#NepalComedy', '#Relatable'],
   },
@@ -386,7 +386,7 @@ export const AiStudioScreen: React.FC<{
       soundId: design.soundId,
       trimStart: analysisResult?.recommendedTrimStart ?? 0,
       trimEnd: analysisResult?.recommendedTrimEnd ?? Math.min(30, Math.max(12, sourceDuration)),
-      caption: analysisResult?.caption || `${design.styleName} â€” ${sourceLabel}`,
+      caption: analysisResult?.caption || `${design.styleName} — ${sourceLabel}`,
       hashtagsText: analysisResult?.hashtags.join(' ') || `#AVYRA #${design.genreKey}`,
       genreKey: design.genreKey,
       appliedDesignName: design.styleName,
@@ -427,7 +427,7 @@ export const AiStudioScreen: React.FC<{
       soundId: matchedSoundId,
       trimStart: analysisResult?.recommendedTrimStart ?? 0,
       trimEnd: analysisResult?.recommendedTrimEnd ?? Math.min(30, Math.max(12, sourceDuration)),
-      caption: `${card.name} â€” ${sourceLabel}`,
+      caption: `${card.name} — ${sourceLabel}`,
       hashtagsText: `#AVYRA #${card.genreKey} #${card.name.replace(/\s+/g, '')}`,
       genreKey: card.genreKey,
       appliedDesignName: card.name,
@@ -521,7 +521,7 @@ export const AiStudioScreen: React.FC<{
         <div className="p-3 rounded-2xl lg-frosted space-y-1">
           <div className="flex items-center justify-between gap-1.5">
             <span className="font-bold text-[var(--text-primary)] truncate">Audio Cleanup</span>
-            <span className="text-[10px] font-extrabold text-[#F59E0B] shrink-0">Preview Â· Pending</span>
+            <span className="text-[10px] font-extrabold text-[#F59E0B] shrink-0">Preview · Pending</span>
           </div>
           <p className="text-[11px] text-[var(--text-secondary)]">
             Noise removal &amp; loudness normalization await server DSP pipeline.
@@ -531,7 +531,7 @@ export const AiStudioScreen: React.FC<{
         <div className="p-3 rounded-2xl lg-frosted space-y-1">
           <div className="flex items-center justify-between gap-1.5">
             <span className="font-bold text-[var(--text-primary)] truncate">Thumbnail Export</span>
-            <span className="text-[10px] font-extrabold text-[#F59E0B] shrink-0">Preview Â· Pending</span>
+            <span className="text-[10px] font-extrabold text-[#F59E0B] shrink-0">Preview · Pending</span>
           </div>
           <p className="text-[11px] text-[var(--text-secondary)]">
             Frame comparison is live; cloud PNG cover rendering is endpoint-pending.
@@ -687,7 +687,7 @@ export const AiStudioScreen: React.FC<{
               <div className="p-3 rounded-2xl bg-[var(--bg-primary)] border border-[var(--border-color)] flex items-center justify-between gap-3">
                 <div className="min-w-0">
                   <div className="text-[10px] font-bold uppercase tracking-wider text-[#25F4EE]">
-                    {translateGenre(sourceGenre, t)} Â· {sourceDuration}s
+                    {translateGenre(sourceGenre, t)} · {sourceDuration}s
                   </div>
                   <div className="text-sm font-bold text-[var(--text-primary)] truncate mt-0.5">
                     {sourceLabel}
@@ -745,7 +745,7 @@ export const AiStudioScreen: React.FC<{
                       <div className="min-w-0 max-w-[130px]">
                         <div className="text-xs font-bold truncate">{post.caption}</div>
                         <div className="text-[10px] opacity-75 font-mono-num">
-                          @{post.creatorUsername} Â· {post.durationSec}s
+                          @{post.creatorUsername} · {post.durationSec}s
                         </div>
                       </div>
                     </button>
@@ -789,7 +789,7 @@ export const AiStudioScreen: React.FC<{
                   onClick={handleOpenAutoEditTimeline}
                   className="min-h-[42px] px-5 py-2 rounded-full bg-gradient-to-r from-[#F23868] to-[#9B5DE5] text-white text-xs font-extrabold btn-3d cursor-pointer"
                 >
-                  {t.aiStudioOpenTimelineBtn} â†’
+                  {t.aiStudioOpenTimelineBtn} →
                 </button>
               </div>
 
@@ -859,7 +859,7 @@ export const AiStudioScreen: React.FC<{
                         >
                           <div className="flex items-center justify-between gap-2">
                             <span className="font-mono-num text-[11px] font-extrabold text-[#FFD166]">
-                              {sc.startSec}s â€“ {sc.endSec}s
+                              {sc.startSec}s – {sc.endSec}s
                             </span>
                             <span
                               className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
@@ -889,7 +889,7 @@ export const AiStudioScreen: React.FC<{
                 <div className="p-3 rounded-2xl bg-[var(--bg-primary)] border border-[var(--border-color)]">
                   <div className="text-[10px] text-[var(--text-secondary)]">{t.createTrimLabel}</div>
                   <div className="font-mono-num text-xs font-extrabold text-[var(--text-primary)] mt-0.5">
-                    {analysisResult.recommendedTrimStart}s â†’ {analysisResult.recommendedTrimEnd}s
+                    {analysisResult.recommendedTrimStart}s → {analysisResult.recommendedTrimEnd}s
                   </div>
                 </div>
                 <div className="p-3 rounded-2xl bg-[var(--bg-primary)] border border-[var(--border-color)]">
@@ -918,7 +918,7 @@ export const AiStudioScreen: React.FC<{
                     {t.aiCaptionsTitle}
                   </div>
                   <p className="text-xs text-[var(--text-primary)] mt-0.5 truncate">
-                    â€œ{analysisResult.recommendedTextOverlay || captionSegments[0]?.textEn}â€
+                    “{analysisResult.recommendedTextOverlay || captionSegments[0]?.textEn}”
                   </p>
                 </div>
                 <button
@@ -926,7 +926,7 @@ export const AiStudioScreen: React.FC<{
                   onClick={() => setActiveTab('captions')}
                   className="min-h-[34px] px-3 py-1 rounded-full bg-[#B388FF]/15 border border-[#B388FF]/40 text-[11px] font-bold text-[#B388FF] cursor-pointer"
                 >
-                  {t.aiTabCaptions} â†’
+                  {t.aiTabCaptions} →
                 </button>
               </div>
             </div>
@@ -1034,7 +1034,7 @@ export const AiStudioScreen: React.FC<{
                       </p>
                       <div className="flex flex-wrap gap-1.5 pt-1 text-[10px] font-bold">
                         <span className="px-2 py-0.5 rounded-full bg-[var(--bg-secondary)] border border-[var(--border-color)] text-[var(--text-primary)]">
-                          âœ¨ {translateFilterPreset(design.filterPreset, t)}
+                          ✨ {translateFilterPreset(design.filterPreset, t)}
                         </span>
                         <span className="px-2 py-0.5 rounded-full bg-[var(--bg-secondary)] border border-[var(--border-color)] text-[#FFD166] font-mono-num">
                           {design.speed}x
@@ -1142,7 +1142,7 @@ export const AiStudioScreen: React.FC<{
                         {card.tagline}
                       </p>
                       <div className="text-[10px] font-semibold text-[#25F4EE] truncate">
-                        {card.transitionStyle} Â· {card.speed}x
+                        {card.transitionStyle} · {card.speed}x
                       </div>
                     </div>
                     <button
@@ -1174,7 +1174,7 @@ export const AiStudioScreen: React.FC<{
                   {t.aiCaptionsTitle}
                 </h3>
                 <p className="text-[11px] text-[#F59E0B] font-semibold mt-0.5">
-                  Interactive Bilingual Caption Editor Â· Batch Auto-Translation Endpoint Pending
+                  Interactive Bilingual Caption Editor · Batch Auto-Translation Endpoint Pending
                 </p>
               </div>
               <div className="flex items-center gap-1.5 flex-wrap">
@@ -1290,7 +1290,7 @@ export const AiStudioScreen: React.FC<{
                           }
                           className="w-12 px-1.5 py-0.5 rounded bg-[var(--bg-secondary)] border border-[var(--border-color)] text-center text-[var(--text-primary)]"
                         />
-                        <span>s â†’</span>
+                        <span>s →</span>
                         <input
                           type="number"
                           min={1}
@@ -1339,7 +1339,7 @@ export const AiStudioScreen: React.FC<{
                 }
                 className="min-h-[42px] px-5 py-2 rounded-full bg-gradient-to-r from-[#25F4EE] to-[#9B5DE5] text-[#090612] text-xs font-extrabold cursor-pointer"
               >
-                {t.aiStudioOpenTimelineBtn} â†’
+                {t.aiStudioOpenTimelineBtn} →
               </button>
             </div>
           </div>
@@ -1415,7 +1415,7 @@ export const AiStudioScreen: React.FC<{
                         videoUrl: DEMO_VIDEO_URL,
                         filterPreset: 'Original',
                         speed: 1,
-                        textOverlay: idea.hook.replace(/[â€œâ€]/g, '').slice(0, 46),
+                        textOverlay: idea.hook.replace(/[“”]/g, '').slice(0, 46),
                         soundId: MUSIC_TRACKS[0].id,
                         trimStart: 0,
                         trimEnd: 15,
@@ -1427,7 +1427,7 @@ export const AiStudioScreen: React.FC<{
                     }
                     className="min-h-[34px] px-3 rounded-xl lg-floating hover:border-[#F23868] text-[11px] font-bold text-[var(--text-primary)] cursor-pointer text-center"
                   >
-                    {t.aiStudioEditPublishShortBtn} â†’
+                    {t.aiStudioEditPublishShortBtn} →
                   </button>
                 </div>
               ))}
@@ -1491,7 +1491,7 @@ export const AiStudioScreen: React.FC<{
                         {sess.title}
                       </div>
                       <div className="text-[10px] text-[var(--text-secondary)] truncate font-mono-num">
-                        @{sess.hostUsername} Â· {formatCompactCount(sess.viewerCount)}
+                        @{sess.hostUsername} · {formatCompactCount(sess.viewerCount)}
                       </div>
                     </div>
                   </button>
@@ -1518,7 +1518,7 @@ export const AiStudioScreen: React.FC<{
                     <Bookmark size={12} />
                     {formatT(t.aiHighlightsMarkedCount, { count: sessionHighlights.length })}
                   </span>
-                  <span>â€¢</span>
+                  <span>•</span>
                   <span>
                     {recordedClipUrl
                       ? t.aiStudioRecordedClipReady
@@ -1533,7 +1533,7 @@ export const AiStudioScreen: React.FC<{
                         key={hl.id}
                         className="px-2.5 py-1 rounded-full bg-[#FFD166]/15 border border-[#FFD166]/35 text-[11px] font-semibold text-[#FFD166]"
                       >
-                        {hl.timestampSec}s Â· {hl.label}
+                        {hl.timestampSec}s · {hl.label}
                       </span>
                     ))}
                   </div>
@@ -1573,7 +1573,7 @@ export const AiStudioScreen: React.FC<{
                             <Flame size={11} /> {short.viralScore}/100
                           </span>
                           <span className="font-mono-num text-[11px] font-bold text-[#25F4EE]">
-                            {short.startSec}sâ€“{short.endSec}s
+                            {short.startSec}s–{short.endSec}s
                           </span>
                         </div>
                         <h4 className="font-display text-sm font-extrabold text-[var(--text-primary)]">
@@ -1600,7 +1600,7 @@ export const AiStudioScreen: React.FC<{
                         onClick={() => handleOpenLiveShortDraft(short)}
                         className="w-full min-h-[40px] py-2 rounded-full bg-gradient-to-r from-[#F23868] to-[#9B5DE5] text-white text-xs font-extrabold cursor-pointer"
                       >
-                        {t.aiStudioEditPublishShortBtn} â†’
+                        {t.aiStudioEditPublishShortBtn} →
                       </button>
                     </div>
                   ))}
@@ -1611,7 +1611,7 @@ export const AiStudioScreen: React.FC<{
         </div>
       )}
 
-      {/* REMIX STUDIO â€” pick a second creator, then run AI Auto Edit together */}
+      {/* REMIX STUDIO — pick a second creator, then run AI Auto Edit together */}
       {showRemixSheet && (
         <div className="fixed inset-0 z-[var(--z-modal)] flex items-end sm:items-center justify-center bg-black/60 backdrop-blur-sm">
           <div className="w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl bg-[var(--bg-secondary)] border border-[var(--border-color)] p-5 space-y-4 max-h-[80vh] overflow-y-auto">
@@ -1629,7 +1629,7 @@ export const AiStudioScreen: React.FC<{
                 onClick={() => setShowRemixSheet(false)}
                 className="w-8 h-8 rounded-full bg-white/10 text-white/80 text-sm cursor-pointer"
               >
-                âœ•
+                ✕
               </button>
             </div>
 

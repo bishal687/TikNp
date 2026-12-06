@@ -1,4 +1,4 @@
-﻿import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import {
   ArrowLeft,
@@ -11,7 +11,7 @@ import {
   Sparkles,
   UserCheck,
 } from 'lucide-react';
-import { AppRoute } from '../types/AVYRA';
+import { AppRoute, LegalDocTab } from '../types/AVYRA';
 import { useAVYRA } from '../context/AVYRAContext';
 import { useAVYRAI18n } from '../i18n/translations';
 import { AVYRAPlayLogo, AVYRAWordmark } from '../components/CommonComponents';
@@ -45,15 +45,15 @@ export const SplashGateScreen: React.FC<{ onDone: (route: AppRoute) => void }> =
       <div className="pointer-events-none absolute top-1/3 left-1/2 -translate-x-1/2 w-72 h-72 rounded-full bg-[#F23868]/25 blur-3xl" />
 
       <div className="relative z-[var(--z-stage)] flex flex-col items-center">
-        <div className="mb-5 drop-shadow-[0_0_28px_rgba(242,56,104,0.65)] animate-pulse">
+        <div className="mb-5 drop-shadow-[0_0_28px_rgba(242,56,104,0.55)]">
           <AVYRAPlayLogo size={88} />
         </div>
         <AVYRAWordmark size="lg" />
         <p className="mt-2 text-xs font-semibold tracking-widest uppercase text-white/80">
           {t.splashTagline}
         </p>
-        <div className="mt-8 w-44 h-1 rounded-full bg-white/10 overflow-hidden">
-          <div className="h-full w-2/3 rounded-full bg-gradient-to-r from-[#F23868] via-[#9B5DE5] to-[#25F4EE] animate-pulse" />
+        <div className="mt-8 w-44 h-1 rounded-full bg-white/15 overflow-hidden">
+          <div className="h-full w-3/4 rounded-full bg-gradient-to-r from-[#F23868] via-[#9B5DE5] to-[#25F4EE]" />
         </div>
       </div>
     </div>
@@ -64,7 +64,8 @@ export const AuthScreen: React.FC<{
   onAuthenticated: () => void;
   onOpenBackendCenter?: () => void;
   onOpenOnboarding?: () => void;
-}> = ({ onAuthenticated, onOpenOnboarding }) => {
+  onOpenLegal?: (tab?: LegalDocTab) => void;
+}> = ({ onAuthenticated, onOpenOnboarding, onOpenLegal }) => {
   const {
     authUiState,
     clearAuthNotice,
@@ -362,7 +363,7 @@ export const AuthScreen: React.FC<{
                     const ok = await signInSocial('Google');
                     if (ok) onAuthenticated();
                   }}
-                  className="flex items-center justify-center gap-2 py-2.5 rounded-xl border border-[var(--border-color)] bg-[var(--bg-primary)] hover:border-[var(--accent)] text-xs font-semibold text-[var(--text-primary)] cursor-pointer card-3d"
+                  className="min-h-[44px] flex items-center justify-center gap-2 py-2.5 rounded-xl border border-[var(--border-color)] bg-[var(--bg-primary)] hover:border-[var(--accent)] text-xs font-semibold text-[var(--text-primary)] cursor-pointer card-3d"
                 >
                   <Sparkles size={14} className="text-[#FFD166]" />
                   <span>Google</span>
@@ -373,7 +374,7 @@ export const AuthScreen: React.FC<{
                     const ok = await signInSocial('Facebook');
                     if (ok) onAuthenticated();
                   }}
-                  className="flex items-center justify-center gap-2 py-2.5 rounded-xl border border-[var(--border-color)] bg-[var(--bg-primary)] hover:border-[#38BDF8] text-xs font-semibold text-[var(--text-primary)] cursor-pointer card-3d"
+                  className="min-h-[44px] flex items-center justify-center gap-2 py-2.5 rounded-xl border border-[var(--border-color)] bg-[var(--bg-primary)] hover:border-[#38BDF8] text-xs font-semibold text-[var(--text-primary)] cursor-pointer card-3d"
                 >
                   <UserCheck size={14} className="text-[#38BDF8]" />
                   <span>Facebook</span>
@@ -394,16 +395,31 @@ export const AuthScreen: React.FC<{
         </div>
 
         <div className="text-center text-[11px] text-[var(--text-secondary)] space-y-2">
-          <div>
-            {t.authTermsPrefix}
+          <div className="flex flex-wrap items-center justify-center gap-x-1.5 gap-y-1">
+            <span>{t.authTermsPrefix}</span>
             <button
               type="button"
-              onClick={() => setShowLegalModal(true)}
+              onClick={() => (onOpenLegal ? onOpenLegal('terms') : setShowLegalModal(true))}
               className="text-[var(--text-primary)] underline font-semibold cursor-pointer"
             >
-              {t.authTermsLink}
+              Terms of Service
             </button>
-            {t.authTermsSuffix}
+            <span>&amp;</span>
+            <button
+              type="button"
+              onClick={() => (onOpenLegal ? onOpenLegal('privacy') : setShowLegalModal(true))}
+              className="text-[var(--text-primary)] underline font-semibold cursor-pointer"
+            >
+              Privacy Policy
+            </button>
+            <span>·</span>
+            <button
+              type="button"
+              onClick={() => (onOpenLegal ? onOpenLegal('guidelines') : setShowLegalModal(true))}
+              className="text-[var(--text-primary)] underline font-semibold cursor-pointer"
+            >
+              Community Guidelines
+            </button>
           </div>
           {onOpenOnboarding && (
             <div>

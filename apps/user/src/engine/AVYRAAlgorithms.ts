@@ -1,4 +1,4 @@
-﻿import {
+import {
   CreatorGender,
   CreatorProfile,
   HashtagSummary,
@@ -376,7 +376,7 @@ export function rankLiveSessions(params: {
 
       let reasonTag = 'Trending LIVE';
       if (myLiveBoost > 0) reasonTag = 'Your Studio';
-      else if (surgeMult > 1) reasonTag = '2Ã— PK Surge';
+      else if (surgeMult > 1) reasonTag = '2× PK Surge';
       else if (pkActive) reasonTag = 'PK Battle';
       else if (followBoost > 0) reasonTag = 'Following';
       else if (genreMatch >= 8) reasonTag = `${session.genreKey} Pick`;

@@ -4,7 +4,8 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
-    "dev": "vite",
+    "dev": "SERVE_FRONTEND=true tsx server.ts",
+    "start": "NODE_ENV=production SERVE_FRONTEND=true tsx server.ts",
     "server": "tsx server.ts",
     "server:dev": "tsx watch server.ts",
     "build": "tsc -b && vite build",

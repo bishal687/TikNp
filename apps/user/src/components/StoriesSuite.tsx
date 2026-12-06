@@ -1,4 +1,4 @@
-﻿import React, { useMemo, useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import {
   Archive,
@@ -206,7 +206,7 @@ export const StoryViewerModal: React.FC = () => {
                   {activeStory.creatorVerified && <VerifiedBadge size={12} />}
                 </div>
                 <div className="text-[10px] text-white/75 truncate">
-                  @{activeStory.creatorUsername} Â· {activeStory.createdAtLabel} Â· {activeStory.audience}
+                  @{activeStory.creatorUsername} · {activeStory.createdAtLabel} · {activeStory.audience}
                 </div>
               </div>
             </div>
@@ -292,7 +292,7 @@ export const StoryViewerModal: React.FC = () => {
         <div className="relative z-[var(--z-controls)] p-3.5 pb-[max(14px,env(safe-area-inset-bottom))] space-y-2.5">
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-1.5">
-              {['â¤ï¸', 'ðŸ”¥', 'ðŸ‘', 'ðŸ”ï¸', 'ðŸ¥Ÿ'].map((emoji) => (
+              {['❤️', '🔥', '👏', '🏔️', '🥟'].map((emoji) => (
                 <button
                   key={emoji}
                   type="button"
@@ -328,7 +328,7 @@ export const StoryViewerModal: React.FC = () => {
                 activeStory.viewersPreview.map((v) => (
                   <div key={v.username} className="flex items-center justify-between text-xs text-white">
                     <span>
-                      @{v.username} <span className="text-white/60">Â· {v.viewedAt}</span>
+                      @{v.username} <span className="text-white/60">· {v.viewedAt}</span>
                     </span>
                     {v.reaction && <span>{v.reaction}</span>}
                   </div>
@@ -365,7 +365,7 @@ export const StoryCreatorModal: React.FC = () => {
   const { showStoryCreatorModal, closeStoryCreator, createStory } = useFrontendGaps();
   const { t } = useAVYRAI18n();
 
-  const [sticker, setSticker] = useState('Morning vibes from Nepal ðŸ”ï¸');
+  const [sticker, setSticker] = useState('Morning vibes from Nepal 🏔️');
   const [musicTag, setMusicTag] = useState(MUSIC_TRACKS[0]?.title ?? 'Resham Firiri');
   const [locationTag, setLocationTag] = useState(preferences.myLocation || 'Kathmandu, Nepal');
   const [audience, setAudience] = useState<StoryAudience>('Public');

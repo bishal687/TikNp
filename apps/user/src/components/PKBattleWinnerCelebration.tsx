@@ -1,4 +1,4 @@
-﻿import React, { useEffect, useMemo, useRef } from 'react';
+import React, { useEffect, useMemo, useRef } from 'react';
 import { Award, Crown, RotateCcw, Share2, Sparkles, Trophy, X } from 'lucide-react';
 import { LiveSession, SupporterEntry } from '../types/AVYRA';
 import { CreatorAvatar } from './CommonComponents';
@@ -359,13 +359,13 @@ export const PKBattleWinnerCelebration: React.FC<PKBattleWinnerCelebrationProps>
                 {formatT(t.pkCelebrationMargin, { pts: marginPts.toLocaleString() })}
               </span>
             )}
-            {!isDraw && <span className="text-white/35">Â·</span>}
+            {!isDraw && <span className="text-white/35">·</span>}
             <span>
               {formatT(t.pkDurationMinShort, {
                 min: Math.max(1, Math.round(pk.durationSec / 60)),
               })}
             </span>
-            <span className="text-white/35">Â·</span>
+            <span className="text-white/35">·</span>
             <span className="text-[#FFD166] font-bold">
               {totalScore.toLocaleString()} {t.coins}
             </span>
@@ -431,7 +431,7 @@ export const PKBattleWinnerCelebration: React.FC<PKBattleWinnerCelebrationProps>
               @{topMvp.username}
             </strong>
             <span className="font-mono-num tabular-nums font-bold">
-              ({topMvp.coinsContributed.toLocaleString()} ðŸª™)
+              ({topMvp.coinsContributed.toLocaleString()} 🪙)
             </span>
           </div>
         )}

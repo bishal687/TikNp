@@ -1,4 +1,4 @@
-﻿import {
+import {
   ChatMessage,
   CoinPackage,
   Conversation,
@@ -86,7 +86,7 @@ export const DEFAULT_USER_PREFERENCES: UserPreferencesState = {
   authEmail: '',
   myDisplayName: 'Aarav Shrestha',
   myUsername: 'aarav_ktm',
-  myBio: 'Kathmandu creator â€¢ Morning chiya, Himalayan trails & acoustic jams',
+  myBio: 'Kathmandu creator • Morning chiya, Himalayan trails & acoustic jams',
   myLocation: 'Kathmandu, Nepal',
   myFacebookUrl: 'https://facebook.com/aarav.ktm',
   myYoutubeUrl: 'https://youtube.com/@aarav_ktm',
@@ -310,7 +310,7 @@ export function createSeedPosts(now = Date.now()): VideoPost[] {
       creatorUsername: 'sita_pokhara',
       creatorDisplayName: 'Sita Gurung',
       creatorVerified: true,
-      caption: 'Golden hour above Phewa Lake! Machhapuchhre looked surreal this morning ðŸ”ï¸âœ¨',
+      caption: 'Golden hour above Phewa Lake! Machhapuchhre looked surreal this morning 🏔️✨',
       hashtags: ['#Pokhara', '#NepalTravel', '#PhewaLake', '#Himalayas'],
       soundTitle: 'Resham Firiri Lo-Fi',
       soundArtist: 'Prakash Gandharba',
@@ -335,7 +335,7 @@ export function createSeedPosts(now = Date.now()): VideoPost[] {
       creatorUsername: 'momo_dai',
       creatorDisplayName: 'Bikash Tamang',
       creatorVerified: true,
-      caption: 'Hidden Patan courtyard buff jhol momo for NPR 160 â€” worth the 20 min wait!',
+      caption: 'Hidden Patan courtyard buff jhol momo for NPR 160 — worth the 20 min wait!',
       hashtags: ['#MomoHunt', '#KathmanduFood', '#Patan', '#NepaliFood'],
       soundTitle: 'Thamel Groove',
       soundArtist: 'Kathmandu Beats',
@@ -360,7 +360,7 @@ export function createSeedPosts(now = Date.now()): VideoPost[] {
       creatorUsername: 'sarangi_sessions',
       creatorDisplayName: 'Prakash Gandharba',
       creatorVerified: true,
-      caption: 'Rainy Kathmandu rooftop Sarangi jam at midnight ðŸŽ»ðŸŒ§ï¸',
+      caption: 'Rainy Kathmandu rooftop Sarangi jam at midnight 🎻🌧️',
       hashtags: ['#Sarangi', '#NepaliMusic', '#KathmanduNights', '#Acoustic'],
       soundTitle: 'Midnight Sarangi',
       soundArtist: 'Prakash Gandharba',
@@ -385,7 +385,7 @@ export function createSeedPosts(now = Date.now()): VideoPost[] {
       creatorUsername: 'ktm_comedy_club',
       creatorDisplayName: 'Roshni & Niraj',
       creatorVerified: true,
-      caption: 'When your mom finds out you spent your Dashain dakshina on momos ðŸ˜‚',
+      caption: 'When your mom finds out you spent your Dashain dakshina on momos 😂',
       hashtags: ['#NepaliComedy', '#Dashain', '#Relatable', '#Kathmandu'],
       soundTitle: 'New Road Rush',
       soundArtist: 'Roshni & Niraj',
@@ -410,7 +410,7 @@ export function createSeedPosts(now = Date.now()): VideoPost[] {
       creatorUsername: 'mustang_rider',
       creatorDisplayName: 'Dipesh Thakali',
       creatorVerified: false,
-      caption: 'Crossing Kagbeni wind corridor into Upper Mustang â€” pure Mars vibes on Earth.',
+      caption: 'Crossing Kagbeni wind corridor into Upper Mustang — pure Mars vibes on Earth.',
       hashtags: ['#UpperMustang', '#NepalTravel', '#MotoVlog', '#Adventure'],
       soundTitle: 'Himalayan Wind',
       soundArtist: 'Mustang Echoes',
@@ -460,7 +460,7 @@ export function createSeedPosts(now = Date.now()): VideoPost[] {
       creatorUsername: 'thamel_threads',
       creatorDisplayName: 'Anisha Shakya',
       creatorVerified: false,
-      caption: 'Styled handwoven Palpali Dhaka jacket 3 ways for Kathmandu autumn ðŸ‚',
+      caption: 'Styled handwoven Palpali Dhaka jacket 3 ways for Kathmandu autumn 🍂',
       hashtags: ['#DhakaFashion', '#NepaliStyle', '#Thamel', '#Lookbook'],
       soundTitle: 'Kathmandu Sunset',
       soundArtist: 'Studio Lalit',
@@ -510,7 +510,7 @@ export function createSeedPosts(now = Date.now()): VideoPost[] {
       creatorUsername: 'pubg_nepal_pro',
       creatorDisplayName: 'Kiran Magar',
       creatorVerified: true,
-      caption: '1v4 clutch in Kathmandu Cup finals â€” reaction audio at the end! ðŸŽ®ðŸ”¥',
+      caption: '1v4 clutch in Kathmandu Cup finals — reaction audio at the end! 🎮🔥',
       hashtags: ['#NepalEsports', '#Gaming', '#Clutch', '#Butwal'],
       soundTitle: 'Cyber Arena',
       soundArtist: 'Kiran Magar',
@@ -535,7 +535,7 @@ export function createSeedPosts(now = Date.now()): VideoPost[] {
       creatorUsername: 'aarav_ktm',
       creatorDisplayName: 'Aarav Shrestha',
       creatorVerified: false,
-      caption: 'Morning chiya & Boudhanath kora walk before Kathmandu wakes up â˜•ðŸ•Šï¸',
+      caption: 'Morning chiya & Boudhanath kora walk before Kathmandu wakes up ☕🕊️',
       hashtags: ['#Boudha', '#Kathmandu', '#ChiyaTime', '#MorningVibes'],
       soundTitle: 'Resham Firiri Lo-Fi',
       soundArtist: 'Prakash Gandharba',
@@ -560,7 +560,7 @@ export function createSeedPosts(now = Date.now()): VideoPost[] {
       creatorUsername: 'aarav_ktm',
       creatorDisplayName: 'Aarav Shrestha',
       creatorVerified: false,
-      caption: 'Nagarkot sunrise timelapse test clip â€” add voiceover before posting',
+      caption: 'Nagarkot sunrise timelapse test clip — add voiceover before posting',
       hashtags: ['#Nagarkot', '#Sunrise', '#Draft'],
       soundTitle: 'Himalayan Wind',
       soundArtist: 'Mustang Echoes',
@@ -584,15 +584,15 @@ export function createSeedPosts(now = Date.now()): VideoPost[] {
 
 export function createSeedComments(now = Date.now()): PostComment[] {
   return [
-    { id: 'cm1', postId: 'p1', authorName: 'Bikash Tamang', authorUsername: 'momo_dai', text: 'Pokhara sunrise never misses! ðŸ˜', likesCount: 142, isLiked: false, createdAtLabel: '1h ago', parentCommentId: null, createdAtEpoch: now - 3_600_000 },
+    { id: 'cm1', postId: 'p1', authorName: 'Bikash Tamang', authorUsername: 'momo_dai', text: 'Pokhara sunrise never misses! 😍', likesCount: 142, isLiked: false, createdAtLabel: '1h ago', parentCommentId: null, createdAtEpoch: now - 3_600_000 },
     { id: 'cm2', postId: 'p1', authorName: 'Sita Gurung', authorUsername: 'sita_pokhara', text: 'Come visit this weekend dai!', likesCount: 38, isLiked: false, createdAtLabel: '48m ago', parentCommentId: 'cm1', createdAtEpoch: now - 2_880_000 },
-    { id: 'cm3', postId: 'p1', authorName: 'Anisha Shakya', authorUsername: 'thamel_threads', text: 'The colors over Phewa are unreal âœ¨', likesCount: 64, isLiked: true, createdAtLabel: '35m ago', parentCommentId: null, createdAtEpoch: now - 2_100_000 },
+    { id: 'cm3', postId: 'p1', authorName: 'Anisha Shakya', authorUsername: 'thamel_threads', text: 'The colors over Phewa are unreal ✨', likesCount: 64, isLiked: true, createdAtLabel: '35m ago', parentCommentId: null, createdAtEpoch: now - 2_100_000 },
     { id: 'cm4', postId: 'p1', authorName: 'Pasang Sherpa', authorUsername: 'everest_runner', text: 'Adding Annapurna base camp next?', likesCount: 29, isLiked: false, createdAtLabel: '20m ago', parentCommentId: null, createdAtEpoch: now - 1_200_000 },
     { id: 'cm5', postId: 'p2', authorName: 'Roshni & Niraj', authorUsername: 'ktm_comedy_club', text: 'Drop the exact Patan galli location ASAP!', likesCount: 215, isLiked: true, createdAtLabel: '3h ago', parentCommentId: null, createdAtEpoch: now - 10_800_000 },
     { id: 'cm6', postId: 'p2', authorName: 'Bikash Tamang', authorUsername: 'momo_dai', text: 'Right behind Golden Temple east gate!', likesCount: 87, isLiked: false, createdAtLabel: '2h ago', parentCommentId: 'cm5', createdAtEpoch: now - 7_200_000 },
-    { id: 'cm7', postId: 'p3', authorName: 'Sita Gurung', authorUsername: 'sita_pokhara', text: 'Instant goosebumps ðŸŽ»', likesCount: 312, isLiked: false, createdAtLabel: '5h ago', parentCommentId: null, createdAtEpoch: now - 18_000_000 },
+    { id: 'cm7', postId: 'p3', authorName: 'Sita Gurung', authorUsername: 'sita_pokhara', text: 'Instant goosebumps 🎻', likesCount: 312, isLiked: false, createdAtLabel: '5h ago', parentCommentId: null, createdAtEpoch: now - 18_000_000 },
     { id: 'cm8', postId: 'p3', authorName: 'Aarav Shrestha', authorUsername: 'aarav_ktm', text: 'Need this track on my next Nagarkot reel!', likesCount: 54, isLiked: false, createdAtLabel: '4h ago', parentCommentId: null, createdAtEpoch: now - 14_400_000 },
-    { id: 'cm9', postId: 'p4', authorName: 'Kiran Magar', authorUsername: 'pubg_nepal_pro', text: 'Too accurate ðŸ˜‚ðŸ˜‚', likesCount: 410, isLiked: false, createdAtLabel: '8h ago', parentCommentId: null, createdAtEpoch: now - 28_800_000 },
+    { id: 'cm9', postId: 'p4', authorName: 'Kiran Magar', authorUsername: 'pubg_nepal_pro', text: 'Too accurate 😂😂', likesCount: 410, isLiked: false, createdAtLabel: '8h ago', parentCommentId: null, createdAtEpoch: now - 28_800_000 },
     { id: 'cm10', postId: 'p5', authorName: 'Aarav Shrestha', authorUsername: 'aarav_ktm', text: 'Dream ride! How was the road past Jomsom?', likesCount: 23, isLiked: false, createdAtLabel: '10h ago', parentCommentId: null, createdAtEpoch: now - 36_000_000 },
     { id: 'cm11', postId: 'p6', authorName: 'Sujan Adhikari', authorUsername: 'nep_tech_lab', text: 'Pure inspiration brother!', likesCount: 41, isLiked: false, createdAtLabel: '20h ago', parentCommentId: null, createdAtEpoch: now - 72_000_000 },
     { id: 'cm12', postId: 'p_me_1', authorName: 'Sita Gurung', authorUsername: 'sita_pokhara', text: 'Nothing beats morning chiya at Boudha!', likesCount: 19, isLiked: false, createdAtLabel: '2d ago', parentCommentId: null, createdAtEpoch: now - 172_800_000 },
@@ -621,7 +621,7 @@ export const LIVE_TEMPLATES: LiveTemplate[] = [
     category: 'Music',
     genreKey: 'music',
     filterPreset: 'Warm Chiya',
-    suggestedTitle: 'Evening Sarangi & Acoustic Jam ðŸŽ»',
+    suggestedTitle: 'Evening Sarangi & Acoustic Jam 🎻',
     suggestedGoal: 2500,
     accentColor: '#FFD166',
     badgeLabel: 'ACOUSTIC STUDIO',
@@ -636,7 +636,7 @@ export const LIVE_TEMPLATES: LiveTemplate[] = [
     category: 'Gaming',
     genreKey: 'gaming',
     filterPreset: 'Kathmandu Neon',
-    suggestedTitle: 'Kathmandu 1v1 PK Showdown âš¡',
+    suggestedTitle: 'Kathmandu 1v1 PK Showdown ⚡',
     suggestedGoal: 5000,
     accentColor: '#F23868',
     badgeLabel: 'PK BATTLE ARENA',
@@ -651,13 +651,13 @@ export const LIVE_TEMPLATES: LiveTemplate[] = [
     category: 'Just Chatting',
     genreKey: 'lifestyle',
     filterPreset: 'Original',
-    suggestedTitle: 'Chiya Guff & Creator AMA â˜•',
+    suggestedTitle: 'Chiya Guff & Creator AMA ☕',
     suggestedGoal: 1500,
     accentColor: '#25F4EE',
     badgeLabel: 'TALK SHOW',
     layoutStyle: 'podcast',
     stageMode: 'Multi-Guest',
-    bannerText: 'Ask anything live â€” join stage seats open!',
+    bannerText: 'Ask anything live — join stage seats open!',
   },
   {
     id: 'tpl_travel',
@@ -666,13 +666,13 @@ export const LIVE_TEMPLATES: LiveTemplate[] = [
     category: 'Travel',
     genreKey: 'travel',
     filterPreset: 'Himalayan Crisp',
-    suggestedTitle: 'Lakeside & Mountain Trail Live ðŸ”ï¸',
+    suggestedTitle: 'Lakeside & Mountain Trail Live 🏔️',
     suggestedGoal: 3000,
     accentColor: '#38BDF8',
     badgeLabel: 'NEPAL IRL',
     layoutStyle: 'travel_hud',
     stageMode: 'Solo',
-    bannerText: 'Exploring Nepal live â€” tap heart to boost!',
+    bannerText: 'Exploring Nepal live — tap heart to boost!',
   },
   {
     id: 'tpl_food',
@@ -681,13 +681,13 @@ export const LIVE_TEMPLATES: LiveTemplate[] = [
     category: 'Food',
     genreKey: 'food',
     filterPreset: 'Warm Chiya',
-    suggestedTitle: 'Patan Jhol Momo & Newari Feast ðŸ¥Ÿ',
+    suggestedTitle: 'Patan Jhol Momo & Newari Feast 🥟',
     suggestedGoal: 2000,
     accentColor: '#FF7B54',
     badgeLabel: 'FOOD STUDIO',
     layoutStyle: 'food_board',
     stageMode: 'Solo',
-    bannerText: 'Rating tonightâ€™s best momo spot 1â€“10!',
+    bannerText: 'Rating tonight’s best momo spot 1–10!',
   },
   {
     id: 'tpl_esports',
@@ -696,13 +696,13 @@ export const LIVE_TEMPLATES: LiveTemplate[] = [
     category: 'Gaming',
     genreKey: 'technology',
     filterPreset: 'Kathmandu Neon',
-    suggestedTitle: 'Nepal Custom Scrims & Squad Watch ðŸŽ®',
+    suggestedTitle: 'Nepal Custom Scrims & Squad Watch 🎮',
     suggestedGoal: 4000,
     accentColor: '#9B5DE5',
     badgeLabel: 'ESPORTS HUD',
     layoutStyle: 'esports_hud',
     stageMode: 'Multi-Guest',
-    bannerText: 'Squads open â€” join stage for comms!',
+    bannerText: 'Squads open — join stage for comms!',
   },
 ];
 
@@ -713,7 +713,7 @@ export const SEED_LIVE_SESSIONS: LiveSession[] = [
     hostName: 'Prakash Gandharba',
     hostUsername: 'sarangi_sessions',
     hostVerified: true,
-    title: 'Live Sarangi & Acoustic Requests from Patan Durbar ðŸŽ»',
+    title: 'Live Sarangi & Acoustic Requests from Patan Durbar 🎻',
     category: 'Music',
     viewerCount: 1840,
     giftGoalCurrent: 3650,
@@ -730,7 +730,7 @@ export const SEED_LIVE_SESSIONS: LiveSession[] = [
     publishReady: true,
     templateId: 'tpl_acoustic',
     filterPreset: 'Warm Chiya',
-    pinnedNotice: 'Request your favorite folk melody in chat ðŸŽ»',
+    pinnedNotice: 'Request your favorite folk melody in chat 🎻',
     activePoll: {
       id: 'poll_live1',
       question: 'Next acoustic song?',
@@ -747,7 +747,7 @@ export const SEED_LIVE_SESSIONS: LiveSession[] = [
     hostName: 'Sita Gurung',
     hostUsername: 'sita_pokhara',
     hostVerified: true,
-    title: 'Lakeside Sunset Walk & Q&A for Pokhara Travelers ðŸŒ…',
+    title: 'Lakeside Sunset Walk & Q&A for Pokhara Travelers 🌅',
     category: 'Travel',
     viewerCount: 960,
     giftGoalCurrent: 1400,
@@ -763,7 +763,7 @@ export const SEED_LIVE_SESSIONS: LiveSession[] = [
     publishReady: true,
     templateId: 'tpl_travel',
     filterPreset: 'Himalayan Crisp',
-    pinnedNotice: 'Phewa Lakeside â€¢ Golden Hour Trail',
+    pinnedNotice: 'Phewa Lakeside • Golden Hour Trail',
   },
   {
     id: 'live3',
@@ -771,7 +771,7 @@ export const SEED_LIVE_SESSIONS: LiveSession[] = [
     hostName: 'Kiran Magar',
     hostUsername: 'pubg_nepal_pro',
     hostVerified: true,
-    title: 'Nepal Scrims PK Battle â€” Butwal vs Biratnagar âš¡ðŸŽ®',
+    title: 'Nepal Scrims PK Battle — Butwal vs Biratnagar ⚡🎮',
     category: 'Gaming',
     viewerCount: 2420,
     giftGoalCurrent: 4100,
@@ -788,7 +788,7 @@ export const SEED_LIVE_SESSIONS: LiveSession[] = [
     publishReady: true,
     templateId: 'tpl_pk',
     filterPreset: 'Kathmandu Neon',
-    pinnedNotice: 'PK Round 1 LIVE â€” tap Gift Host or Gift Rival!',
+    pinnedNotice: 'PK Round 1 LIVE — tap Gift Host or Gift Rival!',
     pkBattle: {
       isActive: true,
       status: 'active',
@@ -811,7 +811,7 @@ export const SEED_LIVE_SESSIONS: LiveSession[] = [
     hostName: 'Sujan Adhikari',
     hostUsername: 'nep_tech_lab',
     hostVerified: false,
-    title: 'Building an Open Nepali Speech Dataset Live ðŸ’»',
+    title: 'Building an Open Nepali Speech Dataset Live 💻',
     category: 'Technology',
     viewerCount: 410,
     giftGoalCurrent: 620,
@@ -840,7 +840,7 @@ export const SEED_LIVE_SESSIONS: LiveSession[] = [
     giftGoalCurrent: 0,
     giftGoalTarget: 2000,
     isScheduled: true,
-    scheduledTimeLabel: 'Tonight â€¢ 8:30 PM NPT',
+    scheduledTimeLabel: 'Tonight • 8:30 PM NPT',
     genreKey: 'food',
     streamKey: 'live5',
     isBackendLive: false,
@@ -860,7 +860,7 @@ export const SEED_LIVE_SESSIONS: LiveSession[] = [
     giftGoalCurrent: 0,
     giftGoalTarget: 3000,
     isScheduled: true,
-    scheduledTimeLabel: 'Tomorrow â€¢ 7:00 PM NPT',
+    scheduledTimeLabel: 'Tomorrow • 7:00 PM NPT',
     genreKey: 'comedy',
     streamKey: 'live6',
     isBackendLive: false,
@@ -871,17 +871,17 @@ export const SEED_LIVE_SESSIONS: LiveSession[] = [
 ];
 
 export const INITIAL_LIVE_CHAT: LiveChatMessage[] = [
-  { id: 'lc1', senderName: 'sita_pokhara', message: 'Namaste everyone! Sound is crystal clear ðŸ™Œ' },
+  { id: 'lc1', senderName: 'sita_pokhara', message: 'Namaste everyone! Sound is crystal clear 🙌' },
   { id: 'lc2', senderName: 'momo_dai', message: 'Play Resham Firiri next please!' },
-  { id: 'lc3', senderName: 'ktm_comedy_club', message: 'sent a Himalayan Crown', isGift: true, giftEmoji: 'ðŸ‘‘' },
-  { id: 'lc4', senderName: 'thamel_threads', message: 'Greetings from Thamel âœ¨' },
+  { id: 'lc3', senderName: 'ktm_comedy_club', message: 'sent a Himalayan Crown', isGift: true, giftEmoji: '👑' },
+  { id: 'lc4', senderName: 'thamel_threads', message: 'Greetings from Thamel ✨' },
 ];
 
 export const INITIAL_SUPPORTERS: SupporterEntry[] = [
-  { username: 'ktm_comedy_club', displayName: 'Roshni & Niraj', coinsContributed: 1500, topGiftEmoji: 'ðŸ‘‘' },
-  { username: 'sita_pokhara', displayName: 'Sita Gurung', coinsContributed: 850, topGiftEmoji: 'ðŸŒŸ' },
-  { username: 'momo_dai', displayName: 'Bikash Tamang', coinsContributed: 500, topGiftEmoji: 'ðŸ¥Ÿ' },
-  { username: 'everest_runner', displayName: 'Pasang Sherpa', coinsContributed: 350, topGiftEmoji: 'ðŸŽ»' },
+  { username: 'ktm_comedy_club', displayName: 'Roshni & Niraj', coinsContributed: 1500, topGiftEmoji: '👑' },
+  { username: 'sita_pokhara', displayName: 'Sita Gurung', coinsContributed: 850, topGiftEmoji: '🌟' },
+  { username: 'momo_dai', displayName: 'Bikash Tamang', coinsContributed: 500, topGiftEmoji: '🥟' },
+  { username: 'everest_runner', displayName: 'Pasang Sherpa', coinsContributed: 350, topGiftEmoji: '🎻' },
 ];
 
 export const MUSIC_TRACKS: MusicTrack[] = [
@@ -911,6 +911,8 @@ export const COIN_PACKAGES: CoinPackage[] = [
   { id: 'pkg_2000', name: 'Pokhara Pack', coins: 2000, bonusCoins: 350, priceNpr: 1500, badge: 'Best Value' },
   { id: 'pkg_5000', name: 'Annapurna Pack', coins: 5000, bonusCoins: 1000, priceNpr: 3500, badge: '+20% Bonus' },
   { id: 'pkg_10000', name: 'Everest VIP', coins: 10000, bonusCoins: 2500, priceNpr: 6500, badge: 'Creator Tier' },
+  { id: 'pkg_25000', name: 'Sagarmatha Sovereign', coins: 25000, bonusCoins: 6000, priceNpr: 15500, badge: '+24% VIP' },
+  { id: 'pkg_50000', name: 'AVYRA Universe Vault', coins: 50000, bonusCoins: 15000, priceNpr: 29999, badge: 'Universe VIP' },
 ];
 
 export const GIFT_CATEGORIES: GiftCategory[] = [
@@ -923,51 +925,95 @@ export const GIFT_CATEGORIES: GiftCategory[] = [
 ];
 
 export const GIFT_CATALOG: GiftItem[] = [
-  // Love Collection (Short Feed & LIVE Animated)
-  { id: 'g_love_heart', name: 'Heart Pulse', emoji: 'ðŸ’–', coinCost: 10, category: 'Love', tier: 'short_feed', recommendedFor: 'all', animated: true, rarity: GiftRarity.COMMON, description: 'Glowing 3D crystal heart pulsing with warm sparkles.' },
-  { id: 'g_flying_kiss', name: 'Flying Kiss', emoji: 'ðŸ’‹', coinCost: 50, category: 'Love', tier: 'live_premium', recommendedFor: 'all', animated: true, rarity: GiftRarity.RARE, description: 'Sculpted flying kiss with golden Cupid halo & rising hearts.' },
-  { id: 'g_love_letter', name: 'Love Letter', emoji: 'ðŸ’Œ', coinCost: 99, category: 'Love', tier: 'live_premium', recommendedFor: 'all', animated: true, rarity: GiftRarity.EPIC, description: 'Unsealing silk love letter releasing a rising ribbon of hearts.' },
-  { id: 'g_promise_ring', name: 'Promise Ring', emoji: 'ðŸ’', coinCost: 520, category: 'Love', tier: 'live_premium', recommendedFor: 'all', animated: true, rarity: GiftRarity.LEGENDARY, description: 'Velvet ring box opening to reveal a sparkling solitaire diamond.' },
-  { id: 'g_love_wings', name: 'Love Wings', emoji: 'ðŸª½', coinCost: 1314, category: 'Love', tier: 'live_premium', recommendedFor: 'all', animated: true, rarity: GiftRarity.EXCLUSIVE, description: 'Golden feathered angel wings soaring around a crystal heart crown.' },
+  // =========================================================================
+  // TIER 1: MICRO & COMBO STICKERS (1–20 Coins) — Short Feed (<100) & LIVE
+  // Lower-left slide-in combo banner + 3-second radial combo button
+  // =========================================================================
+  { id: 'g_rose', name: 'Laligurans Rose', emoji: '🌹', coinCost: 1, category: 'Floral & Love', tier: 'short_feed', panelGroup: 'classic', animationTier: 1, badgeLabel: 'Combo', comboEligible: true, nprApprox: 1, recommendedFor: 'female', animated: true, rarity: GiftRarity.COMMON, description: "Nepal's iconic 1-coin crimson rhododendron bloom with petal combo pop." },
+  { id: 'g_chiya', name: 'Himalayan Chiya', emoji: '☕', coinCost: 1, category: 'Nepali Snacks', tier: 'short_feed', panelGroup: 'festival', animationTier: 1, badgeLabel: 'Combo', comboEligible: true, nprApprox: 1, recommendedFor: 'all', animated: true, rarity: GiftRarity.COMMON, description: 'Steaming 1-coin cup of spiced Nepali masala chiya with curling aroma clouds.' },
+  { id: 'g_ice_cream', name: 'Himalayan Kulfi', emoji: '🍦', coinCost: 1, category: 'Nepali Snacks', tier: 'short_feed', panelGroup: 'classic', animationTier: 1, badgeLabel: 'Combo', comboEligible: true, nprApprox: 1, recommendedFor: 'all', animated: true, rarity: GiftRarity.COMMON, description: 'Cool pistachio-cardamom ice cream cone built for rapid 1-coin tap combos.' },
+  { id: 'g_heart_me', name: 'Heart Me Fan', emoji: '🫶', coinCost: 1, category: 'Love', tier: 'short_feed', panelGroup: 'team', animationTier: 1, badgeLabel: 'Team', comboEligible: true, nprApprox: 1, recommendedFor: 'all', animated: true, rarity: GiftRarity.COMMON, description: 'Join creator Fan Club streak and level up your supporter badge.' },
+  { id: 'g_gg_pulse', name: 'Pixel GG', emoji: '⚡', coinCost: 1, category: 'Culture & Music', tier: 'short_feed', panelGroup: 'team', animationTier: 1, badgeLabel: 'Team', comboEligible: true, nprApprox: 1, recommendedFor: 'male', animated: true, rarity: GiftRarity.COMMON, description: 'Clutch gaming & PK hype sticker with neon cyan spark.' },
+  { id: 'g_paper_plane', name: 'Paper Jet', emoji: '✈️', coinCost: 3, category: 'Luxury & Rides', tier: 'short_feed', panelGroup: 'classic', animationTier: 1, badgeLabel: 'Combo', comboEligible: true, nprApprox: 3, recommendedFor: 'all', animated: true, rarity: GiftRarity.COMMON, description: 'Origami glider banking across the screen with a neon cyan contrail.' },
+  { id: 'g_momo', name: 'Chicken Momo', emoji: '🥟', coinCost: 5, category: 'Nepali Snacks', tier: 'short_feed', panelGroup: 'festival', animationTier: 1, badgeLabel: 'Combo', comboEligible: true, nprApprox: 4, recommendedFor: 'male', animated: true, rarity: GiftRarity.COMMON, description: 'Hot bamboo steamer of Kathmandu chicken momo with jhol shockwave.' },
+  { id: 'g_finger_heart', name: 'Finger Heart', emoji: '🫰', coinCost: 5, category: 'Love', tier: 'short_feed', panelGroup: 'classic', animationTier: 1, badgeLabel: 'Combo', comboEligible: true, nprApprox: 4, recommendedFor: 'all', animated: true, rarity: GiftRarity.COMMON, description: 'Quick finger heart pop with sparkling pink shimmer.' },
+  { id: 'g_love_heart', name: 'Heart Pulse', emoji: '💖', coinCost: 10, category: 'Love', tier: 'short_feed', panelGroup: 'classic', animationTier: 1, badgeLabel: 'Combo', comboEligible: true, nprApprox: 9, recommendedFor: 'all', animated: true, rarity: GiftRarity.COMMON, description: 'Glowing 3D crystal heart pulsing with warm sparkles.' },
+  { id: 'g_friendship_band', name: 'Team Bracelet', emoji: '📿', coinCost: 10, category: 'Culture & Music', tier: 'short_feed', panelGroup: 'team', animationTier: 1, badgeLabel: 'Team', comboEligible: true, nprApprox: 9, recommendedFor: 'all', animated: true, rarity: GiftRarity.COMMON, description: 'Nepali rudraksha-gold squad bracelet celebrating loyal stream regulars.' },
+  { id: 'g_boba', name: 'Iced Boba & Matcha', emoji: '🧋', coinCost: 12, category: 'Nepali Snacks', tier: 'short_feed', panelGroup: 'classic', animationTier: 1, badgeLabel: 'Combo', comboEligible: true, nprApprox: 10, recommendedFor: 'all', animated: true, rarity: GiftRarity.COMMON, description: 'Frosty matcha boba cup with bouncing tapioca pearls and chill fizz.' },
+  { id: 'g_selroti', name: 'Sel Roti & Achar', emoji: '🍩', coinCost: 15, category: 'Nepali Snacks', tier: 'short_feed', panelGroup: 'festival', animationTier: 1, badgeLabel: 'Festival', comboEligible: true, nprApprox: 13, recommendedFor: 'all', animated: true, rarity: GiftRarity.RARE, festivalIds: ['maghe_sankranti', 'tihar'], availableBsMonths: [6, 9], description: 'Crispy festive Nepali ring bread spinning over a brass thal.' },
+  { id: 'g_laphing', name: 'Boudha Laphing', emoji: '🌶️', coinCost: 20, category: 'Nepali Snacks', tier: 'short_feed', panelGroup: 'festival', animationTier: 1, badgeLabel: 'Combo', comboEligible: true, nprApprox: 17, recommendedFor: 'male', animated: true, rarity: GiftRarity.RARE, description: 'Spicy Kathmandu street treat erupting with fiery chili embers.' },
+  { id: 'g_perfume', name: 'Himalayan Musk', emoji: '✨', coinCost: 20, category: 'Floral & Love', tier: 'short_feed', panelGroup: 'classic', animationTier: 1, badgeLabel: 'Combo', comboEligible: true, nprApprox: 17, recommendedFor: 'female', animated: true, rarity: GiftRarity.RARE, description: 'Crystal perfume bottle misting golden starlight across the screen.' },
 
-  // Short Feed Small Packages (1 - 30 coins)
-  { id: 'g_chiya', name: 'Himalayan Chiya', emoji: 'â˜•', coinCost: 1, category: 'Nepali Snacks', tier: 'short_feed', recommendedFor: 'all', rarity: GiftRarity.COMMON, description: 'Steaming cup of spiced Nepali masala chiya for quick cheers.' },
-  { id: 'g_momo', name: 'Chicken Momo', emoji: 'ðŸ¥Ÿ', coinCost: 5, category: 'Nepali Snacks', tier: 'short_feed', recommendedFor: 'male', rarity: GiftRarity.COMMON, description: 'Hot plate of Kathmandu steamed chicken momo with jhol achar.' },
-  { id: 'g_rose', name: 'Laligurans Rose', emoji: 'ðŸŒ¹', coinCost: 10, category: 'Floral & Love', tier: 'short_feed', recommendedFor: 'female', rarity: GiftRarity.COMMON, description: "Nepal's national rhododendron bloom to brighten any short clip." },
-  { id: 'g_selroti', name: 'Sel Roti & Achar', emoji: 'ðŸ©', coinCost: 15, category: 'Nepali Snacks', tier: 'short_feed', recommendedFor: 'all', rarity: GiftRarity.RARE, festivalIds: ['maghe_sankranti', 'tihar'], availableBsMonths: [6, 9], description: 'Crispy festive Nepali ring bread bite for rising creators.' },
-  { id: 'g_laphing', name: 'Boudha Laphing', emoji: 'ðŸŒ¶ï¸', coinCost: 20, category: 'Nepali Snacks', tier: 'short_feed', recommendedFor: 'male', rarity: GiftRarity.RARE, description: 'Spicy Kathmandu street treat to fire up the comment section.' },
-  { id: 'g_marigold', name: 'Marigold Garland', emoji: 'ðŸŒ¼', coinCost: 25, category: 'Floral & Love', tier: 'short_feed', recommendedFor: 'female', rarity: GiftRarity.RARE, festivalIds: ['tihar', 'dashain'], availableBsMonths: [5, 6], description: 'Golden Sayapatri garland honoring style, travel, and festive clips.' },
-  { id: 'g_khukuri', name: 'Khukuri Charm', emoji: 'âš”ï¸', coinCost: 30, category: 'Culture & Music', tier: 'short_feed', recommendedFor: 'male', rarity: GiftRarity.RARE, description: 'Heroic Gorkha crest salute for clutch reels and skills.' },
+  // =========================================================================
+  // TIER 2 (SHORT FEED & LIVE): INTERACTIVE & AR FX (21–99 Coins)
+  // Allowed on BOTH Short Feed (<100) and LIVE
+  // =========================================================================
+  { id: 'g_marigold', name: 'Marigold Garland', emoji: '🌼', coinCost: 25, category: 'Floral & Love', tier: 'short_feed', panelGroup: 'festival', animationTier: 2, badgeLabel: 'Festival', comboEligible: true, nprApprox: 21, recommendedFor: 'female', animated: true, rarity: GiftRarity.RARE, festivalIds: ['tihar', 'dashain'], availableBsMonths: [5, 6], description: 'Golden Sayapatri garland swaying gently across the screen.' },
+  { id: 'g_khukuri', name: 'Khukuri Charm', emoji: '⚔️', coinCost: 30, category: 'Culture & Music', tier: 'short_feed', panelGroup: 'interactive', animationTier: 2, badgeLabel: 'Interactive', comboEligible: true, nprApprox: 26, recommendedFor: 'male', animated: true, rarity: GiftRarity.RARE, description: 'Heroic twin Gorkha Khukuri cross-slash with steel sparks.' },
+  { id: 'g_yomari', name: 'Steamed Yomari Platter', emoji: '🥮', coinCost: 35, category: 'Nepali Snacks', tier: 'short_feed', panelGroup: 'festival', animationTier: 2, badgeLabel: 'Festival', comboEligible: true, nprApprox: 30, recommendedFor: 'all', animated: true, rarity: GiftRarity.RARE, festivalIds: ['yomari_punhi', 'maghe_sankranti'], availableBsMonths: [7, 8, 9], seasonalExclusive: true, description: 'Steaming Newa Yomari with melted chaku & sesame in a brass Tapari.' },
+  { id: 'g_shooting_star', name: 'Shooting Star', emoji: '🌠', coinCost: 45, category: 'Himalayan VIP', tier: 'short_feed', panelGroup: 'interactive', animationTier: 2, badgeLabel: 'Interactive', comboEligible: true, nprApprox: 38, recommendedFor: 'all', animated: true, rarity: GiftRarity.RARE, description: 'Blazing golden comet streaking diagonally across a starry sky.' },
+  { id: 'g_teej_madal', name: 'Teej Crimson Madal', emoji: '🪘', coinCost: 45, category: 'Culture & Music', tier: 'short_feed', panelGroup: 'festival', animationTier: 2, badgeLabel: 'Festival', comboEligible: true, nprApprox: 38, recommendedFor: 'female', animated: true, rarity: GiftRarity.RARE, festivalIds: ['teej'], availableBsMonths: [3, 4], seasonalExclusive: true, description: 'Rhythmic Dhaka-trimmed Madal drum with emerald & gold bangles.' },
+  { id: 'g_flying_kiss', name: 'Flying Kiss', emoji: '💋', coinCost: 50, category: 'Love', tier: 'short_feed', panelGroup: 'interactive', animationTier: 2, badgeLabel: 'AR FX', comboEligible: true, nprApprox: 43, recommendedFor: 'all', animated: true, rarity: GiftRarity.RARE, description: 'Sculpted flying kiss with golden Cupid halo & rising hearts.' },
+  { id: 'g_dhaka', name: 'Dhaka Topi Crown', emoji: '👑', coinCost: 50, category: 'Culture & Music', tier: 'short_feed', panelGroup: 'festival', animationTier: 2, badgeLabel: 'AR FX', comboEligible: true, nprApprox: 43, recommendedFor: 'all', animated: true, rarity: GiftRarity.RARE, festivalIds: ['dashain', 'nepali_new_year'], availableBsMonths: [0, 5], description: 'Handwoven Palpali Dhaka royalty crown descending in spotlight.' },
+  { id: 'g_holi_abir', name: 'Holi Pichkari & Abir', emoji: '🎨', coinCost: 65, category: 'Culture & Music', tier: 'short_feed', panelGroup: 'festival', animationTier: 2, badgeLabel: 'Interactive', comboEligible: true, nprApprox: 55, recommendedFor: 'all', animated: true, rarity: GiftRarity.RARE, festivalIds: ['fagu_purnima'], availableBsMonths: [10, 11], seasonalExclusive: true, description: 'Brass pichkari cannon bursting with seven vibrant Basantapur abir pigments.' },
+  { id: 'g_scooter', name: 'Thamel Street Moto', emoji: '🛵', coinCost: 69, category: 'Luxury & Rides', tier: 'short_feed', panelGroup: 'interactive', animationTier: 2, badgeLabel: 'Interactive', comboEligible: true, nprApprox: 59, recommendedFor: 'all', animated: true, rarity: GiftRarity.RARE, description: 'Zippy retro-neon street moto weaving through Kathmandu neon light streaks.' },
+  { id: 'g_lantern', name: 'Swayambhu Lanterns', emoji: '🏮', coinCost: 75, category: 'Floral & Love', tier: 'short_feed', panelGroup: 'festival', animationTier: 2, badgeLabel: 'Festival', comboEligible: true, nprApprox: 64, recommendedFor: 'female', animated: true, rarity: GiftRarity.EPIC, festivalIds: ['tihar', 'maha_shivaratri'], availableBsMonths: [6, 10], description: 'Glowing golden temple lanterns floating skyward with warm embers.' },
+  { id: 'g_tihar_diyo', name: 'Tihar Diyo & Rangoli', emoji: '🪔', coinCost: 88, category: 'Floral & Love', tier: 'short_feed', panelGroup: 'festival', animationTier: 2, badgeLabel: 'Festival', comboEligible: true, nprApprox: 75, recommendedFor: 'all', animated: true, rarity: GiftRarity.EPIC, festivalIds: ['tihar'], availableBsMonths: [6], seasonalExclusive: true, description: 'Glowing clay diyo lamp centered over an illuminated mandala Rangoli.' },
+  { id: 'g_trophy', name: 'Clutch MVP Trophy', emoji: '🏆', coinCost: 89, category: 'Himalayan VIP', tier: 'short_feed', panelGroup: 'team', animationTier: 2, badgeLabel: 'Team', comboEligible: true, nprApprox: 76, recommendedFor: 'all', animated: true, rarity: GiftRarity.EPIC, description: 'Spinning golden championship chalice with victory confetti & spotlights.' },
+  { id: 'g_bouquet', name: 'Velvet Rose Bouquet', emoji: '💐', coinCost: 95, category: 'Floral & Love', tier: 'short_feed', panelGroup: 'classic', animationTier: 2, badgeLabel: 'Interactive', comboEligible: true, nprApprox: 81, recommendedFor: 'female', animated: true, rarity: GiftRarity.EPIC, description: 'Velvet-wrapped crimson rose bouquet unfurling across the screen.' },
+  { id: 'g_love_letter', name: 'Love Letter', emoji: '💌', coinCost: 99, category: 'Love', tier: 'short_feed', panelGroup: 'classic', animationTier: 2, badgeLabel: 'Interactive', comboEligible: true, nprApprox: 84, recommendedFor: 'all', animated: true, rarity: GiftRarity.EPIC, description: 'Unsealing silk love letter releasing a rising ribbon of hearts.' },
 
-  // LIVE Premium & Animated Packages (50 - 5,000 coins)
-  { id: 'g_dhaka', name: 'Dhaka Topi Crown', emoji: 'ðŸ‘‘', coinCost: 50, category: 'Culture & Music', tier: 'live_premium', recommendedFor: 'all', animated: true, rarity: GiftRarity.RARE, festivalIds: ['dashain', 'nepali_new_year'], availableBsMonths: [0, 5], description: 'Handwoven Palpali Dhaka royalty badge for LIVE hosts.' },
-  { id: 'g_lantern', name: 'Swayambhu Lanterns', emoji: 'ðŸ®', coinCost: 75, category: 'Floral & Love', tier: 'live_premium', recommendedFor: 'female', animated: true, rarity: GiftRarity.EPIC, festivalIds: ['tihar', 'maha_shivaratri'], availableBsMonths: [6, 10], description: 'Glowing golden temple lanterns floating across the LIVE stage.' },
-  { id: 'g_sarangi', name: 'Sarangi Encore', emoji: 'ðŸŽ»', coinCost: 100, category: 'Culture & Music', tier: 'live_premium', recommendedFor: 'all', animated: true, rarity: GiftRarity.EPIC, description: 'Golden Himalayan folk strings serenade across the stage.' },
-  { id: 'g_yacht', name: 'Phewa Yacht', emoji: 'â›µ', coinCost: 299, category: 'Luxury & Rides', tier: 'live_premium', recommendedFor: 'female', animated: true, rarity: GiftRarity.EPIC, description: 'Luxury lakeside cruise animation across Pokhara.' },
-  { id: 'g_supercar', name: 'Thamel Supercar', emoji: 'ðŸŽï¸', coinCost: 500, category: 'Luxury & Rides', tier: 'live_premium', recommendedFor: 'male', animated: true, rarity: GiftRarity.LEGENDARY, description: 'Neon purple supercar stage entrance with laser trail.' },
-  { id: 'g_palace', name: 'Patan Royal Palace', emoji: 'ðŸ°', coinCost: 1000, category: 'Culture & Music', tier: 'live_premium', recommendedFor: 'female', animated: true, rarity: GiftRarity.LEGENDARY, festivalIds: ['nepali_new_year'], availableBsMonths: [0], description: 'Golden heritage palace celebration with full-screen fireworks.' },
-  { id: 'g_everest', name: 'Sagarmatha Summit', emoji: 'ðŸ”ï¸', coinCost: 2500, category: 'Himalayan VIP', tier: 'live_premium', recommendedFor: 'male', animated: true, rarity: GiftRarity.EXCLUSIVE, description: 'Summit of Everest golden crown storm for PK champions.' },
-  { id: 'g_galaxy', name: 'Annapurna Galaxy', emoji: 'ðŸŒŒ', coinCost: 5000, category: 'Himalayan VIP', tier: 'live_premium', recommendedFor: 'all', animated: true, rarity: GiftRarity.EXCLUSIVE, description: 'Full-screen cosmic Himalayan nebula aurora drop.' },
+  // =========================================================================
+  // TIER 2 (LIVE INTERACTIVE AR): 100–199 Coins — LIVE Exclusive
+  // =========================================================================
+  { id: 'g_sarangi', name: 'Sarangi Encore', emoji: '🎻', coinCost: 100, category: 'Culture & Music', tier: 'live_premium', panelGroup: 'festival', animationTier: 2, badgeLabel: 'Interactive', comboEligible: true, nprApprox: 85, recommendedFor: 'all', animated: true, rarity: GiftRarity.EPIC, description: 'Golden Himalayan folk strings serenade across the LIVE stage.' },
+  { id: 'g_confetti_blast', name: 'Confetti Cannon', emoji: '🎉', coinCost: 100, category: 'Culture & Music', tier: 'live_premium', panelGroup: 'interactive', animationTier: 2, badgeLabel: 'Interactive', comboEligible: true, nprApprox: 85, recommendedFor: 'all', animated: true, rarity: GiftRarity.EPIC, description: 'Party confetti blaster raining gold & cyan streamers across LIVE stream.' },
+  { id: 'g_tika_jamara', name: 'Dashain Tika & Jamara', emoji: '🌺', coinCost: 108, category: 'Culture & Music', tier: 'live_premium', panelGroup: 'festival', animationTier: 2, badgeLabel: 'Festival', comboEligible: false, nprApprox: 92, recommendedFor: 'all', animated: true, rarity: GiftRarity.EPIC, festivalIds: ['dashain'], availableBsMonths: [5], seasonalExclusive: true, description: 'Sacred brass Puja Thali with crimson Tika, sprouted Jamara & auspicious Kalash.' },
+  { id: 'g_chhath_arghya', name: 'Chhath Surya Arghya', emoji: '🌞', coinCost: 125, category: 'Himalayan VIP', tier: 'live_premium', panelGroup: 'festival', animationTier: 2, badgeLabel: 'Festival', comboEligible: false, nprApprox: 106, recommendedFor: 'all', animated: true, rarity: GiftRarity.EPIC, festivalIds: ['chhath'], availableBsMonths: [6, 7], seasonalExclusive: true, description: 'Woven bamboo Soop with golden Thekuwa offering toward the rising Sun.' },
+  { id: 'g_damaru_trishul', name: 'Pashupati Sacred Damaru', emoji: '🔱', coinCost: 150, category: 'Culture & Music', tier: 'live_premium', panelGroup: 'festival', animationTier: 2, badgeLabel: 'Festival', comboEligible: false, nprApprox: 128, recommendedFor: 'all', animated: true, rarity: GiftRarity.LEGENDARY, festivalIds: ['maha_shivaratri'], availableBsMonths: [10], seasonalExclusive: true, description: 'Golden Trishul, resonating hourglass Damaru & Rudraksha orbit.' },
+  { id: 'g_sunglasses_ar', name: 'Neon Sunglasses AR', emoji: '🕶️', coinCost: 199, category: 'Luxury & Rides', tier: 'live_premium', panelGroup: 'interactive', animationTier: 2, badgeLabel: 'AR FX', comboEligible: true, nprApprox: 169, recommendedFor: 'all', animated: true, rarity: GiftRarity.EPIC, description: '3D holographic visor glasses dropping onto stage with cool bass glint.' },
+  { id: 'g_dj_booth', name: 'Neon DJ Drop', emoji: '🎧', coinCost: 199, category: 'Culture & Music', tier: 'live_premium', panelGroup: 'interactive', animationTier: 2, badgeLabel: 'AR FX', comboEligible: false, nprApprox: 169, recommendedFor: 'all', animated: true, rarity: GiftRarity.EPIC, description: 'Twin vinyl turntables with live audio equalizer laser beams & bass shockwave.' },
 
-  // Date-Based Nepali Festival Signature Gifts
-  { id: 'g_yomari', name: 'Steamed Yomari Platter', emoji: 'ðŸ¥®', coinCost: 35, category: 'Nepali Snacks', tier: 'live_premium', recommendedFor: 'all', animated: true, rarity: GiftRarity.RARE, festivalIds: ['yomari_punhi', 'maghe_sankranti'], availableBsMonths: [7, 8, 9], seasonalExclusive: true, description: 'Steaming Newa Yomari with melted chaku & sesame in a brass Tapari for Yomari Punhi.' },
-  { id: 'g_teej_madal', name: 'Teej Crimson Madal', emoji: 'ðŸª˜', coinCost: 45, category: 'Culture & Music', tier: 'live_premium', recommendedFor: 'female', animated: true, rarity: GiftRarity.RARE, festivalIds: ['teej'], availableBsMonths: [3, 4], seasonalExclusive: true, description: 'Rhythmic Dhaka-trimmed Madal drum with emerald & gold bangles for Haritalika Teej.' },
-  { id: 'g_holi_abir', name: 'Holi Pichkari & Abir', emoji: 'ðŸŽ¨', coinCost: 65, category: 'Culture & Music', tier: 'live_premium', recommendedFor: 'all', animated: true, rarity: GiftRarity.RARE, festivalIds: ['fagu_purnima'], availableBsMonths: [10, 11], seasonalExclusive: true, description: 'Brass pichkari cannon bursting with seven vibrant Basantapur abir pigments for Fagu Purnima.' },
-  { id: 'g_tihar_diyo', name: 'Tihar Diyo & Rangoli', emoji: 'ðŸª”', coinCost: 88, category: 'Floral & Love', tier: 'live_premium', recommendedFor: 'all', animated: true, rarity: GiftRarity.EPIC, festivalIds: ['tihar'], availableBsMonths: [6], seasonalExclusive: true, description: 'Glowing clay diyo lamp centered over an illuminated mandala Rangoli and Sayapatri petals.' },
-  { id: 'g_tika_jamara', name: 'Dashain Tika & Jamara', emoji: 'ðŸŒº', coinCost: 108, category: 'Culture & Music', tier: 'live_premium', recommendedFor: 'all', animated: true, rarity: GiftRarity.EPIC, festivalIds: ['dashain'], availableBsMonths: [5], seasonalExclusive: true, description: 'Sacred brass Puja Thali with crimson Tika, sprouted Jamara & auspicious Kalash for Bada Dashain.' },
-  { id: 'g_chhath_arghya', name: 'Chhath Surya Arghya', emoji: 'ðŸŒž', coinCost: 125, category: 'Himalayan VIP', tier: 'live_premium', recommendedFor: 'all', animated: true, rarity: GiftRarity.EPIC, festivalIds: ['chhath'], availableBsMonths: [6, 7], seasonalExclusive: true, description: 'Woven bamboo Soop with golden Thekuwa & sugarcane offering toward the rising Sun over Ganga Sagar.' },
-  { id: 'g_damaru_trishul', name: 'Pashupati Sacred Damaru', emoji: 'ðŸ”±', coinCost: 150, category: 'Culture & Music', tier: 'live_premium', recommendedFor: 'all', animated: true, rarity: GiftRarity.LEGENDARY, festivalIds: ['maha_shivaratri'], availableBsMonths: [10], seasonalExclusive: true, description: 'Golden Trishul, resonating hourglass Damaru & Rudraksha orbit for Maha Shivaratri.' },
+  // =========================================================================
+  // TIER 3: MID-SCREEN 3D OVERLAY ANIMATIONS (200–999 Coins) — LIVE Exclusive
+  // Transparent 3–5s overlay choreography + Priority Queue
+  // =========================================================================
+  { id: 'g_yacht', name: 'Phewa Yacht', emoji: '⛵', coinCost: 299, category: 'Luxury & Rides', tier: 'live_premium', panelGroup: 'classic', animationTier: 3, badgeLabel: '3D Stage', comboEligible: false, nprApprox: 254, recommendedFor: 'female', animated: true, rarity: GiftRarity.EPIC, description: 'Luxury lakeside cruise animation slicing across Pokhara waves.' },
+  { id: 'g_birthday_stage', name: 'Celebration Cake Stage', emoji: '🎂', coinCost: 300, category: 'Floral & Love', tier: 'live_premium', panelGroup: 'team', animationTier: 3, badgeLabel: 'Team', comboEligible: false, nprApprox: 255, recommendedFor: 'all', animated: true, rarity: GiftRarity.EPIC, description: '3-tier glowing sparkler cake & Fan Club celebration spotlight.' },
+  { id: 'g_superbike', name: 'Cyber Sport Bike', emoji: '🏍️', coinCost: 399, category: 'Luxury & Rides', tier: 'live_premium', panelGroup: 'classic', animationTier: 3, badgeLabel: '3D Stage', comboEligible: false, nprApprox: 339, recommendedFor: 'all', animated: true, rarity: GiftRarity.LEGENDARY, description: 'TikTok-style superbike wheelie entrance with xenon beam & exhaust flame jets.' },
+  { id: 'g_money_gun', name: 'Himalayan Money Gun', emoji: '💸', coinCost: 500, category: 'Luxury & Rides', tier: 'live_premium', panelGroup: 'interactive', animationTier: 3, badgeLabel: '3D Stage', comboEligible: false, nprApprox: 425, recommendedFor: 'all', animated: true, rarity: GiftRarity.LEGENDARY, description: 'Golden blaster raining fluttering NPR bank-notes & glowing AVYRA coins across screen.' },
+  { id: 'g_rocket', name: 'Pokhara Neon Rocket', emoji: '🚀', coinCost: 500, category: 'Luxury & Rides', tier: 'live_premium', panelGroup: 'interactive', animationTier: 3, badgeLabel: '3D Stage', comboEligible: false, nprApprox: 425, recommendedFor: 'all', animated: true, rarity: GiftRarity.LEGENDARY, description: 'Supersonic neon rocket ignition blasting upward through starlight clouds.' },
+  { id: 'g_supercar', name: 'Thamel Supercar', emoji: '🏎️', coinCost: 500, category: 'Luxury & Rides', tier: 'live_premium', panelGroup: 'classic', animationTier: 3, badgeLabel: '3D Stage', comboEligible: false, nprApprox: 425, recommendedFor: 'male', animated: true, rarity: GiftRarity.LEGENDARY, description: 'Neon purple supercar stage drift entrance with twin laser trails.' },
+  { id: 'g_promise_ring', name: 'Promise Ring', emoji: '💍', coinCost: 520, category: 'Love', tier: 'live_premium', panelGroup: 'classic', animationTier: 3, badgeLabel: '3D Stage', comboEligible: false, nprApprox: 442, recommendedFor: 'all', animated: true, rarity: GiftRarity.LEGENDARY, description: 'Velvet ring box opening to reveal a sparkling solitaire diamond.' },
+
+  // =========================================================================
+  // TIER 4: FULL-SCREEN CINEMATIC TAKEOVERS (1,000–44,999 Coins) — LIVE Exclusive
+  // Priority Queue + Gold Top Banner + Full-Viewport 3D Takeover
+  // =========================================================================
+  { id: 'g_palace', name: 'Patan Royal Palace', emoji: '🏰', coinCost: 1000, category: 'Culture & Music', tier: 'live_premium', panelGroup: 'festival', animationTier: 4, badgeLabel: 'VIP', comboEligible: false, nprApprox: 850, recommendedFor: 'female', animated: true, rarity: GiftRarity.LEGENDARY, festivalIds: ['nepali_new_year'], availableBsMonths: [0], description: 'Golden heritage pagoda palace celebration with full-screen fireworks.' },
+  { id: 'g_love_wings', name: 'Love Wings', emoji: '🪽', coinCost: 1314, category: 'Love', tier: 'live_premium', panelGroup: 'classic', animationTier: 4, badgeLabel: 'VIP', comboEligible: false, nprApprox: 1117, recommendedFor: 'all', animated: true, rarity: GiftRarity.EXCLUSIVE, description: 'Golden feathered angel wings soaring around a crystal heart crown.' },
+  { id: 'g_helicopter', name: 'Everest Heli Flyover', emoji: '🚁', coinCost: 1500, category: 'Luxury & Rides', tier: 'live_premium', panelGroup: 'classic', animationTier: 4, badgeLabel: 'VIP', comboEligible: false, nprApprox: 1275, recommendedFor: 'all', animated: true, rarity: GiftRarity.LEGENDARY, description: 'Twin-blade VIP helicopter swooping across the screen with sweeping searchlight.' },
+  { id: 'g_everest', name: 'Sagarmatha Summit', emoji: '🏔️', coinCost: 2500, category: 'Himalayan VIP', tier: 'live_premium', panelGroup: 'festival', animationTier: 4, badgeLabel: 'VIP', comboEligible: false, nprApprox: 2125, recommendedFor: 'male', animated: true, rarity: GiftRarity.EXCLUSIVE, description: 'Summit of Everest golden crown storm & blizzard for PK champions.' },
+  { id: 'g_phoenix', name: 'Golden Phoenix', emoji: '🦅', coinCost: 3500, category: 'Himalayan VIP', tier: 'live_premium', panelGroup: 'classic', animationTier: 4, badgeLabel: 'VIP', comboEligible: false, nprApprox: 2975, recommendedFor: 'all', animated: true, rarity: GiftRarity.EXCLUSIVE, description: 'Blazing mythic phoenix soaring full-screen with molten ember feathers.' },
+  { id: 'g_diamond_gun', name: 'Diamond Khukuri Gun', emoji: '💎', coinCost: 5000, category: 'Luxury & Rides', tier: 'live_premium', panelGroup: 'interactive', animationTier: 4, badgeLabel: 'VIP', comboEligible: false, nprApprox: 4250, recommendedFor: 'all', animated: true, rarity: GiftRarity.EXCLUSIVE, description: 'Crystal-plated diamond cannon firing prismatic gems & PK surge shockwaves.' },
+  { id: 'g_galaxy', name: 'Annapurna Galaxy', emoji: '🌌', coinCost: 5000, category: 'Himalayan VIP', tier: 'live_premium', panelGroup: 'classic', animationTier: 4, badgeLabel: 'VIP', comboEligible: false, nprApprox: 4250, recommendedFor: 'all', animated: true, rarity: GiftRarity.EXCLUSIVE, description: 'Full-screen cosmic Himalayan nebula aurora drop.' },
+  { id: 'g_interstellar', name: 'Interstellar Mustang', emoji: '🛸', coinCost: 10000, category: 'Himalayan VIP', tier: 'live_premium', panelGroup: 'classic', animationTier: 4, badgeLabel: 'VIP', comboEligible: false, nprApprox: 8500, recommendedFor: 'all', animated: true, rarity: GiftRarity.EXCLUSIVE, description: 'Hyper-warp orbital craft circling the Himalayan night sky.' },
+  { id: 'g_planet', name: 'Himalayan Planet', emoji: '🪐', coinCost: 15000, category: 'Himalayan VIP', tier: 'live_premium', panelGroup: 'classic', animationTier: 4, badgeLabel: 'VIP', comboEligible: false, nprApprox: 12750, recommendedFor: 'all', animated: true, rarity: GiftRarity.EXCLUSIVE, description: 'Saturnian crystal planet with twin gold rings & orbiting diamond moons.' },
+  { id: 'g_diamond_flight', name: 'Diamond Jet Flight', emoji: '🛩️', coinCost: 18000, category: 'Luxury & Rides', tier: 'live_premium', panelGroup: 'classic', animationTier: 4, badgeLabel: 'VIP', comboEligible: false, nprApprox: 15300, recommendedFor: 'all', animated: true, rarity: GiftRarity.EXCLUSIVE, description: 'VIP supersonic diamond jet tearing through golden aurora trails.' },
+  { id: 'g_lion', name: 'Royal Himalayan Lion', emoji: '🦁', coinCost: 29999, category: 'Himalayan VIP', tier: 'live_premium', panelGroup: 'classic', animationTier: 4, badgeLabel: 'VIP', comboEligible: false, nprApprox: 25499, recommendedFor: 'all', animated: true, rarity: GiftRarity.EXCLUSIVE, description: 'Sovereign golden lion roaring center-stage with shockwave roar rings.' },
+  { id: 'g_thunder_garuda', name: 'Thunder Garuda', emoji: '⚡', coinCost: 39999, category: 'Himalayan VIP', tier: 'live_premium', panelGroup: 'festival', animationTier: 4, badgeLabel: 'VIP', comboEligible: false, nprApprox: 33999, recommendedFor: 'all', animated: true, rarity: GiftRarity.EXCLUSIVE, description: 'Mythic Himalayan Garuda descending amidst electric gold thunderbolts.' },
+  { id: 'g_universe', name: 'AVYRA Universe', emoji: '🌠', coinCost: 44999, category: 'Himalayan VIP', tier: 'live_premium', panelGroup: 'classic', animationTier: 4, badgeLabel: 'Universe', comboEligible: false, nprApprox: 38249, recommendedFor: 'all', animated: true, rarity: GiftRarity.EXCLUSIVE, description: 'The ultimate 44,999-coin cosmic sovereign takeover across the entire LIVE room.' },
 ];
 
 export const EXPENSE_GIFT_PACKAGES: ExpenseGiftPackage[] = [
   {
     id: 'pkg_female_daily',
     name: 'Chiya & Laligurans Daily',
-    tagline: '1Ã— Himalayan Chiya + 1Ã— Laligurans Rose',
+    tagline: '1× Himalayan Chiya + 1× Laligurans Rose + 1× Heart Pulse',
     targetGender: 'female',
     expenseBand: 'Daily Micro',
-    giftIds: ['g_chiya', 'g_rose'],
-    totalCoins: 11,
+    giftIds: ['g_chiya', 'g_rose', 'g_love_heart'],
+    totalCoins: 12,
     priceNprEst: 10,
     dominantCategory: 'Floral & Love',
     badge: 'Female Daily',
@@ -977,12 +1023,12 @@ export const EXPENSE_GIFT_PACKAGES: ExpenseGiftPackage[] = [
   {
     id: 'pkg_female_weekly',
     name: 'Sayapatri & Lantern Pack',
-    tagline: '1Ã— Marigold Garland + 1Ã— Swayambhu Lanterns + 1Ã— Dhaka Crown',
+    tagline: '1× Marigold Garland + 1× Swayambhu Lanterns + 1× Dhaka Crown',
     targetGender: 'female',
     expenseBand: 'Weekly Social',
     giftIds: ['g_marigold', 'g_lantern', 'g_dhaka'],
     totalCoins: 150,
-    priceNprEst: 135,
+    priceNprEst: 128,
     dominantCategory: 'Floral & Love',
     badge: 'Female Weekly',
     accentColor: '#FF6B9D',
@@ -991,12 +1037,12 @@ export const EXPENSE_GIFT_PACKAGES: ExpenseGiftPackage[] = [
   {
     id: 'pkg_female_monthly',
     name: 'Patan Queen Royal VIP',
-    tagline: '1Ã— Patan Royal Palace + 1Ã— Phewa Yacht + 1Ã— Sarangi Encore',
+    tagline: '1× Patan Royal Palace + 1× Phewa Yacht + 1× Sarangi Encore',
     targetGender: 'female',
     expenseBand: 'Monthly VIP',
     giftIds: ['g_palace', 'g_yacht', 'g_sarangi'],
     totalCoins: 1399,
-    priceNprEst: 1259,
+    priceNprEst: 1189,
     dominantCategory: 'Culture & Music',
     badge: 'Female Monthly VIP',
     accentColor: '#B388FF',
@@ -1005,12 +1051,12 @@ export const EXPENSE_GIFT_PACKAGES: ExpenseGiftPackage[] = [
   {
     id: 'pkg_male_daily',
     name: 'Chiya & Momo Bro Pack',
-    tagline: '1Ã— Himalayan Chiya + 1Ã— Chicken Momo + 1Ã— Boudha Laphing',
+    tagline: '1× Himalayan Chiya + 1× Chicken Momo + 1× Boudha Laphing',
     targetGender: 'male',
     expenseBand: 'Daily Micro',
     giftIds: ['g_chiya', 'g_momo', 'g_laphing'],
     totalCoins: 26,
-    priceNprEst: 23,
+    priceNprEst: 22,
     dominantCategory: 'Nepali Snacks',
     badge: 'Male Daily',
     accentColor: '#25F4EE',
@@ -1019,12 +1065,12 @@ export const EXPENSE_GIFT_PACKAGES: ExpenseGiftPackage[] = [
   {
     id: 'pkg_male_weekly',
     name: 'Khukuri & Sarangi Hustle',
-    tagline: '1Ã— Khukuri Charm + 1Ã— Dhaka Crown + 1Ã— Sarangi Encore',
+    tagline: '1× Khukuri Charm + 1× Dhaka Crown + 1× Sarangi Encore',
     targetGender: 'male',
     expenseBand: 'Weekly Social',
     giftIds: ['g_khukuri', 'g_dhaka', 'g_sarangi'],
     totalCoins: 180,
-    priceNprEst: 162,
+    priceNprEst: 153,
     dominantCategory: 'Culture & Music',
     badge: 'Male Weekly',
     accentColor: '#FFD166',
@@ -1033,12 +1079,12 @@ export const EXPENSE_GIFT_PACKAGES: ExpenseGiftPackage[] = [
   {
     id: 'pkg_male_monthly',
     name: 'Thamel Supercar PK Boss',
-    tagline: '1Ã— Thamel Supercar + 1Ã— Dhaka Topi Crown',
+    tagline: '1× Thamel Supercar + 1× Dhaka Topi Crown',
     targetGender: 'male',
     expenseBand: 'Monthly VIP',
     giftIds: ['g_supercar', 'g_dhaka'],
     totalCoins: 550,
-    priceNprEst: 495,
+    priceNprEst: 468,
     dominantCategory: 'Luxury & Rides',
     badge: 'Male Monthly VIP',
     accentColor: '#38BDF8',
@@ -1069,7 +1115,7 @@ export function resolveCreatorGender(
 }
 
 export function resolveGiftCategory(giftName: string, coinCost: number): GiftCategory {
-  const clean = giftName.toLowerCase().replace(/\s*Ã—\d+$/, '').trim();
+  const clean = giftName.toLowerCase().replace(/\s*×\d+$/, '').trim();
   const found = GIFT_CATALOG.find((g) => g.name.toLowerCase() === clean);
   if (found) return found.category;
   if (clean.includes('heart') || clean.includes('kiss') || clean.includes('love') || clean.includes('ring') || clean.includes('wings')) {
@@ -1095,7 +1141,7 @@ export function createSeedWalletTransactions(now = Date.now()): WalletTransactio
     {
       id: 'tx1',
       title: 'Coin Recharge (2,000 + 350 Bonus)',
-      subtitle: 'Paid via Khalti â€¢ NPR 1,500',
+      subtitle: 'Paid via Khalti • NPR 1,500',
       coinDelta: 2350,
       amountNpr: 1500,
       provider: 'Khalti',
@@ -1106,8 +1152,8 @@ export function createSeedWalletTransactions(now = Date.now()): WalletTransactio
     },
     {
       id: 'tx2',
-      title: 'Sent Thamel Supercar ðŸŽï¸',
-      subtitle: 'To @pubg_nepal_pro (Male â€¢ Gaming) in LIVE Room',
+      title: 'Sent Thamel Supercar 🏎️',
+      subtitle: 'To @pubg_nepal_pro (Male • Gaming) in LIVE Room',
       coinDelta: -500,
       amountNpr: null,
       provider: null,
@@ -1118,8 +1164,8 @@ export function createSeedWalletTransactions(now = Date.now()): WalletTransactio
     },
     {
       id: 'tx3',
-      title: 'Sent Phewa Yacht â›µ',
-      subtitle: 'To @sita_pokhara (Female â€¢ Travel) in LIVE Room',
+      title: 'Sent Phewa Yacht ⛵',
+      subtitle: 'To @sita_pokhara (Female • Travel) in LIVE Room',
       coinDelta: -299,
       amountNpr: null,
       provider: null,
@@ -1130,8 +1176,8 @@ export function createSeedWalletTransactions(now = Date.now()): WalletTransactio
     },
     {
       id: 'tx4',
-      title: 'Sent Sarangi Encore ðŸŽ»',
-      subtitle: 'To @sarangi_sessions (Male â€¢ Music) in LIVE Room',
+      title: 'Sent Sarangi Encore 🎻',
+      subtitle: 'To @sarangi_sessions (Male • Music) in LIVE Room',
       coinDelta: -100,
       amountNpr: null,
       provider: null,
@@ -1143,7 +1189,7 @@ export function createSeedWalletTransactions(now = Date.now()): WalletTransactio
     {
       id: 'tx5',
       title: 'Coin Recharge (1,000 + 150 Bonus)',
-      subtitle: 'Paid via eSewa â€¢ NPR 800 (incl. 10% fee notice)',
+      subtitle: 'Paid via eSewa • NPR 800 (incl. 10% fee notice)',
       coinDelta: 1150,
       amountNpr: 800,
       provider: 'eSewa',
@@ -1154,8 +1200,8 @@ export function createSeedWalletTransactions(now = Date.now()): WalletTransactio
     },
     {
       id: 'tx6',
-      title: 'Sent Swayambhu Lanterns ðŸ®',
-      subtitle: 'To @thamel_threads (Female â€¢ Fashion) on Short Feed',
+      title: 'Sent Swayambhu Lanterns 🏮',
+      subtitle: 'To @thamel_threads (Female • Fashion) on Short Feed',
       coinDelta: -75,
       amountNpr: null,
       provider: null,
@@ -1166,8 +1212,8 @@ export function createSeedWalletTransactions(now = Date.now()): WalletTransactio
     },
     {
       id: 'tx7',
-      title: 'Sent Chicken Momo Ã—4 ðŸ¥Ÿ',
-      subtitle: 'To @momo_dai (Male â€¢ Food) on Short Feed',
+      title: 'Sent Chicken Momo ×4 🥟',
+      subtitle: 'To @momo_dai (Male • Food) on Short Feed',
       coinDelta: -20,
       amountNpr: null,
       provider: null,
@@ -1178,8 +1224,8 @@ export function createSeedWalletTransactions(now = Date.now()): WalletTransactio
     },
     {
       id: 'tx8',
-      title: 'Sent Laligurans Rose ðŸŒ¹',
-      subtitle: 'To @maya_melodies (Female â€¢ Music) on Short Feed',
+      title: 'Sent Laligurans Rose 🌹',
+      subtitle: 'To @maya_melodies (Female • Music) on Short Feed',
       coinDelta: -10,
       amountNpr: null,
       provider: null,
@@ -1205,14 +1251,14 @@ export function createSeedWalletTransactions(now = Date.now()): WalletTransactio
 
 export function createSeedGiftHistory(now = Date.now()): GiftHistoryRecord[] {
   return [
-    { id: 'gh1', giftName: 'Thamel Supercar', giftEmoji: 'ðŸŽï¸', giftCategory: 'Luxury & Rides', coinCost: 500, peerUsername: 'pubg_nepal_pro', recipientGender: 'male', direction: 'sent', createdAtLabel: '12h ago', timestamp: now - 43_200_000 },
-    { id: 'gh2', giftName: 'Phewa Yacht', giftEmoji: 'â›µ', giftCategory: 'Luxury & Rides', coinCost: 299, peerUsername: 'sita_pokhara', recipientGender: 'female', direction: 'sent', createdAtLabel: '20h ago', timestamp: now - 72_000_000 },
-    { id: 'gh3', giftName: 'Sarangi Encore', giftEmoji: 'ðŸŽ»', giftCategory: 'Culture & Music', coinCost: 100, peerUsername: 'sarangi_sessions', recipientGender: 'male', direction: 'sent', createdAtLabel: '2 days ago', timestamp: now - 172_800_000 },
-    { id: 'gh4', giftName: 'Swayambhu Lanterns', giftEmoji: 'ðŸ®', giftCategory: 'Floral & Love', coinCost: 75, peerUsername: 'thamel_threads', recipientGender: 'female', direction: 'sent', createdAtLabel: '4 days ago', timestamp: now - 345_600_000 },
-    { id: 'gh5', giftName: 'Chicken Momo Ã—4', giftEmoji: 'ðŸ¥Ÿ', giftCategory: 'Nepali Snacks', coinCost: 20, peerUsername: 'momo_dai', recipientGender: 'male', direction: 'sent', createdAtLabel: '5 days ago', timestamp: now - 432_000_000 },
-    { id: 'gh6', giftName: 'Laligurans Rose', giftEmoji: 'ðŸŒ¹', giftCategory: 'Floral & Love', coinCost: 10, peerUsername: 'maya_melodies', recipientGender: 'female', direction: 'sent', createdAtLabel: '6 days ago', timestamp: now - 518_400_000 },
-    { id: 'gh7', giftName: 'Chicken Momo Ã—10', giftEmoji: 'ðŸ¥Ÿ', giftCategory: 'Nepali Snacks', coinCost: 50, peerUsername: 'momo_dai', recipientGender: 'male', direction: 'received', createdAtLabel: '5 days ago', timestamp: now - 432_000_000 },
-    { id: 'gh8', giftName: 'Patan Royal Palace', giftEmoji: 'ðŸ°', giftCategory: 'Culture & Music', coinCost: 1000, peerUsername: 'ktm_comedy_club', recipientGender: 'duo', direction: 'received', createdAtLabel: '1 week ago', timestamp: now - 604_800_000 },
+    { id: 'gh1', giftName: 'Thamel Supercar', giftEmoji: '🏎️', giftCategory: 'Luxury & Rides', coinCost: 500, peerUsername: 'pubg_nepal_pro', recipientGender: 'male', direction: 'sent', createdAtLabel: '12h ago', timestamp: now - 43_200_000 },
+    { id: 'gh2', giftName: 'Phewa Yacht', giftEmoji: '⛵', giftCategory: 'Luxury & Rides', coinCost: 299, peerUsername: 'sita_pokhara', recipientGender: 'female', direction: 'sent', createdAtLabel: '20h ago', timestamp: now - 72_000_000 },
+    { id: 'gh3', giftName: 'Sarangi Encore', giftEmoji: '🎻', giftCategory: 'Culture & Music', coinCost: 100, peerUsername: 'sarangi_sessions', recipientGender: 'male', direction: 'sent', createdAtLabel: '2 days ago', timestamp: now - 172_800_000 },
+    { id: 'gh4', giftName: 'Swayambhu Lanterns', giftEmoji: '🏮', giftCategory: 'Floral & Love', coinCost: 75, peerUsername: 'thamel_threads', recipientGender: 'female', direction: 'sent', createdAtLabel: '4 days ago', timestamp: now - 345_600_000 },
+    { id: 'gh5', giftName: 'Chicken Momo ×4', giftEmoji: '🥟', giftCategory: 'Nepali Snacks', coinCost: 20, peerUsername: 'momo_dai', recipientGender: 'male', direction: 'sent', createdAtLabel: '5 days ago', timestamp: now - 432_000_000 },
+    { id: 'gh6', giftName: 'Laligurans Rose', giftEmoji: '🌹', giftCategory: 'Floral & Love', coinCost: 10, peerUsername: 'maya_melodies', recipientGender: 'female', direction: 'sent', createdAtLabel: '6 days ago', timestamp: now - 518_400_000 },
+    { id: 'gh7', giftName: 'Chicken Momo ×10', giftEmoji: '🥟', giftCategory: 'Nepali Snacks', coinCost: 50, peerUsername: 'momo_dai', recipientGender: 'male', direction: 'received', createdAtLabel: '5 days ago', timestamp: now - 432_000_000 },
+    { id: 'gh8', giftName: 'Patan Royal Palace', giftEmoji: '🏰', giftCategory: 'Culture & Music', coinCost: 1000, peerUsername: 'ktm_comedy_club', recipientGender: 'duo', direction: 'received', createdAtLabel: '1 week ago', timestamp: now - 604_800_000 },
   ];
 }
 
@@ -1235,7 +1281,7 @@ export function createSeedConversations(now = Date.now()): Conversation[] {
       peerId: 'c2',
       peerName: 'Bikash Tamang',
       peerUsername: 'momo_dai',
-      lastMessage: "Let's film the Patan jhol momo collab this Friday ðŸ¥Ÿ",
+      lastMessage: "Let's film the Patan jhol momo collab this Friday 🥟",
       lastTimestampLabel: '2h',
       unreadCount: 1,
       isMuted: false,
@@ -1275,7 +1321,7 @@ export function createSeedChatMessages(now = Date.now()): ChatMessage[] {
     { id: 'msg2', conversationId: 'conv1', senderIsMe: true, text: 'Thank you Sita! Planning a Pokhara trip next week.', timestampLabel: '9:22 AM', dayGroup: 'Yesterday', createdAt: now - 89_000_000 },
     { id: 'msg3', conversationId: 'conv1', senderIsMe: false, text: 'Sunrise flight slots are open tomorrow at 6 AM!', timestampLabel: '10:40 AM', dayGroup: 'Today', createdAt: now - 720_000 },
     { id: 'msg4', conversationId: 'conv2', senderIsMe: true, text: 'Yo dai, which Patan spot had the best sesame achar?', timestampLabel: '11:05 AM', dayGroup: 'Today', createdAt: now - 10_000_000 },
-    { id: 'msg5', conversationId: 'conv2', senderIsMe: false, text: "Let's film the Patan jhol momo collab this Friday ðŸ¥Ÿ", timestampLabel: '11:18 AM', dayGroup: 'Today', createdAt: now - 7_200_000 },
+    { id: 'msg5', conversationId: 'conv2', senderIsMe: false, text: "Let's film the Patan jhol momo collab this Friday 🥟", timestampLabel: '11:18 AM', dayGroup: 'Today', createdAt: now - 7_200_000 },
     { id: 'msg6', conversationId: 'conv3', senderIsMe: false, text: 'Sent you the clean Resham Firiri WAV stem.', timestampLabel: '4:12 PM', dayGroup: 'Yesterday', createdAt: now - 86_400_000 },
     { id: 'msg7', conversationId: 'conv4', senderIsMe: false, text: 'Haha that Boudha traffic clip was gold!', timestampLabel: '2:30 PM', dayGroup: 'Earlier', createdAt: now - 259_200_000 },
   ];
@@ -1314,7 +1360,7 @@ export function createSeedCreatorCoinAccounts(now = Date.now()): Record<string, 
       grossGiftedCoins: baseGross,
       netEarnedCoins: split.receiverCreditCoins,
       giftsReceivedCount: c.isLiveNow ? 4 : 2,
-      lastGiftEmoji: c.genreKey === 'music' ? 'ðŸŽ»' : c.genreKey === 'travel' ? 'â›µ' : 'ðŸ¥Ÿ',
+      lastGiftEmoji: c.genreKey === 'music' ? '🎻' : c.genreKey === 'travel' ? '⛵' : '🥟',
       lastUpdatedAt: now - 86_400_000,
     };
   }

@@ -1,10 +1,11 @@
-﻿import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { GiftCelebrationEvent } from '../types/AVYRA';
 import { resolveGiftAnimationSpec } from '../engine/GiftAnimationEngine';
 import { buildGift3DScene } from '../engine/Gift3DModels';
 import { formatT, useAVYRAI18n } from '../i18n/translations';
+import { GiftScreenMotionChoreography } from './GiftVisualDesigns';
 
 interface StageVisualProfile {
   gradient: string;
@@ -14,167 +15,335 @@ interface StageVisualProfile {
 }
 
 const STAGE_PROFILES: Record<string, StageVisualProfile> = {
+  g_superbike: {
+    gradient: 'from-[#0D2B3E] via-[#1B0D2C] to-[#080712]',
+    borderGlow: 'rgba(37, 244, 238, 0.9)',
+    accentHex: '#25F4EE',
+    particleEmojis: ['🏍️', '⚡', '🔥', '🏁'],
+  },
+  g_scooter: {
+    gradient: 'from-[#421C10] via-[#211012] to-[#0B0710]',
+    borderGlow: 'rgba(255, 123, 84, 0.8)',
+    accentHex: '#FF7B54',
+    particleEmojis: ['🛵', '💨', '✨', '🌃'],
+  },
+  g_helicopter: {
+    gradient: 'from-[#0C2C4D] via-[#0B192E] to-[#060914]',
+    borderGlow: 'rgba(56, 189, 248, 0.9)',
+    accentHex: '#38BDF8',
+    particleEmojis: ['🚁', '🔦', '💨', '✨'],
+  },
+  g_phoenix: {
+    gradient: 'from-[#56141F] via-[#2D0E14] to-[#0D050A]',
+    borderGlow: 'rgba(255, 158, 0, 0.92)',
+    accentHex: '#FF9E00',
+    particleEmojis: ['🦅', '🔥', '✨', '👑'],
+  },
+  g_dj_booth: {
+    gradient: 'from-[#18294A] via-[#1B0E36] to-[#080614]',
+    borderGlow: 'rgba(37, 244, 238, 0.86)',
+    accentHex: '#25F4EE',
+    particleEmojis: ['🎧', '🎶', '⚡', '🔊'],
+  },
+  g_trophy: {
+    gradient: 'from-[#462B07] via-[#241608] to-[#0D0906]',
+    borderGlow: 'rgba(255, 209, 102, 0.9)',
+    accentHex: '#FFD166',
+    particleEmojis: ['🏆', '🥇', '✨', '🎊'],
+  },
+  g_shooting_star: {
+    gradient: 'from-[#0F2452] via-[#111536] to-[#060816]',
+    borderGlow: 'rgba(255, 209, 102, 0.85)',
+    accentHex: '#FFD166',
+    particleEmojis: ['🌠', '⭐', '✨', '💫'],
+  },
+  g_paper_plane: {
+    gradient: 'from-[#0D2E46] via-[#0D1A2B] to-[#060A14]',
+    borderGlow: 'rgba(37, 244, 238, 0.78)',
+    accentHex: '#25F4EE',
+    particleEmojis: ['✈️', '💨', '✨', '🩵'],
+  },
+  g_bouquet: {
+    gradient: 'from-[#520D2D] via-[#290B1C] to-[#0D050B]',
+    borderGlow: 'rgba(242, 56, 104, 0.86)',
+    accentHex: '#F23868',
+    particleEmojis: ['💐', '🌹', '🌸', '✨'],
+  },
+  g_boba: {
+    gradient: 'from-[#0F3829] via-[#0B201B] to-[#060E0D]',
+    borderGlow: 'rgba(52, 211, 153, 0.8)',
+    accentHex: '#34D399',
+    particleEmojis: ['🧋', '🧊', '✨', '💚'],
+  },
   g_love_heart: {
     gradient: 'from-[#4E0B28] via-[#280818] to-[#0E050B]',
     borderGlow: 'rgba(255, 46, 110, 0.78)',
     accentHex: '#FF2E6E',
-    particleEmojis: ['ðŸ’–', 'ðŸ’—', 'âœ¨', 'ðŸ’•'],
+    particleEmojis: ['💖', '💗', '✨', '💕'],
   },
   g_flying_kiss: {
     gradient: 'from-[#520A2A] via-[#2B081B] to-[#0E050C]',
     borderGlow: 'rgba(242, 56, 104, 0.84)',
     accentHex: '#F23868',
-    particleEmojis: ['ðŸ’‹', 'ðŸ’–', 'âœ¨', 'ðŸ’˜'],
+    particleEmojis: ['💋', '💖', '✨', '💘'],
   },
   g_love_letter: {
     gradient: 'from-[#4A0D2B] via-[#26091B] to-[#0D050B]',
     borderGlow: 'rgba(255, 77, 136, 0.82)',
     accentHex: '#FF4D88',
-    particleEmojis: ['ðŸ’Œ', 'ðŸ’–', 'âœ¨', 'ðŸŒ¸'],
+    particleEmojis: ['💌', '💖', '✨', '🌸'],
   },
   g_promise_ring: {
     gradient: 'from-[#1F123E] via-[#1B0928] to-[#090512]',
     borderGlow: 'rgba(56, 189, 248, 0.88)',
     accentHex: '#38BDF8',
-    particleEmojis: ['ðŸ’', 'ðŸ’Ž', 'âœ¨', 'ðŸ’–'],
+    particleEmojis: ['💍', '💎', '✨', '💖'],
   },
   g_love_wings: {
     gradient: 'from-[#481238] via-[#240B28] to-[#0C0512]',
     borderGlow: 'rgba(255, 209, 102, 0.9)',
     accentHex: '#FFD166',
-    particleEmojis: ['ðŸª½', 'ðŸ’–', 'ðŸ‘‘', 'âœ¨'],
+    particleEmojis: ['🪽', '💖', '👑', '✨'],
   },
   g_chiya: {
     gradient: 'from-[#3B1E0E] via-[#1E110B] to-[#0D0807]',
     borderGlow: 'rgba(245, 158, 11, 0.65)',
     accentHex: '#F59E0B',
-    particleEmojis: ['â™¨ï¸', 'âœ¨', 'ðŸ«–', 'ðŸŒ¿'],
+    particleEmojis: ['♨️', '✨', '🫖', '🌿'],
   },
   g_momo: {
     gradient: 'from-[#3E1A0E] via-[#22100B] to-[#0F0807]',
     borderGlow: 'rgba(255, 123, 84, 0.68)',
     accentHex: '#FF7B54',
-    particleEmojis: ['ðŸ¥Ÿ', 'ðŸŒ¶ï¸', 'ðŸ’¨', 'âœ¨'],
+    particleEmojis: ['🥟', '🌶️', '💨', '✨'],
   },
   g_rose: {
     gradient: 'from-[#4A0E27] via-[#240B1A] to-[#0E0710]',
     borderGlow: 'rgba(242, 56, 104, 0.72)',
     accentHex: '#F23868',
-    particleEmojis: ['ðŸŒº', 'ðŸŒ¸', 'ðŸ¥€', 'âœ¨'],
+    particleEmojis: ['🌺', '🌸', '🥀', '✨'],
   },
   g_selroti: {
     gradient: 'from-[#422607] via-[#221506] to-[#0E0906]',
     borderGlow: 'rgba(255, 209, 102, 0.72)',
     accentHex: '#FFD166',
-    particleEmojis: ['âœ¨', 'ðŸŒŸ', 'ðŸ¯', 'ðŸŽ‰'],
+    particleEmojis: ['✨', '🌟', '🍯', '🎉'],
   },
   g_laphing: {
     gradient: 'from-[#4C0D0D] via-[#250A0A] to-[#100608]',
     borderGlow: 'rgba(239, 68, 68, 0.78)',
     accentHex: '#EF4444',
-    particleEmojis: ['ðŸ”¥', 'ðŸ’¥', 'ðŸŒ¶ï¸', 'âš¡'],
+    particleEmojis: ['🔥', '💥', '🌶️', '⚡'],
   },
   g_marigold: {
     gradient: 'from-[#472905] via-[#281806] to-[#110B05]',
     borderGlow: 'rgba(251, 191, 36, 0.75)',
     accentHex: '#FBBF24',
-    particleEmojis: ['ðŸŒ¼', 'ðŸµï¸', 'ðŸª”', 'âœ¨'],
+    particleEmojis: ['🌼', '🏵️', '🪔', '✨'],
   },
   g_khukuri: {
     gradient: 'from-[#1B2738] via-[#101723] to-[#080B12]',
     borderGlow: 'rgba(56, 189, 248, 0.75)',
     accentHex: '#38BDF8',
-    particleEmojis: ['âš¡', 'ðŸ—¡ï¸', 'ðŸ›¡ï¸', 'âœ¨'],
+    particleEmojis: ['⚡', '🗡️', '🛡️', '✨'],
   },
   g_dhaka: {
     gradient: 'from-[#3B1246] via-[#210D2C] to-[#0C0714]',
     borderGlow: 'rgba(255, 209, 102, 0.78)',
     accentHex: '#FFD166',
-    particleEmojis: ['ðŸ’Ž', 'âœ¨', 'ðŸ‘‘', 'ðŸŽŠ'],
+    particleEmojis: ['💎', '✨', '👑', '🎊'],
   },
   g_lantern: {
     gradient: 'from-[#441E08] via-[#231209] to-[#0E0808]',
     borderGlow: 'rgba(251, 146, 60, 0.8)',
     accentHex: '#FB923C',
-    particleEmojis: ['ðŸ®', 'ðŸ•¯ï¸', 'âœ¨', 'ðŸª”'],
+    particleEmojis: ['🏮', '🕯️', '✨', '🪔'],
   },
   g_sarangi: {
     gradient: 'from-[#31174E] via-[#1C0E2E] to-[#0B0714]',
     borderGlow: 'rgba(167, 139, 250, 0.82)',
     accentHex: '#A78BFA',
-    particleEmojis: ['ðŸŽ¶', 'ðŸŽµ', 'ðŸŽ¼', 'âœ¨'],
+    particleEmojis: ['🎶', '🎵', '🎼', '✨'],
   },
   g_yacht: {
     gradient: 'from-[#0A304A] via-[#0B1E30] to-[#060C16]',
     borderGlow: 'rgba(37, 244, 238, 0.8)',
     accentHex: '#25F4EE',
-    particleEmojis: ['ðŸŒŠ', 'ðŸ¬', 'âœ¨', 'ðŸ’¦'],
+    particleEmojis: ['🌊', '🐬', '✨', '💦'],
   },
   g_supercar: {
     gradient: 'from-[#320D4F] via-[#1B0930] to-[#080512]',
     borderGlow: 'rgba(192, 132, 252, 0.85)',
     accentHex: '#C084FC',
-    particleEmojis: ['âš¡', 'ðŸ’¨', 'ðŸ”¥', 'ðŸ'],
+    particleEmojis: ['⚡', '💨', '🔥', '🏁'],
   },
   g_palace: {
     gradient: 'from-[#421B0D] via-[#26101B] to-[#0C0712]',
     borderGlow: 'rgba(255, 209, 102, 0.88)',
     accentHex: '#FFD166',
-    particleEmojis: ['ðŸŽ†', 'ðŸŽ‡', 'âœ¨', 'ðŸ‘‘'],
+    particleEmojis: ['🎆', '🎇', '✨', '👑'],
   },
   g_everest: {
     gradient: 'from-[#0F3154] via-[#101E38] to-[#070B16]',
     borderGlow: 'rgba(56, 189, 248, 0.9)',
     accentHex: '#38BDF8',
-    particleEmojis: ['â„ï¸', 'âš¡', 'ðŸ‘‘', 'ðŸ”ï¸'],
+    particleEmojis: ['❄️', '⚡', '👑', '🏔️'],
   },
   g_galaxy: {
     gradient: 'from-[#2A0E5C] via-[#120A2E] to-[#05030D]',
     borderGlow: 'rgba(168, 85, 247, 0.92)',
     accentHex: '#A855F7',
-    particleEmojis: ['ðŸª', 'ðŸŒ ', 'â­', 'âœ¨'],
+    particleEmojis: ['🪐', '🌠', '⭐', '✨'],
   },
   g_tika_jamara: {
     gradient: 'from-[#5E1328] via-[#2D0A18] to-[#11060B]',
     borderGlow: 'rgba(242, 56, 104, 0.88)',
     accentHex: '#F23868',
-    particleEmojis: ['ðŸŒº', 'ðŸŒ¾', 'âœ¨', 'ðŸŽŠ'],
+    particleEmojis: ['🌺', '🌾', '✨', '🎊'],
   },
   g_tihar_diyo: {
     gradient: 'from-[#4E1A06] via-[#291008] to-[#100706]',
     borderGlow: 'rgba(255, 209, 102, 0.9)',
     accentHex: '#FFD166',
-    particleEmojis: ['ðŸª”', 'ðŸŒ¼', 'âœ¨', 'ðŸ•¯ï¸'],
+    particleEmojis: ['🪔', '🌼', '✨', '🕯️'],
   },
   g_holi_abir: {
     gradient: 'from-[#4A0E3D] via-[#1E1438] to-[#0B0917]',
     borderGlow: 'rgba(37, 244, 238, 0.85)',
     accentHex: '#25F4EE',
-    particleEmojis: ['ðŸŽ¨', 'ðŸ’œ', 'ðŸ’›', 'âœ¨'],
+    particleEmojis: ['🎨', '💜', '💛', '✨'],
   },
   g_chhath_arghya: {
     gradient: 'from-[#542207] via-[#2B150A] to-[#0D0A12]',
     borderGlow: 'rgba(251, 191, 36, 0.9)',
     accentHex: '#FBBF24',
-    particleEmojis: ['ðŸŒž', 'ðŸŒ¾', 'ðŸŒŠ', 'âœ¨'],
+    particleEmojis: ['🌞', '🌾', '🌊', '✨'],
   },
   g_yomari: {
     gradient: 'from-[#3D1D0D] via-[#21110A] to-[#0D0807]',
     borderGlow: 'rgba(245, 158, 11, 0.78)',
     accentHex: '#F59E0B',
-    particleEmojis: ['ðŸ¥®', 'â™¨ï¸', 'ðŸ¯', 'âœ¨'],
+    particleEmojis: ['🥮', '♨️', '🍯', '✨'],
   },
   g_damaru_trishul: {
     gradient: 'from-[#2E1348] via-[#190B29] to-[#080510]',
     borderGlow: 'rgba(167, 139, 250, 0.9)',
     accentHex: '#A78BFA',
-    particleEmojis: ['ðŸ”±', 'ðŸª˜', 'ðŸ”¥', 'âœ¨'],
+    particleEmojis: ['🔱', '🪘', '🔥', '✨'],
   },
   g_teej_madal: {
     gradient: 'from-[#5E0E1F] via-[#183121] to-[#090F0C]',
     borderGlow: 'rgba(239, 68, 68, 0.84)',
     accentHex: '#EF4444',
-    particleEmojis: ['ðŸª˜', 'ðŸ’š', 'ðŸŽ¶', 'âœ¨'],
+    particleEmojis: ['🪘', '💚', '🎶', '✨'],
+  },
+  g_ice_cream: {
+    gradient: 'from-[#163B2D] via-[#0E241E] to-[#060E0C]',
+    borderGlow: 'rgba(255, 209, 102, 0.78)',
+    accentHex: '#FFD166',
+    particleEmojis: ['🍦', '❄️', '✨', '💚'],
+  },
+  g_heart_me: {
+    gradient: 'from-[#4E0B28] via-[#260918] to-[#0E050B]',
+    borderGlow: 'rgba(255, 46, 110, 0.84)',
+    accentHex: '#FF2E6E',
+    particleEmojis: ['🫶', '💖', '✨', '🔥'],
+  },
+  g_gg_pulse: {
+    gradient: 'from-[#0D2E46] via-[#131838] to-[#060814]',
+    borderGlow: 'rgba(37, 244, 238, 0.88)',
+    accentHex: '#25F4EE',
+    particleEmojis: ['⚡', '🎮', '🔥', '💎'],
+  },
+  g_finger_heart: {
+    gradient: 'from-[#4E0B28] via-[#29091D] to-[#0E050B]',
+    borderGlow: 'rgba(255, 77, 136, 0.82)',
+    accentHex: '#FF4D88',
+    particleEmojis: ['🫰', '💖', '✨', '🌸'],
+  },
+  g_friendship_band: {
+    gradient: 'from-[#422806] via-[#241606] to-[#0E0905]',
+    borderGlow: 'rgba(245, 158, 11, 0.82)',
+    accentHex: '#F59E0B',
+    particleEmojis: ['📿', '✨', '🤝', '💛'],
+  },
+  g_perfume: {
+    gradient: 'from-[#46114B] via-[#230B29] to-[#0B0510]',
+    borderGlow: 'rgba(232, 121, 249, 0.85)',
+    accentHex: '#E879F9',
+    particleEmojis: ['✨', '🌸', '💎', '💫'],
+  },
+  g_confetti_blast: {
+    gradient: 'from-[#3B2508] via-[#1F1228] to-[#0A0612]',
+    borderGlow: 'rgba(255, 209, 102, 0.88)',
+    accentHex: '#FFD166',
+    particleEmojis: ['🎉', '🎊', '✨', '💎'],
+  },
+  g_sunglasses_ar: {
+    gradient: 'from-[#0C2B42] via-[#220C2E] to-[#060814]',
+    borderGlow: 'rgba(37, 244, 238, 0.9)',
+    accentHex: '#25F4EE',
+    particleEmojis: ['🕶️', '⚡', '💎', '✨'],
+  },
+  g_birthday_stage: {
+    gradient: 'from-[#520D2D] via-[#2B1038] to-[#0C0612]',
+    borderGlow: 'rgba(255, 143, 177, 0.88)',
+    accentHex: '#FF8FB1',
+    particleEmojis: ['🎂', '🕯️', '🎉', '✨'],
+  },
+  g_money_gun: {
+    gradient: 'from-[#0D3B1E] via-[#102612] to-[#060E08]',
+    borderGlow: 'rgba(34, 197, 94, 0.92)',
+    accentHex: '#22C55E',
+    particleEmojis: ['💸', '🪙', '💵', '✨'],
+  },
+  g_rocket: {
+    gradient: 'from-[#42150B] via-[#1B1035] to-[#060814]',
+    borderGlow: 'rgba(255, 123, 84, 0.92)',
+    accentHex: '#FF7B54',
+    particleEmojis: ['🚀', '🔥', '⭐', '⚡'],
+  },
+  g_diamond_gun: {
+    gradient: 'from-[#0C3152] via-[#17113B] to-[#060814]',
+    borderGlow: 'rgba(56, 189, 248, 0.95)',
+    accentHex: '#38BDF8',
+    particleEmojis: ['💎', '⚡', '✨', '💠'],
+  },
+  g_interstellar: {
+    gradient: 'from-[#16274F] via-[#1C0D3E] to-[#050412]',
+    borderGlow: 'rgba(37, 244, 238, 0.95)',
+    accentHex: '#25F4EE',
+    particleEmojis: ['🛸', '🌌', '⭐', '⚡'],
+  },
+  g_planet: {
+    gradient: 'from-[#163459] via-[#1A133B] to-[#050614]',
+    borderGlow: 'rgba(245, 158, 11, 0.95)',
+    accentHex: '#F59E0B',
+    particleEmojis: ['🪐', '✨', '🌟', '💎'],
+  },
+  g_diamond_flight: {
+    gradient: 'from-[#0C3559] via-[#111B38] to-[#050814]',
+    borderGlow: 'rgba(56, 189, 248, 0.95)',
+    accentHex: '#38BDF8',
+    particleEmojis: ['🛩️', '💎', '⚡', '✨'],
+  },
+  g_lion: {
+    gradient: 'from-[#542805] via-[#2B1207] to-[#0D0604]',
+    borderGlow: 'rgba(255, 209, 102, 0.98)',
+    accentHex: '#FFD166',
+    particleEmojis: ['🦁', '👑', '🔥', '⚡'],
+  },
+  g_thunder_garuda: {
+    gradient: 'from-[#4E2307] via-[#16193B] to-[#060712]',
+    borderGlow: 'rgba(255, 209, 102, 0.98)',
+    accentHex: '#FFD166',
+    particleEmojis: ['⚡', '🦅', '🔥', '👑'],
+  },
+  g_universe: {
+    gradient: 'from-[#3B0C66] via-[#150A3B] to-[#04020D]',
+    borderGlow: 'rgba(232, 121, 249, 0.98)',
+    accentHex: '#E879F9',
+    particleEmojis: ['🌠', '🪐', '👑', '💎'],
   },
 };
 
@@ -184,7 +353,7 @@ export function getStageProfile(giftId?: string): StageVisualProfile {
       gradient: 'from-[#2A1848] via-[#150E26] to-[#0B0714]',
       borderGlow: 'rgba(242, 56, 104, 0.72)',
       accentHex: '#F23868',
-      particleEmojis: ['âœ¨', 'ðŸŽ‰', 'ðŸ’«', 'ðŸŽŠ'],
+      particleEmojis: ['✨', '🎉', '💫', '🎊'],
     }
   );
 }
@@ -565,6 +734,9 @@ export const GiftAnimationStage: React.FC<{
       {/* Dedicated Transparent WebGL Canvas Container (no backdrop-filter over canvas) */}
       <div ref={mountRef} className="absolute inset-0 w-full h-full" />
 
+      {/* TikTok-style On-Screen Per-Gift Motion Choreography Layer */}
+      <GiftScreenMotionChoreography celebration={celebration} />
+
       {/* Fallback if WebGL unavailable */}
       {webglFailed && (
         <div className="absolute inset-0 flex items-center justify-center bg-black/20">
@@ -577,21 +749,28 @@ export const GiftAnimationStage: React.FC<{
         </div>
       )}
 
-      {/* Minimal Combo / Festival HUD when active (never crowds the 3D scene) */}
-      {(comboCount >= 2 || celebration.festiveEventName) && (
-        <div className="pointer-events-none absolute top-2.5 left-2.5 z-[var(--z-stage)] flex items-center gap-1.5 flex-wrap">
-          {celebration.festiveEventName && (
-            <span
-              className="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold border whitespace-nowrap"
-              style={{
-                backgroundColor: 'rgba(15, 7, 26, 0.72)',
-                borderColor: `${celebration.festiveAccentHex ?? '#FFD166'}99`,
-                color: celebration.festiveAccentHex ?? '#FFD166',
-              }}
-            >
-              ðŸª” {celebration.festiveEventName}
-            </span>
-          )}
+      {/* Minimal Combo / Festival / Tier 4 Gold VIP HUD when active */}
+      {(comboCount >= 2 || celebration.festiveEventName || celebration.totalCoins >= 1000) && (
+        <div className="pointer-events-none absolute top-2.5 left-2.5 right-2.5 z-[var(--z-stage)] flex items-center justify-between gap-1.5 flex-wrap">
+          <div className="flex items-center gap-1.5 flex-wrap">
+            {celebration.totalCoins >= 1000 && (
+              <span className="px-3 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-gradient-to-r from-[#FFD166] via-[#F59E0B] to-[#FFD166] text-[#090612] shadow-[0_0_20px_rgba(255,209,102,0.75)] whitespace-nowrap">
+                👑 VIP TAKEOVER · {celebration.totalCoins.toLocaleString()} 🪙
+              </span>
+            )}
+            {celebration.festiveEventName && (
+              <span
+                className="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold border whitespace-nowrap"
+                style={{
+                  backgroundColor: 'rgba(15, 7, 26, 0.72)',
+                  borderColor: `${celebration.festiveAccentHex ?? '#FFD166'}99`,
+                  color: celebration.festiveAccentHex ?? '#FFD166',
+                }}
+              >
+                🪔 {celebration.festiveEventName}
+              </span>
+            )}
+          </div>
           {comboCount >= 2 && (
             <span
               key={comboCount}
@@ -601,7 +780,7 @@ export const GiftAnimationStage: React.FC<{
                   : 'bg-[#FFD166]/90 border-white/50 text-[#090612]'
               }`}
             >
-              ðŸ”¥{' '}
+              🔥{' '}
               {formatT(comboCount >= 4 ? t.giftComboSuper : t.giftComboBadge, {
                 count: comboCount,
               })}

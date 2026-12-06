@@ -1,4 +1,4 @@
-﻿export interface EnumeratedMediaDevice {
+export interface EnumeratedMediaDevice {
   deviceId: string;
   label: string;
   kind: 'videoinput' | 'audioinput' | 'audiooutput';
@@ -163,7 +163,7 @@ export async function saveRecordingBlob(blobKey: string, blob: Blob): Promise<vo
 }
 
 // Object URLs are cached per blob key so a clip can be handed off to another
-// screen (e.g. Recordings â†’ Create) after the origin screen revokes its own
+// screen (e.g. Recordings → Create) after the origin screen revokes its own
 // reference. Revoked only when the clip itself is deleted.
 const recordingObjectUrls = new Map<string, string>();
 

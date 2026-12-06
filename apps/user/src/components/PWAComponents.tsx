@@ -1,4 +1,4 @@
-﻿import React, { useState } from 'react';
+import React, { useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Download, Smartphone, WifiOff, X } from 'lucide-react';
 import { useOnlineStatus, usePWAInstall } from '../hooks/usePWAInstall';
@@ -88,7 +88,7 @@ export const OfflineIndicator: React.FC<{ label?: string }> = ({ label }) => {
   return (
     <div className="fixed bottom-[74px] md:bottom-4 left-4 z-[var(--z-offline)] flex items-center gap-2 rounded-full bg-[#F59E0B] px-3.5 py-2 text-xs font-extrabold text-[#090612] shadow-xl glass-3d border border-white/30">
       <WifiOff size={14} className="shrink-0" />
-      <span className="h-2 w-2 rounded-full bg-[#090612] animate-pulse shrink-0" />
+      <span className="h-2 w-2 rounded-full bg-[#090612] shrink-0" />
       <span>{label ?? t.offlineBanner}</span>
     </div>
   );

@@ -1,4 +1,4 @@
-﻿import React, { useCallback, useId, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useId, useMemo, useRef, useState } from 'react';
 import {
   motion,
   useMotionTemplate,
@@ -289,7 +289,7 @@ export const CreatorCard: React.FC<CreatorCardProps> = ({
       : creator.gender === 'duo'
         ? t.sendGiftGenderDuo
         : t.sendGiftGenderMale;
-  const tooltipFallbackMeta = `@${creator.username} Â· ${creator.location}`;
+  const tooltipFallbackMeta = `@${creator.username} · ${creator.location}`;
 
   const handleFollowClick = (e: React.MouseEvent<HTMLButtonElement>) => {
     e.stopPropagation();
@@ -467,7 +467,7 @@ export const CreatorCard: React.FC<CreatorCardProps> = ({
                   {creator.verified && <VerifiedBadge size={13} />}
                 </div>
                 <div className="text-[11px] text-[var(--text-secondary)] truncate">
-                  @{creator.username} Â· {creator.location}
+                  @{creator.username} · {creator.location}
                 </div>
                 <div className="mt-1 flex items-center gap-2 text-[11px] font-mono-num text-[var(--text-secondary)] truncate">
                   <span>
@@ -476,7 +476,7 @@ export const CreatorCard: React.FC<CreatorCardProps> = ({
                     </strong>{' '}
                     {t.followers}
                   </span>
-                  <span aria-hidden="true">Â·</span>
+                  <span aria-hidden="true">·</span>
                   <span>
                     <strong className="text-[var(--secondary-accent)]">
                       {formatCompactCount(creator.likesCount)}
@@ -656,11 +656,11 @@ export const CreatorCard: React.FC<CreatorCardProps> = ({
                 </div>
                 <div className="flex items-center justify-center gap-1.5 flex-wrap text-xs text-[var(--text-secondary)]">
                   <span className="font-semibold text-[var(--text-primary)]">@{creator.username}</span>
-                  <span aria-hidden="true">Â·</span>
+                  <span aria-hidden="true">·</span>
                   <span>{creator.location}</span>
-                  <span aria-hidden="true">Â·</span>
+                  <span aria-hidden="true">·</span>
                   <span className="capitalize">{genreLabel}</span>
-                  <span aria-hidden="true">Â·</span>
+                  <span aria-hidden="true">·</span>
                   <span>{genderLabel}</span>
                 </div>
                 <div className="pt-1 flex justify-center">
@@ -938,13 +938,13 @@ export const CreatorCard: React.FC<CreatorCardProps> = ({
 
               <div className="text-xs text-[var(--text-secondary)] truncate mt-0.5">
                 <span>@{creator.username}</span>
-                <span aria-hidden="true"> Â· </span>
+                <span aria-hidden="true"> · </span>
                 <span>{creator.location}</span>
-                <span aria-hidden="true"> Â· </span>
+                <span aria-hidden="true"> · </span>
                 <span className="capitalize">{genreLabel}</span>
                 {subtitleReason && (
                   <>
-                    <span aria-hidden="true"> Â· </span>
+                    <span aria-hidden="true"> · </span>
                     <span className="text-[var(--secondary-accent)] font-medium">{subtitleReason}</span>
                   </>
                 )}
@@ -955,7 +955,7 @@ export const CreatorCard: React.FC<CreatorCardProps> = ({
             </button>
           </div>
 
-          {/* Stepped 3D Quick Stats Plinth â€” Followers & Likes + Truncated Bio + Utility Row */}
+          {/* Stepped 3D Quick Stats Plinth — Followers & Likes + Truncated Bio + Utility Row */}
           <div className="relative z-[var(--z-stage)] px-4 pb-4 pt-3 space-y-2.5">
             <div className="creator-plinth-3d rounded-2xl grid grid-cols-2 divide-x divide-[var(--border-color)] py-2.5 text-center">
               <div className="px-2">

@@ -1,4 +1,4 @@
-﻿import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import {
   AlertCircle,
@@ -1260,7 +1260,7 @@ export const CreateScreen: React.FC<{
                   </div>
                   {!duetSourceAllowed && (
                     <div className="text-[10px] font-bold text-[#FFD166]">
-                      âš  {t.duetNotAllowedBadge}
+                      ⚠ {t.duetNotAllowedBadge}
                     </div>
                   )}
                 </div>
@@ -1585,7 +1585,7 @@ export const CreateScreen: React.FC<{
                         }`}
                       >
                         <span className="truncate">
-                          {track.title} â€” {track.artist}
+                          {track.title} — {track.artist}
                         </span>
                         <span className="font-mono-num text-[10px] opacity-80 shrink-0">
                           {track.durationSec}s
@@ -1644,7 +1644,7 @@ export const CreateScreen: React.FC<{
                             {post.caption}
                           </div>
                           <div className="text-[10px] text-white/65">
-                            {post.isDraft ? t.profileDraftsTab : t.profilePublished} Â· {post.durationSec}s
+                            {post.isDraft ? t.profileDraftsTab : t.profilePublished} · {post.durationSec}s
                           </div>
                         </div>
                         <span className="px-2.5 py-1 rounded-full bg-[#25F4EE]/20 text-[#25F4EE] text-[10px] font-bold shrink-0">
@@ -1680,7 +1680,7 @@ export const CreateScreen: React.FC<{
                 ))}
               </div>
 
-              {/* Capture Row: Sample â€” Red Shutter â€” Upload */}
+              {/* Capture Row: Sample — Red Shutter — Upload */}
               <div className="w-full flex items-center justify-around">
                 <button
                   type="button"
@@ -1826,7 +1826,7 @@ export const CreateScreen: React.FC<{
               }}
               className="w-full py-2.5 rounded-full bg-[#F23868] text-white text-xs font-bold flex items-center justify-center gap-2 cursor-pointer"
             >
-              <Play size={14} /> {t.createContinueEditor} â†’
+              <Play size={14} /> {t.createContinueEditor} →
             </button>
           </div>
         </div>
@@ -1863,7 +1863,7 @@ export const CreateScreen: React.FC<{
                   {t.createStep2}
                 </span>
                 <div className="text-[11px] text-[#25F4EE] font-mono-num">
-                  {t.createStep2Of3} Â· {trimEnd - trimStart}s @ {speed}x
+                  {t.createStep2Of3} · {trimEnd - trimStart}s @ {speed}x
                 </div>
               </div>
               <button
@@ -1875,7 +1875,7 @@ export const CreateScreen: React.FC<{
                 }}
                 className="min-h-[40px] px-4 sm:px-5 py-2 rounded-full bg-gradient-to-r from-[#F23868] to-[#9B5DE5] text-white text-xs font-extrabold cursor-pointer btn-3d shadow-lg shrink-0"
               >
-                {t.createNextStep} â†’
+                {t.createNextStep} →
               </button>
             </div>
 
@@ -2064,7 +2064,7 @@ export const CreateScreen: React.FC<{
                     {translateFilterPreset(filterPreset, t)}
                   </span>
                   <span className="font-mono-num font-bold text-[#25F4EE] drop-shadow">
-                    {trimEnd - trimStart}s Â· {speed}x
+                    {trimEnd - trimStart}s · {speed}x
                   </span>
                 </div>
 
@@ -2343,7 +2343,7 @@ export const CreateScreen: React.FC<{
                                   }`}
                                 >
                                   <span className="font-mono-num text-[#FFD166] mr-1">
-                                    {sc.startSec}â€“{sc.endSec}s
+                                    {sc.startSec}–{sc.endSec}s
                                   </span>
                                   <span className="font-bold">{sc.label}</span>
                                 </button>
@@ -2402,7 +2402,7 @@ export const CreateScreen: React.FC<{
                               <p className="text-[10px] text-white/75 line-clamp-2">{design.reason}</p>
                               <div className="flex items-center justify-between text-[10px] text-[#25F4EE] font-semibold">
                                 <span className="truncate">
-                                  {translateFilterPreset(design.filterPreset, t)} Â· {design.speed}x
+                                  {translateFilterPreset(design.filterPreset, t)} · {design.speed}x
                                 </span>
                                 <span className="text-[#FFD166] shrink-0">
                                   {isSelected ? t.aiAppliedBadge : t.aiApplyBtn}
@@ -2504,7 +2504,7 @@ export const CreateScreen: React.FC<{
                       <Scissors size={13} className="text-[#F23868]" /> {t.createTrimLabel}
                     </span>
                     <span className="font-mono-num text-[#25F4EE] font-bold">
-                      {trimStart}s â†’ {trimEnd}s ({trimEnd - trimStart}s)
+                      {trimStart}s → {trimEnd}s ({trimEnd - trimStart}s)
                     </span>
                   </div>
                   <div className="relative h-6 rounded-xl bg-white/5 border border-white/10 overflow-hidden">
@@ -2663,9 +2663,9 @@ export const CreateScreen: React.FC<{
               </div>
               <div className="flex-1 space-y-2 min-w-0">
                 <div className="text-xs font-semibold text-[#25F4EE] flex items-center gap-2 flex-wrap">
-                  <span>ðŸŽµ {selectedTrack.title}</span>
-                  <span>â€¢</span>
-                  <span>âœ¨ {translateFilterPreset(filterPreset, t)}</span>
+                  <span>🎵 {selectedTrack.title}</span>
+                  <span>•</span>
+                  <span>✨ {translateFilterPreset(filterPreset, t)}</span>
                 </div>
                 <textarea
                   rows={3}
@@ -2833,7 +2833,7 @@ export const CreateScreen: React.FC<{
                 {editingPostId
                   ? t.createUpdatePost
                   : isTemporary
-                    ? `${t.createPublishStory} âš¡`
+                    ? `${t.createPublishStory} ⚡`
                     : t.createPublishNow}
               </button>
             </div>

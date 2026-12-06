@@ -1,4 +1,4 @@
-﻿import { defineConfig } from 'vite'
+import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import { VitePWA } from 'vite-plugin-pwa'
@@ -94,8 +94,9 @@ export default defineConfig({
   },
   server: {
     host: '0.0.0.0',
-    port: 5173,
-    strictPort: true,
+    port: 3000,
+    strictPort: false,
+    allowedHosts: true,
     // The optional mock API (server.ts) rewrites its JSON store; watching it
     // triggers full-page reloads that abort in-flight auth requests.
     watch: {
@@ -115,8 +116,8 @@ export default defineConfig({
   },
   preview: {
     host: '0.0.0.0',
-    port: 5173,
-    strictPort: true,
+    port: 3000,
+    strictPort: false,
   },
   build: {
     outDir: 'dist',

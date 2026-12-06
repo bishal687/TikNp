@@ -1,4 +1,4 @@
-﻿import React from 'react';
+import React from 'react';
 import {
   Activity,
   AlertTriangle,
@@ -113,7 +113,7 @@ export const StreamStatus: React.FC<{
       <span className={`font-mono-num uppercase ${textColor}`}>{upper}</span>
       {providerLabel && (
         <>
-          <span className="text-[var(--text-secondary)]">Â·</span>
+          <span className="text-[var(--text-secondary)]">·</span>
           <span className="text-[var(--text-secondary)] font-semibold">{providerLabel}</span>
         </>
       )}

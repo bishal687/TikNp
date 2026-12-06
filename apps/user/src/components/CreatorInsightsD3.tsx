@@ -1,4 +1,4 @@
-﻿import React, { useEffect, useMemo, useRef } from 'react';
+import React, { useEffect, useMemo, useRef } from 'react';
 import * as d3 from 'd3';
 import { BarChart2, Clock, Users } from 'lucide-react';
 import { useAVYRAI18n } from '../i18n/translations';

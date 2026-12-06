@@ -1,4 +1,4 @@
-﻿import { AVYRAThemeMode } from '../types/AVYRA';
+import { AVYRAThemeMode } from '../types/AVYRA';
 
 export interface DhakaPatternOptions {
   /** Tile width & height in px (default: 48) */

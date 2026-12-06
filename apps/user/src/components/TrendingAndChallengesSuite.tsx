@@ -1,4 +1,4 @@
-﻿import React, { useMemo, useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Flame, Globe2, MapPin, Sparkles, Trophy, Video, X } from 'lucide-react';
 import {
@@ -51,7 +51,7 @@ export const TrendingRadarPanel: React.FC<{
             <h2 className="font-display text-base font-extrabold">{t.trendingRadarTitle}</h2>
           </div>
           <p className="text-xs text-[var(--text-secondary)] mt-0.5">
-            Curated regional & festival velocity across Nepalâ€™s 7 provinces
+            Curated regional & festival velocity across Nepal’s 7 provinces
           </p>
         </div>
 
@@ -152,7 +152,7 @@ export const TrendingRadarPanel: React.FC<{
       {/* Results */}
       {filtered.length === 0 ? (
         <div className="p-6 text-center text-xs text-[var(--text-secondary)] rounded-2xl bg-[var(--bg-primary)] border border-[var(--border-color)]">
-          No radar trends match this exact province/language filter â€” try expanding to 30d or All Nepal.
+          No radar trends match this exact province/language filter — try expanding to 30d or All Nepal.
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5">
@@ -165,10 +165,10 @@ export const TrendingRadarPanel: React.FC<{
             >
               <div className="flex items-center justify-between text-[11px]">
                 <span className="font-mono-num font-extrabold text-[#F23868]">
-                  #{item.rank} Â· +{item.growthPct}%
+                  #{item.rank} · +{item.growthPct}%
                 </span>
                 <span className="text-[var(--text-secondary)]">
-                  {item.province} Â· {item.language}
+                  {item.province} · {item.language}
                 </span>
               </div>
               <div className="text-xs font-extrabold text-[var(--text-primary)] line-clamp-1">
@@ -246,7 +246,7 @@ export const ChallengeDetailModal: React.FC<{
             <div className="text-xs font-bold">{t.challengesRulesTitle}</div>
             {challenge.rules.map((r) => (
               <div key={r} className="text-xs text-[var(--text-secondary)]">
-                â€¢ {r}
+                • {r}
               </div>
             ))}
           </div>

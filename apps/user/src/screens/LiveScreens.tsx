@@ -1,4 +1,4 @@
-﻿import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import {
   AlertCircle,
@@ -173,11 +173,11 @@ const LIVE_FILTER_PRESETS = [
 ];
 
 const STUDIO_SFX_PADS = [
-  { id: 'sfx_applause', labelKey: 'liveSfxApplause' as const, emoji: 'ðŸ‘' },
-  { id: 'sfx_dholak', labelKey: 'liveSfxDholak' as const, emoji: 'ðŸ¥' },
-  { id: 'sfx_horn', labelKey: 'liveSfxHorn' as const, emoji: 'ðŸ“£' },
-  { id: 'sfx_laugh', labelKey: 'liveSfxLaugh' as const, emoji: 'ðŸ˜‚' },
-  { id: 'sfx_fire', labelKey: 'liveSfxFire' as const, emoji: 'ðŸŽ†' },
+  { id: 'sfx_applause', labelKey: 'liveSfxApplause' as const, emoji: '👏' },
+  { id: 'sfx_dholak', labelKey: 'liveSfxDholak' as const, emoji: '🥁' },
+  { id: 'sfx_horn', labelKey: 'liveSfxHorn' as const, emoji: '📣' },
+  { id: 'sfx_laugh', labelKey: 'liveSfxLaugh' as const, emoji: '😂' },
+  { id: 'sfx_fire', labelKey: 'liveSfxFire' as const, emoji: '🎆' },
 ];
 
 function formatMmSs(totalSec: number): string {
@@ -400,7 +400,7 @@ const LivePkSplitStage: React.FC<{
               className="absolute top-[36%] left-1/2 -translate-x-1/2 z-[var(--z-controls)] pointer-events-none pk-delta-rise"
             >
               <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-[#F23868] border border-[#FFD166]/70 text-white font-mono-num text-xs font-black shadow-[0_8px_24px_rgba(242,56,104,0.65)] whitespace-nowrap">
-                +{hostPop.delta.toLocaleString()} âš¡
+                +{hostPop.delta.toLocaleString()} ⚡
               </span>
             </div>
           )}
@@ -414,7 +414,7 @@ const LivePkSplitStage: React.FC<{
                 className="inline-flex items-center gap-1 min-h-[36px] px-3 py-1.5 rounded-full bg-[#F23868]/95 hover:bg-[#F23868] text-white text-[11px] font-extrabold btn-3d cursor-pointer whitespace-nowrap"
               >
                 <Gift size={12} /> {t.liveBoostRed}
-                {inSurgeWindow ? ` ${surgeMultiplier}Ã—` : ''}
+                {inSurgeWindow ? ` ${surgeMultiplier}×` : ''}
               </button>
               {onQuickCheer && (
                 <button
@@ -423,7 +423,7 @@ const LivePkSplitStage: React.FC<{
                   aria-label={`${t.liveBoostRed} ${t.pkQuickCheer}`}
                   className="inline-flex items-center justify-center min-h-[36px] px-2.5 py-1.5 rounded-full feed-glass-pill border-[#F23868]/65 text-[#FF8FB1] text-[10px] font-black font-mono-num feed-text-shadow cursor-pointer active:scale-90 transition-transform whitespace-nowrap"
                 >
-                  âš¡+1
+                  ⚡+1
                 </button>
               )}
             </div>
@@ -445,7 +445,7 @@ const LivePkSplitStage: React.FC<{
           <div className="absolute inset-0 bg-gradient-to-b from-black/26 via-transparent to-black/38" />
           <div className="absolute inset-0 shadow-[inset_0_0_28px_rgba(37,244,238,0.26)] pointer-events-none" />
 
-          {/* Opponent Battle Tag â€” cleared from Right Studio Tool Rail */}
+          {/* Opponent Battle Tag — cleared from Right Studio Tool Rail */}
           <div
             className={`absolute ${tagTopClass} ${
               hasRightToolRail ? 'left-2.5 right-14 justify-start' : 'left-2 right-2.5 justify-end'
@@ -465,7 +465,7 @@ const LivePkSplitStage: React.FC<{
               className="absolute top-[36%] left-1/2 -translate-x-1/2 z-[var(--z-controls)] pointer-events-none pk-delta-rise"
             >
               <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-[#25F4EE] border border-white/75 text-[#090612] font-mono-num text-xs font-black shadow-[0_8px_24px_rgba(37,244,238,0.65)] whitespace-nowrap">
-                +{oppPop.delta.toLocaleString()} âš¡
+                +{oppPop.delta.toLocaleString()} ⚡
               </span>
             </div>
           )}
@@ -483,7 +483,7 @@ const LivePkSplitStage: React.FC<{
                 className="inline-flex items-center gap-1 min-h-[36px] px-3 py-1.5 rounded-full bg-[#25F4EE]/95 hover:bg-[#25F4EE] text-[#0A0A0F] text-[11px] font-extrabold btn-3d cursor-pointer whitespace-nowrap"
               >
                 <Zap size={12} /> {t.liveBoostCyan}
-                {inSurgeWindow ? ` ${surgeMultiplier}Ã—` : ''}
+                {inSurgeWindow ? ` ${surgeMultiplier}×` : ''}
               </button>
               {onQuickCheer && (
                 <button
@@ -492,7 +492,7 @@ const LivePkSplitStage: React.FC<{
                   aria-label={`${t.liveBoostCyan} ${t.pkQuickCheer}`}
                   className="inline-flex items-center justify-center min-h-[36px] px-2.5 py-1.5 rounded-full feed-glass-pill border-[#25F4EE]/65 text-[#25F4EE] text-[10px] font-black font-mono-num feed-text-shadow cursor-pointer active:scale-90 transition-transform whitespace-nowrap"
                 >
-                  âš¡+1
+                  ⚡+1
                 </button>
               )}
             </div>
@@ -513,7 +513,7 @@ const LivePkSplitStage: React.FC<{
             }`}
           >
             <div className="w-full h-full rounded-full bg-[#0A0A0F] flex items-center justify-center font-display font-black text-xs text-white tracking-tight">
-              {inSurgeWindow ? `${surgeMultiplier}Ã—` : 'VS'}
+              {inSurgeWindow ? `${surgeMultiplier}×` : 'VS'}
             </div>
           </div>
           {!hideTopScoreBar && (
@@ -536,7 +536,7 @@ const LivePkSplitStage: React.FC<{
           <div className="absolute top-[108px] md:top-[146px] inset-x-3 z-[var(--z-fx)] space-y-1.5">
             <div className="flex items-center justify-between text-[11px] font-extrabold text-white feed-text-shadow gap-1">
               <span className="px-2 py-0.5 rounded-full bg-[#F23868]/95 font-mono-num tilt-badge-3d">
-                {hostLeading ? 'ðŸ‘‘ ' : ''}
+                {hostLeading ? '👑 ' : ''}
                 {pk.hostScore.toLocaleString()} {t.livePts}
               </span>
               <div className="flex items-center gap-1">
@@ -550,7 +550,7 @@ const LivePkSplitStage: React.FC<{
                 )}
               </div>
               <span className="px-2 py-0.5 rounded-full bg-[#25F4EE]/95 text-[#0A0A0F] font-mono-num tilt-badge-3d">
-                {oppLeading ? 'ðŸ‘‘ ' : ''}
+                {oppLeading ? '👑 ' : ''}
                 {pk.opponentScore.toLocaleString()} {t.livePts}
               </span>
             </div>
@@ -654,7 +654,7 @@ const LivePkSplitStage: React.FC<{
                   </div>
                   <div className="flex items-center justify-center gap-2 text-[10px] font-bold">
                     <span className="text-[#FF8FB1]">{t.liveTeamALabel}</span>
-                    <span className="text-white/40">Â·</span>
+                    <span className="text-white/40">·</span>
                     <span className="text-[#25F4EE]">{t.liveTeamBLabel}</span>
                   </div>
                   <div className="text-xs text-white/80 font-mono-num">
@@ -681,7 +681,7 @@ const LivePkSplitStage: React.FC<{
                       onClick={onRematch}
                       className="min-h-[36px] px-4 py-1.5 rounded-full bg-gradient-to-r from-[#F23868] to-[#9B5DE5] text-white text-xs font-extrabold cursor-pointer btn-3d"
                     >
-                      {t.liveRematch} âš¡
+                      {t.liveRematch} ⚡
                     </button>
                   )}
                   {isHost && onEndPk && (
@@ -905,7 +905,7 @@ const StageRosterModal: React.FC<{
                           @{occupant.username}
                         </span>
                         <span className="text-[9px] font-mono-num text-[var(--text-secondary)]">
-                          #{seatIdx + 1} {occupant.micMuted ? 'ðŸ”‡' : 'ðŸŽ™ï¸'}
+                          #{seatIdx + 1} {occupant.micMuted ? '🔇' : '🎙️'}
                         </span>
                         <span
                           className={`text-[9px] font-semibold px-1.5 py-0.5 rounded-full ${
@@ -1018,7 +1018,7 @@ const StageRosterModal: React.FC<{
                         {req.displayName}
                       </div>
                       <div className="text-[10px] text-[var(--text-secondary)]">
-                        @{req.username} Â· {t.liveStageRequestingText}
+                        @{req.username} · {t.liveStageRequestingText}
                       </div>
                     </div>
                   </div>
@@ -1059,7 +1059,7 @@ const StageRosterModal: React.FC<{
                   <CreatorAvatar displayName={p.displayName} size={32} />
                   <div className="min-w-0">
                     <div className="text-xs font-bold text-[var(--text-primary)] truncate">
-                      {formatT(t.liveStageSeatLabel, { num: p.seatIndex + 1 })} Â· {p.displayName} ({p.role})
+                      {formatT(t.liveStageSeatLabel, { num: p.seatIndex + 1 })} · {p.displayName} ({p.role})
                     </div>
                     <div className="text-[11px] text-[var(--text-secondary)] truncate">
                       @{p.username}
@@ -1294,7 +1294,7 @@ export const LiveFeedScreen: React.FC<{
     liveBattleFeed.publishLike({
       sessionId,
       senderUsername: preferences.myUsername,
-      emoji: 'â¤ï¸',
+      emoji: '❤️',
     });
     const id = Date.now() + Math.random();
     const rightOffset = 18 + Math.round(Math.random() * 24);
@@ -1606,7 +1606,7 @@ export const LiveFeedScreen: React.FC<{
                               </div>
                               <div className="flex items-center gap-2 mt-0.5 text-[11px] text-white/70">
                                 <span>{translateLiveCategory(session.category, t)}</span>
-                                <span aria-hidden="true">Â·</span>
+                                <span aria-hidden="true">·</span>
                                 <span className="font-mono-num font-bold text-[#FFD166]">
                                   {session.giftGoalCurrent.toLocaleString()} /{' '}
                                   {session.giftGoalTarget.toLocaleString()} {t.coins}
@@ -1629,7 +1629,7 @@ export const LiveFeedScreen: React.FC<{
                                 title={t.liveQuickChiyaTitle}
                                 className="min-h-[30px] px-2.5 py-1 rounded-full bg-[#FFD166]/20 border border-[#FFD166]/50 text-[#FFD166] text-[11px] font-bold hover:bg-[#FFD166]/30 cursor-pointer whitespace-nowrap"
                               >
-                                â˜• +{GIFT_CATALOG[0].coinCost}
+                                ☕ +{GIFT_CATALOG[0].coinCost}
                               </button>
                               <button
                                 type="button"
@@ -1890,7 +1890,7 @@ export const LiveFeedScreen: React.FC<{
                           title={t.liveQuickChiyaTitle}
                           className="w-11 h-11 rounded-full feed-glass-pill-gold text-base flex items-center justify-center shrink-0 active:scale-90 transition-transform cursor-pointer"
                         >
-                          â˜•
+                          ☕
                         </button>
 
                         <button
@@ -1908,7 +1908,7 @@ export const LiveFeedScreen: React.FC<{
                           title={t.liveQuickRoseTitle}
                           className="w-11 h-11 rounded-full feed-glass-pill border-[#F23868]/50 text-base flex items-center justify-center shrink-0 active:scale-90 transition-transform cursor-pointer"
                         >
-                          ðŸŒ¹
+                          🌹
                         </button>
                       </form>
                     </div>
@@ -1927,7 +1927,7 @@ export const LiveFeedScreen: React.FC<{
                 <div className="flex items-center gap-2">
                   <LivePulseBadge label={t.live} />
                   <span className="text-xs text-white/70 truncate">
-                    {translateLiveCategory(activeLiveSession.category, t)} Â·{' '}
+                    {translateLiveCategory(activeLiveSession.category, t)} ·{' '}
                     <span className="font-mono-num">
                       {formatCompactCount(activeLiveSession.viewerCount)}
                     </span>
@@ -2156,7 +2156,7 @@ export const LiveDiscoveryScreen: React.FC<{ onNavigate: (route: AppRoute) => vo
             <div className="flex items-center gap-2.5 flex-wrap">
               <LivePulseBadge label={t.liveDiscoveryHeroBadge} />
               <span className="text-xs text-white/75 font-mono-num">
-                {activeRankedStreams.length} {t.liveNow} Â· {formatCompactCount(totalLiveViewers)}{' '}
+                {activeRankedStreams.length} {t.liveNow} · {formatCompactCount(totalLiveViewers)}{' '}
                 {t.liveViewers}
               </span>
             </div>
@@ -2276,7 +2276,7 @@ export const LiveDiscoveryScreen: React.FC<{ onNavigate: (route: AppRoute) => vo
                           {session.hostVerified && <VerifiedBadge size={13} />}
                         </div>
                         <div className="text-xs text-[var(--text-secondary)] truncate">
-                          @{session.hostUsername} Â· {reasonTag}
+                          @{session.hostUsername} · {reasonTag}
                         </div>
                       </div>
                     </div>
@@ -2312,10 +2312,10 @@ export const LiveDiscoveryScreen: React.FC<{ onNavigate: (route: AppRoute) => vo
                     {ev.title}
                   </div>
                   <div className="text-xs text-[#25F4EE] font-semibold mt-0.5">
-                    {ev.scheduledDateLabel} Â· {ev.scheduledTimeNpt}
+                    {ev.scheduledDateLabel} · {ev.scheduledTimeNpt}
                   </div>
                   <div className="text-[11px] text-[var(--text-secondary)] truncate mt-0.5">
-                    {translateLiveCategory(ev.category, t)} Â· {ev.audience}
+                    {translateLiveCategory(ev.category, t)} · {ev.audience}
                   </div>
                 </div>
               </div>
@@ -2338,7 +2338,7 @@ export const LiveDiscoveryScreen: React.FC<{ onNavigate: (route: AppRoute) => vo
                       kind: 'live',
                       id: ev.id,
                       title: ev.title,
-                      subtitle: `${ev.scheduledDateLabel} Â· ${ev.scheduledTimeNpt}`,
+                      subtitle: `${ev.scheduledDateLabel} · ${ev.scheduledTimeNpt}`,
                       shareUrl: `https://AVYRA.app/live/event/${ev.id}`,
                     })
                   }
@@ -2368,7 +2368,7 @@ export const LiveDiscoveryScreen: React.FC<{ onNavigate: (route: AppRoute) => vo
                       {s.scheduledTimeLabel}
                     </div>
                     <div className="text-[11px] text-[var(--text-secondary)] truncate mt-0.5">
-                      @{s.hostUsername} Â· {translateLiveCategory(s.category, t)}
+                      @{s.hostUsername} · {translateLiveCategory(s.category, t)}
                     </div>
                   </div>
                 </div>
@@ -2864,7 +2864,7 @@ export const LiveRoomScreen: React.FC<{
     liveBattleFeed.publishLike({
       sessionId: session.id,
       senderUsername: preferences.myUsername,
-      emoji: 'â¤ï¸',
+      emoji: '❤️',
     });
     const id = Date.now() + Math.random();
     const rightOffset = 16 + Math.round(Math.random() * 24);
@@ -3050,7 +3050,7 @@ export const LiveRoomScreen: React.FC<{
       hashtagsText: clip.hashtags.map((h) => (h.startsWith('#') ? h : `#${h}`)).join(' '),
       genreKey: clip.genreKey || session.genreKey || 'music',
       appliedDesignName: clip.title,
-      sourceLabel: `${session.title} Â· LIVE`,
+      sourceLabel: `${session.title} · LIVE`,
     };
     if (shouldEndStream) {
       stopHostMedia();
@@ -3215,12 +3215,12 @@ export const LiveRoomScreen: React.FC<{
                       )}
                       {session.hostMicMuted && (
                         <span className="text-[#EF4444] font-bold">
-                          Â· {t.liveBadgeMuted}
+                          · {t.liveBadgeMuted}
                         </span>
                       )}
                       {session.slowChatMode && (
                         <span className="text-[#25F4EE] font-bold">
-                          Â· {t.liveBadgeSlow}
+                          · {t.liveBadgeSlow}
                         </span>
                       )}
                     </div>
@@ -3692,7 +3692,7 @@ export const LiveRoomScreen: React.FC<{
                           onClick={handleRematch}
                           className="py-2 rounded-full bg-[#F23868] text-white text-xs font-bold cursor-pointer"
                         >
-                          {t.livePkRestartRound} âš¡
+                          {t.livePkRestartRound} ⚡
                         </button>
                         <button
                           type="button"
@@ -3977,7 +3977,7 @@ export const LiveRoomScreen: React.FC<{
                         <ShieldCheck size={13} /> {t.creatorCareTitle}
                       </span>
                       <span className="text-[10px] text-white/70 font-mono-num">
-                        {creatorCare.blockedKeywords.length} kw Â· {creatorCare.liveSlowModeSec}s
+                        {creatorCare.blockedKeywords.length} kw · {creatorCare.liveSlowModeSec}s
                       </span>
                     </button>
                   </div>
@@ -4139,7 +4139,7 @@ export const LiveRoomScreen: React.FC<{
                               }}
                               className="px-2.5 py-1 rounded-full bg-[#FFD166]/20 border border-[#FFD166]/50 text-[#FFD166] text-[10px] font-bold cursor-pointer"
                             >
-                              ðŸ“Œ {aiInsight.suggestedPinnedNotice}
+                              📌 {aiInsight.suggestedPinnedNotice}
                             </button>
                           )}
                           {aiInsight.recommendedFilter && aiInsight.recommendedFilter !== activeFilter && (
@@ -4152,7 +4152,7 @@ export const LiveRoomScreen: React.FC<{
                               }
                               className="px-2.5 py-1 rounded-full bg-[#F23868]/25 border border-[#F23868]/50 text-white text-[10px] font-bold cursor-pointer"
                             >
-                              âœ¨ {translateFilterPreset(aiInsight.recommendedFilter, t)}
+                              ✨ {translateFilterPreset(aiInsight.recommendedFilter, t)}
                             </button>
                           )}
                         </div>
@@ -4184,7 +4184,7 @@ export const LiveRoomScreen: React.FC<{
                         <div className="p-2.5 rounded-xl bg-[#FFD166]/15 border border-[#FFD166]/45 flex items-center justify-between gap-2 text-[11px]">
                           <div className="min-w-0">
                             <div className="font-bold text-[#FFD166] truncate">
-                              ðŸ”¥ {aiInsight.highlightDetected.label}
+                              🔥 {aiInsight.highlightDetected.label}
                             </div>
                             <div className="text-white/75 truncate">{aiInsight.highlightDetected.reason}</div>
                           </div>
@@ -4278,7 +4278,7 @@ export const LiveRoomScreen: React.FC<{
                                   {clip.title}
                                 </div>
                                 <div className="text-[10px] text-[#25F4EE] truncate">
-                                  {clip.hookOverlay} Â· {clip.startSec}s-{clip.endSec}s
+                                  {clip.hookOverlay} · {clip.startSec}s-{clip.endSec}s
                                 </div>
                               </div>
                               <button
@@ -4428,7 +4428,7 @@ export const LiveRoomScreen: React.FC<{
                   title={t.liveQuickRoseTitle}
                   className="w-11 h-11 rounded-full feed-glass-pill border-[#F23868]/50 text-base flex items-center justify-center shrink-0 active:scale-90 transition-transform cursor-pointer"
                 >
-                  ðŸŒ¹
+                  🌹
                 </button>
 
                 <button
@@ -4447,7 +4447,7 @@ export const LiveRoomScreen: React.FC<{
                   type="button"
                   onClick={() => {
                     triggerHeartBurst();
-                    showMessage('â¤ï¸');
+                    showMessage('❤️');
                   }}
                   aria-label={t.liveRoomSendHeart}
                   className="w-11 h-11 rounded-full bg-[#F23868]/30 backdrop-blur-md border border-[#F23868]/60 text-[#F23868] flex items-center justify-center shrink-0 active:scale-90 transition-transform cursor-pointer"
@@ -4768,7 +4768,7 @@ export const LiveRoomScreen: React.FC<{
                           {clip.title}
                         </div>
                         <div className="text-[11px] text-[#25F4EE] truncate">
-                          {clip.hookOverlay} Â· {clip.startSec}s-{clip.endSec}s
+                          {clip.hookOverlay} · {clip.startSec}s-{clip.endSec}s
                         </div>
                       </div>
                       <button
@@ -5597,7 +5597,7 @@ export const GoLivePreviewScreen: React.FC<{
                             onClick={() => setFilterPreset(previewAiInsight.recommendedFilter)}
                             className="px-3 py-1.5 rounded-full bg-[#F23868]/25 border border-[#F23868]/50 text-white text-[11px] font-bold cursor-pointer"
                           >
-                            âœ¨ {translateFilterPreset(previewAiInsight.recommendedFilter, t)}
+                            ✨ {translateFilterPreset(previewAiInsight.recommendedFilter, t)}
                           </button>
                         )}
                     </div>

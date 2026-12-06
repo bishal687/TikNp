@@ -1,4 +1,4 @@
-﻿import React, { useState } from 'react';
+import React, { useState } from 'react';
 import { Activity, CheckCircle2, RefreshCw, Server, WifiOff } from 'lucide-react';
 import { useAVYRA } from '../context/AVYRAContext';
 import { useAVYRAI18n } from '../i18n/translations';
@@ -242,7 +242,7 @@ export const BackendCenterScreen: React.FC<{ onBack: () => void }> = ({ onBack }
                       : 'bg-[var(--bg-tertiary)] text-[var(--text-secondary)]'
                   }`}
                 >
-                  :{p.port} â€¢ {p.protocol}
+                  :{p.port} • {p.protocol}
                 </span>
               </div>
               <div className="font-mono-num text-[11px] text-[#25F4EE] truncate">{p.url}</div>
