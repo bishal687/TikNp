@@ -1,3 +1,3 @@
-# TikNP
+# Avyra
 
-TikNP monorepo: user app, admin app, backend, and shared packages.
+Avyra monorepo: user app, admin app, backend, and shared packages.
