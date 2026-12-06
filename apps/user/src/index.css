@@ -1889,6 +1889,87 @@ textarea:focus-visible {
   }
 }
 
+/* ============================================================================
+   Price-Tiered Gift Card Foil Sheen & Prestige Hover Motion
+   ============================================================================ */
+@keyframes gift-foil-sweep {
+  0% {
+    transform: translateX(-140%) skewX(-20deg);
+    opacity: 0;
+  }
+  30% {
+    opacity: 0.48;
+  }
+  70% {
+    opacity: 0.35;
+  }
+  100% {
+    transform: translateX(220%) skewX(-20deg);
+    opacity: 0;
+  }
+}
+
+@keyframes gift-halo-pulse {
+  0%, 100% {
+    transform: scale(0.96);
+    opacity: 0.55;
+  }
+  50% {
+    transform: scale(1.08);
+    opacity: 0.92;
+  }
+}
+
+.gift-card-prestige {
+  position: relative;
+  overflow: hidden;
+  transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 180ms ease;
+}
+
+.gift-card-prestige:hover {
+  transform: translateY(-2px);
+}
+
+.gift-card-prestige:active {
+  transform: scale(0.97);
+}
+
+.gift-card-foil::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  width: 48%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.22), transparent);
+  pointer-events: none;
+  animation: gift-foil-sweep 3.6s ease-in-out infinite;
+}
+
+.gift-emblem-halo {
+  animation: gift-halo-pulse 2.6s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+[data-power-save="true"] .gift-card-foil::after,
+[data-power-save="true"] .gift-emblem-halo {
+  animation: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gift-card-prestige,
+  .gift-card-prestige:hover,
+  .gift-card-prestige:active {
+    transform: none !important;
+    transition: none !important;
+  }
+  .gift-card-foil::after,
+  .gift-emblem-halo {
+    animation: none !important;
+  }
+}
+
+
 
 
 

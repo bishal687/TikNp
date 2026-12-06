@@ -1,6 +1,8 @@
 import React from 'react';
 import { motion } from 'framer-motion';
 import type { GiftCelebrationEvent } from '../types/AVYRA';
+import { getGiftPriceDesignSpec } from '../engine/businessRules';
+import { GiftVectorEmblem } from './GiftArtworkEmblems';
 
 export type GiftAnimationArchetype =
   | 'bike_wheelie'
@@ -495,732 +497,691 @@ export function getGiftAnimationMeta(giftId?: string): GiftAnimationMeta {
   };
 }
 
-/**
- * Custom crisp SVG Gift Artwork Emblems so every gift card and screen badge
- * renders a sharp vector illustration alongside Three.js stage playback.
- */
-export const GiftVectorEmblem: React.FC<{
-  giftId?: string;
-  emoji?: string;
-  size?: number;
-  className?: string;
-}> = ({ giftId, emoji = '🎁', size = 40, className = '' }) => {
-  const s = size;
-
-  switch (giftId) {
-    case 'g_superbike':
-      return (
-        <svg
-          width={s}
-          height={s}
-          viewBox="0 0 64 64"
-          fill="none"
-          aria-hidden="true"
-          className={className}
-        >
-          <defs>
-            <linearGradient id="bikeBody" x1="12" y1="20" x2="54" y2="44" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stopColor="#25F4EE" />
-              <stop offset="55%" stopColor="#8B5CF6" />
-              <stop offset="100%" stopColor="#F23868" />
-            </linearGradient>
-          </defs>
-          {/* Speed streaks */}
-          <path d="M5 47H18M2 41H13" stroke="#25F4EE" strokeWidth="2.2" strokeLinecap="round" opacity="0.85" />
-          {/* Rear & Front spoked wheels */}
-          <circle cx="17" cy="44" r="9.5" fill="#0B0F1A" stroke="#25F4EE" strokeWidth="2.8" />
-          <circle cx="17" cy="44" r="3.6" fill="#FFD166" />
-          <circle cx="48" cy="44" r="9.5" fill="#0B0F1A" stroke="#F23868" strokeWidth="2.8" />
-          <circle cx="48" cy="44" r="3.6" fill="#FFD166" />
-          {/* Exhaust flame */}
-          <path d="M7 39L14 37L12 41Z" fill="#FFD166" />
-          {/* Superbike chassis & fairing */}
-          <path
-            d="M15 36L26 27H39L50 34L44 40H24L15 36Z"
-            fill="url(#bikeBody)"
-            stroke="#FFFFFF"
-            strokeOpacity="0.45"
-            strokeWidth="1.2"
-          />
-          {/* Tinted windshield & handlebar */}
-          <path d="M36 27L43 21L48 27Z" fill="#38BDF8" opacity="0.9" />
-          <path d="M44 29L48 44" stroke="#E2E8F0" strokeWidth="2.8" strokeLinecap="round" />
-          {/* Xenon headlight */}
-          <ellipse cx="52.5" cy="31.5" rx="3" ry="2" fill="#E0F7FF" />
-        </svg>
-      );
-
-    case 'g_scooter':
-      return (
-        <svg width={s} height={s} viewBox="0 0 64 64" fill="none" aria-hidden="true" className={className}>
-          <circle cx="18" cy="45" r="8" fill="#0B111E" stroke="#FF7B54" strokeWidth="2.6" />
-          <circle cx="46" cy="45" r="8" fill="#0B111E" stroke="#25F4EE" strokeWidth="2.6" />
-          <path
-            d="M14 38C14 33 21 31 28 33L37 35L40 22H45L47 36C49 38 49 42 46 43H16C13 42 13 40 14 38Z"
-            fill="#FF7B54"
-          />
-          <rect x="20" y="29" width="12" height="4" rx="2" fill="#1E293B" />
-          <circle cx="45" cy="24" r="3.2" fill="#FFD166" />
-          <path d="M5 45H11" stroke="#25F4EE" strokeWidth="2" strokeLinecap="round" />
-        </svg>
-      );
-
-    case 'g_helicopter':
-      return (
-        <svg width={s} height={s} viewBox="0 0 64 64" fill="none" aria-hidden="true" className={className}>
-          {/* Overhead rotor */}
-          <line x1="8" y1="16" x2="54" y2="16" stroke="#25F4EE" strokeWidth="3" strokeLinecap="round" />
-          <rect x="29" y="16" width="4" height="7" rx="1.5" fill="#FFD166" />
-          {/* Fuselage */}
-          <path d="M18 33C18 25 25 22 35 22C43 22 49 27 49 33C49 38 44 41 34 41H22C19 41 18 37 18 33Z" fill="#38BDF8" />
-          <path d="M35 24C42 24 46 28 46 33H33V24H35Z" fill="#0F172A" stroke="#BAE6FD" strokeWidth="1.2" />
-          {/* Tail boom */}
-          <path d="M19 32L7 29V34L19 36Z" fill="#0284C7" />
-          <circle cx="7" cy="31" r="4" stroke="#FFD166" strokeWidth="2" />
-          {/* Landing skids */}
-          <path d="M23 41L21 47M39 41L41 47M17 47H45" stroke="#E2E8F0" strokeWidth="2.5" strokeLinecap="round" />
-          {/* Searchlight beam */}
-          <path d="M40 41L32 58H50L44 41Z" fill="#FFD166" opacity="0.28" />
-        </svg>
-      );
-
-    case 'g_phoenix':
-      return (
-        <svg width={s} height={s} viewBox="0 0 64 64" fill="none" aria-hidden="true" className={className}>
-          <defs>
-            <linearGradient id="phxGrad" x1="10" y1="12" x2="54" y2="54" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stopColor="#FFD166" />
-              <stop offset="55%" stopColor="#FF7B54" />
-              <stop offset="100%" stopColor="#F23868" />
-            </linearGradient>
-          </defs>
-          <path
-            d="M32 10L36 22C44 17 53 15 57 19C52 27 45 33 38 35C44 41 43 49 32 56C21 49 20 41 26 35C19 33 12 27 7 19C11 15 20 17 28 22L32 10Z"
-            fill="url(#phxGrad)"
-          />
-          <circle cx="32" cy="24" r="3" fill="#FFF8E7" />
-          <circle cx="20" cy="48" r="2" fill="#FFD166" />
-          <circle cx="45" cy="46" r="2.2" fill="#FFD166" />
-        </svg>
-      );
-
-    case 'g_supercar':
-      return (
-        <svg width={s} height={s} viewBox="0 0 64 64" fill="none" aria-hidden="true" className={className}>
-          <path d="M7 40L13 30L25 23H42L53 31L57 38V42H7V40Z" fill="#9333EA" stroke="#E9D5FF" strokeWidth="1.2" />
-          <path d="M23 25H40L47 31H18L23 25Z" fill="#0F172A" />
-          <circle cx="19" cy="43" r="6.5" fill="#090D16" stroke="#25F4EE" strokeWidth="2.4" />
-          <circle cx="46" cy="43" r="6.5" fill="#090D16" stroke="#F23868" strokeWidth="2.4" />
-          <rect x="49" y="34" width="6" height="3" rx="1.5" fill="#25F4EE" />
-          <path d="M4 47H60" stroke="#25F4EE" strokeWidth="1.8" strokeLinecap="round" opacity="0.7" />
-        </svg>
-      );
-
-    case 'g_yacht':
-      return (
-        <svg width={s} height={s} viewBox="0 0 64 64" fill="none" aria-hidden="true" className={className}>
-          <path d="M10 37H54L47 46H16L10 37Z" fill="#F8FAFC" />
-          <path d="M12 40H51" stroke="#25F4EE" strokeWidth="2.5" />
-          <path d="M20 37L24 27H42L45 37H20Z" fill="#0F172A" stroke="#BAE6FD" strokeWidth="1.2" />
-          <path d="M28 27V15M28 16L41 25H28Z" stroke="#FFD166" strokeWidth="2" fill="#25F4EE" fillOpacity="0.45" />
-          <path d="M6 50C12 47 18 53 24 50C30 47 36 53 42 50C48 47 54 53 58 50" stroke="#25F4EE" strokeWidth="2.4" strokeLinecap="round" />
-        </svg>
-      );
-
-    case 'g_dj_booth':
-      return (
-        <svg width={s} height={s} viewBox="0 0 64 64" fill="none" aria-hidden="true" className={className}>
-          <rect x="7" y="24" width="50" height="26" rx="6" fill="#131026" stroke="#25F4EE" strokeWidth="2" />
-          <circle cx="20" cy="37" r="8" fill="#090612" stroke="#F23868" strokeWidth="2.2" />
-          <circle cx="20" cy="37" r="2.2" fill="#FFD166" />
-          <circle cx="44" cy="37" r="8" fill="#090612" stroke="#25F4EE" strokeWidth="2.2" />
-          <circle cx="44" cy="37" r="2.2" fill="#FFD166" />
-          <path d="M29 18V12M32 18V9M35 18V14" stroke="#B388FF" strokeWidth="2.4" strokeLinecap="round" />
-          <rect x="30" y="30" width="4" height="14" rx="2" fill="#FFD166" />
-        </svg>
-      );
-
-    case 'g_trophy':
-      return (
-        <svg width={s} height={s} viewBox="0 0 64 64" fill="none" aria-hidden="true" className={className}>
-          <path d="M20 14H44V26C44 33 39 38 32 38C25 38 20 33 20 26V14Z" fill="#FFD166" />
-          <path d="M20 17H13C13 24 16 28 20 28M44 17H51C51 24 48 28 44 28" stroke="#F59E0B" strokeWidth="3" strokeLinecap="round" />
-          <rect x="29" y="38" width="6" height="8" fill="#F59E0B" />
-          <rect x="21" y="46" width="22" height="6" rx="2" fill="#B45309" stroke="#FFD166" strokeWidth="1.4" />
-          <path d="M32 19L34 23L38 23.5L35 26.5L35.8 30.5L32 28.5L28.2 30.5L29 26.5L26 23.5L30 23L32 19Z" fill="#FFF8E7" />
-        </svg>
-      );
-
-    case 'g_shooting_star':
-      return (
-        <svg width={s} height={s} viewBox="0 0 64 64" fill="none" aria-hidden="true" className={className}>
-          <path d="M10 50L38 24M16 54L41 31M6 42L32 19" stroke="#38BDF8" strokeWidth="2.5" strokeLinecap="round" opacity="0.8" />
-          <path d="M44 11L47.5 19.5L56.5 20.5L49.5 26.5L51.5 35.5L44 30.8L36.5 35.5L38.5 26.5L31.5 20.5L40.5 19.5L44 11Z" fill="#FFD166" />
-        </svg>
-      );
-
-    case 'g_paper_plane':
-      return (
-        <svg width={s} height={s} viewBox="0 0 64 64" fill="none" aria-hidden="true" className={className}>
-          <path d="M8 50C14 45 20 43 24 39" stroke="#25F4EE" strokeWidth="2.4" strokeLinecap="round" strokeDasharray="4 4" />
-          <path d="M54 12L10 29L27 36L54 12Z" fill="#38BDF8" />
-          <path d="M54 12L27 36L34 52L54 12Z" fill="#25F4EE" />
-          <path d="M27 36L31 46L36 40L27 36Z" fill="#0284C7" />
-        </svg>
-      );
-
-    case 'g_bouquet':
-      return (
-        <svg width={s} height={s} viewBox="0 0 64 64" fill="none" aria-hidden="true" className={className}>
-          <path d="M20 30L32 54L44 30H20Z" fill="#9D174D" stroke="#FFD166" strokeWidth="1.5" />
-          <circle cx="24" cy="24" r="7" fill="#F23868" />
-          <circle cx="40" cy="24" r="7" fill="#FB7185" />
-          <circle cx="32" cy="18" r="8" fill="#FF3B7F" stroke="#FFF1F2" strokeWidth="1.2" />
-          <circle cx="32" cy="28" r="5" fill="#F43F5E" />
-        </svg>
-      );
-
-    case 'g_boba':
-      return (
-        <svg width={s} height={s} viewBox="0 0 64 64" fill="none" aria-hidden="true" className={className}>
-          <line x1="36" y1="8" x2="32" y2="30" stroke="#F23868" strokeWidth="3.5" strokeLinecap="round" />
-          <path d="M20 22H44L41 52H23L20 22Z" fill="#A7F3D0" stroke="#FFFFFF" strokeWidth="1.6" />
-          <path d="M18 22C18 16 24 13 32 13C40 13 46 16 46 22H18Z" fill="#ECFDF5" opacity="0.88" />
-          <circle cx="27" cy="46" r="2.6" fill="#1E1B4B" />
-          <circle cx="33" cy="47" r="2.6" fill="#1E1B4B" />
-          <circle cx="37" cy="43" r="2.6" fill="#1E1B4B" />
-          <circle cx="29" cy="41" r="2.2" fill="#1E1B4B" />
-        </svg>
-      );
-
-    case 'g_love_heart':
-      return (
-        <svg width={s} height={s} viewBox="0 0 64 64" fill="none" aria-hidden="true" className={className}>
-          <path
-            d="M32 53C32 53 11 40 11 23.5C11 16.5 16.5 11.5 23 11.5C27.2 11.5 30.5 13.7 32 16.8C33.5 13.7 36.8 11.5 41 11.5C47.5 11.5 53 16.5 53 23.5C53 40 32 53 32 53Z"
-            fill="#F23868"
-            stroke="#FF9EBB"
-            strokeWidth="2"
-          />
-          <circle cx="22" cy="21" r="2.5" fill="#FFF1F5" opacity="0.85" />
-        </svg>
-      );
-
-    case 'g_galaxy':
-      return (
-        <svg width={s} height={s} viewBox="0 0 64 64" fill="none" aria-hidden="true" className={className}>
-          <ellipse cx="32" cy="32" rx="24" ry="9" transform="rotate(-22 32 32)" stroke="#25F4EE" strokeWidth="2.4" />
-          <circle cx="32" cy="32" r="11" fill="#A855F7" />
-          <circle cx="32" cy="32" r="5" fill="#FFD166" />
-          <circle cx="15" cy="18" r="2" fill="#FFFFFF" />
-          <circle cx="50" cy="44" r="2.2" fill="#FFD166" />
-        </svg>
-      );
-
-    case 'g_everest':
-      return (
-        <svg width={s} height={s} viewBox="0 0 64 64" fill="none" aria-hidden="true" className={className}>
-          <path d="M7 49L26 17L37 35L45 23L57 49H7Z" fill="#0EA5E9" />
-          <path d="M26 17L32 28L26 26L21 29L26 17Z" fill="#F8FAFC" />
-          <path d="M45 23L49 32L44 30L40 33L45 23Z" fill="#F8FAFC" />
-          <path d="M22 14L26 9L30 14H22Z" fill="#FFD166" />
-        </svg>
-      );
-
-    case 'g_palace':
-      return (
-        <svg width={s} height={s} viewBox="0 0 64 64" fill="none" aria-hidden="true" className={className}>
-          <path d="M12 50H52V54H12V50Z" fill="#FFD166" />
-          <rect x="18" y="37" width="28" height="13" fill="#9F1239" />
-          <path d="M13 37L32 28L51 37H13Z" fill="#FFD166" />
-          <rect x="22" y="23" width="20" height="8" fill="#BE123C" />
-          <path d="M18 23L32 13L46 23H18Z" fill="#FFD166" />
-          <line x1="32" y1="8" x2="32" y2="14" stroke="#FFFBEB" strokeWidth="2.2" />
-        </svg>
-      );
-
-    case 'g_money_gun':
-      return (
-        <svg width={s} height={s} viewBox="0 0 64 64" fill="none" aria-hidden="true" className={className}>
-          <rect x="14" y="22" width="32" height="14" rx="4" fill="#FFD166" stroke="#B45309" strokeWidth="1.5" />
-          <path d="M22 36L17 52H26L30 36H22Z" fill="#B45309" />
-          <rect x="44" y="25" width="8" height="8" rx="2" fill="#22C55E" />
-          <rect x="46" y="13" width="12" height="7" rx="1.5" transform="rotate(-14 46 13)" fill="#22C55E" stroke="#DCFCE7" strokeWidth="1" />
-          <rect x="40" y="9" width="11" height="6" rx="1.5" transform="rotate(12 40 9)" fill="#4ADE80" />
-          <circle cx="24" cy="29" r="3.5" fill="#16A34A" />
-        </svg>
-      );
-
-    case 'g_rocket':
-      return (
-        <svg width={s} height={s} viewBox="0 0 64 64" fill="none" aria-hidden="true" className={className}>
-          <path d="M32 8C40 16 42 28 40 40H24C22 28 24 16 32 8Z" fill="#F8FAFC" stroke="#25F4EE" strokeWidth="1.8" />
-          <path d="M32 8C36 13 38 18 39 22H25C26 18 28 13 32 8Z" fill="#F23868" />
-          <circle cx="32" cy="28" r="5" fill="#0F172A" stroke="#38BDF8" strokeWidth="2" />
-          <path d="M24 34L15 44L24 41V34Z" fill="#FF7B54" />
-          <path d="M40 34L49 44L40 41V34Z" fill="#FF7B54" />
-          <path d="M27 42L32 56L37 42H27Z" fill="#FFD166" />
-        </svg>
-      );
-
-    case 'g_sunglasses_ar':
-      return (
-        <svg width={s} height={s} viewBox="0 0 64 64" fill="none" aria-hidden="true" className={className}>
-          <rect x="7" y="24" width="22" height="15" rx="4" fill="#0F172A" stroke="#25F4EE" strokeWidth="2.4" />
-          <rect x="35" y="24" width="22" height="15" rx="4" fill="#0F172A" stroke="#F23868" strokeWidth="2.4" />
-          <path d="M29 29H35" stroke="#FFD166" strokeWidth="2.8" strokeLinecap="round" />
-          <path d="M12 28L20 35M40 28L48 35" stroke="#38BDF8" strokeWidth="2" strokeLinecap="round" opacity="0.85" />
-        </svg>
-      );
-
-    case 'g_diamond_gun':
-      return (
-        <svg width={s} height={s} viewBox="0 0 64 64" fill="none" aria-hidden="true" className={className}>
-          <rect x="12" y="23" width="34" height="13" rx="4" fill="#38BDF8" stroke="#E0F2FE" strokeWidth="1.5" />
-          <path d="M20 36L16 52H25L29 36H20Z" fill="#0284C7" />
-          <polygon points="48,14 57,21 48,30 39,21" fill="#E0F2FE" stroke="#25F4EE" strokeWidth="1.6" />
-          <circle cx="24" cy="29" r="3" fill="#FFD166" />
-        </svg>
-      );
-
-    case 'g_lion':
-      return (
-        <svg width={s} height={s} viewBox="0 0 64 64" fill="none" aria-hidden="true" className={className}>
-          <circle cx="32" cy="34" r="19" fill="#B45309" stroke="#FFD166" strokeWidth="2.2" />
-          <circle cx="32" cy="35" r="13" fill="#F59E0B" />
-          <path d="M22 15L26 10L32 14L38 10L42 15H22Z" fill="#FFD166" />
-          <circle cx="27" cy="32" r="2.2" fill="#0F172A" />
-          <circle cx="37" cy="32" r="2.2" fill="#0F172A" />
-          <polygon points="32,37 29,40 35,40" fill="#78350F" />
-        </svg>
-      );
-
-    case 'g_planet':
-      return (
-        <svg width={s} height={s} viewBox="0 0 64 64" fill="none" aria-hidden="true" className={className}>
-          <ellipse cx="32" cy="32" rx="25" ry="8.5" transform="rotate(-18 32 32)" stroke="#FFD166" strokeWidth="2.8" />
-          <circle cx="32" cy="32" r="13" fill="#0EA5E9" />
-          <path d="M22 27C27 29 36 28 42 24" stroke="#BAE6FD" strokeWidth="2" strokeLinecap="round" />
-          <circle cx="51" cy="22" r="3" fill="#F23868" />
-        </svg>
-      );
-
-    case 'g_diamond_flight':
-      return (
-        <svg width={s} height={s} viewBox="0 0 64 64" fill="none" aria-hidden="true" className={className}>
-          <path d="M8 38L54 18L40 46L30 37L19 46L23 34L8 38Z" fill="#38BDF8" stroke="#E0F2FE" strokeWidth="1.5" />
-          <path d="M30 37L54 18L40 46L30 37Z" fill="#25F4EE" />
-          <circle cx="14" cy="49" r="2.2" fill="#FFD166" />
-        </svg>
-      );
-
-    case 'g_universe':
-      return (
-        <svg width={s} height={s} viewBox="0 0 64 64" fill="none" aria-hidden="true" className={className}>
-          <circle cx="32" cy="32" r="22" fill="#1E1B4B" stroke="#E879F9" strokeWidth="2" />
-          <ellipse cx="32" cy="32" rx="26" ry="9" transform="rotate(24 32 32)" stroke="#FFD166" strokeWidth="2.2" />
-          <ellipse cx="32" cy="32" rx="24" ry="8" transform="rotate(-28 32 32)" stroke="#25F4EE" strokeWidth="2" />
-          <circle cx="32" cy="32" r="7" fill="#FFD166" />
-          <circle cx="17" cy="18" r="2" fill="#FFFFFF" />
-          <circle cx="48" cy="46" r="2" fill="#25F4EE" />
-        </svg>
-      );
-
-    case 'g_heart_me':
-      return (
-        <svg width={s} height={s} viewBox="0 0 64 64" fill="none" aria-hidden="true" className={className}>
-          <path
-            d="M32 52C32 52 12 39 12 24C12 17.5 17 13 23 13C27 13 30 15 32 18C34 15 37 13 41 13C47 13 52 17.5 52 24C52 39 32 52 32 52Z"
-            fill="#FF2E6E"
-            stroke="#FFD166"
-            strokeWidth="2.2"
-          />
-          <path d="M25 29H39M32 22V36" stroke="#FFFFFF" strokeWidth="2.6" strokeLinecap="round" />
-        </svg>
-      );
-
-    default:
-      return (
-        <span
-          className={`inline-flex items-center justify-center leading-none select-none ${className}`}
-          style={{ fontSize: `${Math.round(size * 0.72)}px` }}
-        >
-          {emoji}
-        </span>
-      );
-  }
-};
+export { GiftVectorEmblem } from './GiftArtworkEmblems';
 
 /**
  * TikTok-style on-screen motion choreography layer rendered inside GiftAnimationStage.
- * Gives every gift type its own unmistakable dynamic screen entrance, particle trails,
- * speed beams, spotlights, or acoustic waves synced with the Three.js stage.
+ * Scales particle density, shockwaves, light-beams, and focal animations dynamically
+ * from the gift's coin price while giving all 25 archetypes bespoke entrance paths.
  */
 export const GiftScreenMotionChoreography: React.FC<{
   celebration: GiftCelebrationEvent;
 }> = ({ celebration }) => {
   const meta = getGiftAnimationMeta(celebration.giftId);
+  const priceSpec = getGiftPriceDesignSpec(celebration.totalCoins || 1);
+  const particleCap = Math.min(24, Math.max(4, priceSpec.particleCount));
+  const ringCap = Math.min(5, Math.max(1, priceSpec.shockwaveCount));
 
-  switch (meta.archetype) {
-    case 'bike_wheelie':
-      return (
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 overflow-hidden z-[var(--z-stage)]"
-        >
-          {/* Neon speed lane */}
+  const renderPrestigeTakeoverLayer = () => {
+    if (!priceSpec.hasFullTakeoverBeams) return null;
+    return (
+      <>
+        {/* Diagonal VIP/Mythic/Supreme God-Ray Sweeps */}
+        {[-24, 0, 24].map((deg, idx) => (
           <motion.div
-            initial={{ opacity: 0, scaleX: 0.4 }}
-            animate={{ opacity: [0, 0.85, 0.65], scaleX: [0.4, 1.05, 1] }}
-            transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1] }}
-            className="absolute inset-x-4 bottom-6 h-1 rounded-full"
+            key={`beam-${idx}`}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: [0.08, 0.34, 0.08] }}
+            transition={{ duration: 1.8, delay: idx * 0.25, repeat: Infinity, ease: 'easeInOut' }}
+            className="absolute -top-8 left-1/2 -translate-x-1/2 w-24 h-[130%] origin-top"
             style={{
-              background: 'linear-gradient(90deg, transparent, #25F4EE, #F23868, transparent)',
+              transform: `translateX(-50%) rotate(${deg}deg)`,
+              clipPath: 'polygon(36% 0%, 64% 0%, 100% 100%, 0% 100%)',
+              background: `linear-gradient(180deg, ${priceSpec.accentHex}55 0%, ${priceSpec.secondaryHex}18 65%, transparent 100%)`,
             }}
           />
-          {/* Sweeping speed streaks */}
-          {[0, 1, 2, 3, 4].map((idx) => (
+        ))}
+        {/* Radiant Edge Halo */}
+        <motion.div
+          initial={{ opacity: 0.25 }}
+          animate={{ opacity: [0.25, 0.7, 0.25] }}
+          transition={{ duration: 2.1, repeat: Infinity, ease: 'easeInOut' }}
+          className="absolute inset-0 rounded-2xl"
+          style={{
+            boxShadow: `inset 0 0 36px ${priceSpec.glowRgba}`,
+          }}
+        />
+      </>
+    );
+  };
+
+  const renderArchetypeLayer = () => {
+    switch (meta.archetype) {
+      case 'bike_wheelie':
+        return (
+          <>
             <motion.div
-              key={idx}
-              initial={{ x: '110%', opacity: 0 }}
-              animate={{ x: '-120%', opacity: [0, 0.9, 0] }}
-              transition={{
-                duration: 0.85,
-                delay: idx * 0.14,
-                repeat: 2,
-                ease: 'linear',
-              }}
-              className="absolute h-[2px] rounded-full"
+              initial={{ opacity: 0, scaleX: 0.4 }}
+              animate={{ opacity: [0, 0.9, 0.65], scaleX: [0.4, 1.05, 1] }}
+              transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1] }}
+              className="absolute inset-x-4 bottom-6 h-1 rounded-full"
               style={{
-                width: `${68 + idx * 18}px`,
-                top: `${26 + idx * 13}%`,
-                background: idx % 2 === 0 ? '#25F4EE' : '#F23868',
+                background: 'linear-gradient(90deg, transparent, #25F4EE, #F23868, transparent)',
               }}
             />
-          ))}
-          {/* Superbike wheelie pass across lower stage */}
-          <motion.div
-            initial={{ x: '-35%', y: 24, rotate: 0, scale: 0.72, opacity: 0 }}
-            animate={{
-              x: ['-35%', '6%', '10%'],
-              y: [24, -4, 0],
-              rotate: [0, -24, -14],
-              scale: [0.72, 1.08, 1],
-              opacity: [0, 1, 0.25],
-            }}
-            transition={{ duration: 1.7, ease: [0.16, 1, 0.3, 1] }}
-            className="absolute bottom-7 left-6 flex items-center gap-2"
-          >
-            <GiftVectorEmblem giftId="g_superbike" size={56} />
-          </motion.div>
-        </div>
-      );
-
-    case 'moto_cruise':
-      return (
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 overflow-hidden z-[var(--z-stage)]"
-        >
-          {[0, 1, 2].map((idx) => (
+            {Array.from({ length: Math.min(9, Math.max(4, Math.floor(particleCap / 2))) }).map((_, idx) => (
+              <motion.div
+                key={idx}
+                initial={{ x: '110%', opacity: 0 }}
+                animate={{ x: '-120%', opacity: [0, 0.95, 0] }}
+                transition={{ duration: 0.85, delay: idx * 0.12, repeat: 2, ease: 'linear' }}
+                className="absolute h-[2px] rounded-full"
+                style={{
+                  width: `${68 + idx * 16}px`,
+                  top: `${20 + ((idx * 11) % 62)}%`,
+                  background: idx % 2 === 0 ? '#25F4EE' : '#F23868',
+                }}
+              />
+            ))}
             <motion.div
-              key={idx}
-              initial={{ x: '-40%', opacity: 0 }}
-              animate={{ x: '130%', opacity: [0, 0.85, 0] }}
-              transition={{ duration: 1.2, delay: idx * 0.22, repeat: 1, ease: 'easeOut' }}
-              className="absolute h-[2px] w-28 rounded-full"
-              style={{
-                bottom: `${20 + idx * 9}%`,
-                background: idx % 2 === 0 ? '#FF7B54' : '#25F4EE',
-              }}
-            />
-          ))}
-          <motion.div
-            initial={{ x: '-30%', y: 8, opacity: 0 }}
-            animate={{ x: '115%', y: [8, -10, 6], opacity: [0, 1, 1, 0] }}
-            transition={{ duration: 2.1, ease: [0.22, 1, 0.36, 1] }}
-            className="absolute bottom-8 left-0"
-          >
-            <GiftVectorEmblem giftId="g_scooter" size={48} />
-          </motion.div>
-        </div>
-      );
-
-    case 'chopper_flyover':
-      return (
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 overflow-hidden z-[var(--z-stage)]"
-        >
-          {/* Sweeping searchlight beam */}
-          <motion.div
-            initial={{ rotate: -22, opacity: 0 }}
-            animate={{ rotate: [-22, 18, -14], opacity: [0, 0.35, 0.12] }}
-            transition={{ duration: 2.6, repeat: Infinity, repeatType: 'reverse', ease: 'easeInOut' }}
-            className="absolute top-6 left-1/2 -translate-x-1/2 w-36 h-56 origin-top"
-            style={{
-              clipPath: 'polygon(42% 0%, 58% 0%, 100% 100%, 0% 100%)',
-              background: 'linear-gradient(180deg, rgba(56,189,248,0.45), rgba(255,209,102,0.04))',
-            }}
-          />
-          <motion.div
-            initial={{ x: '110%', y: -30, scale: 0.7, opacity: 0 }}
-            animate={{ x: ['110%', '8%', '4%'], y: [-30, 8, 2], scale: [0.7, 1.05, 1], opacity: [0, 1, 0.3] }}
-            transition={{ duration: 2.0, ease: [0.16, 1, 0.3, 1] }}
-            className="absolute top-5 right-6"
-          >
-            <GiftVectorEmblem giftId="g_helicopter" size={56} />
-          </motion.div>
-        </div>
-      );
-
-    case 'phoenix_soar':
-      return (
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 overflow-hidden z-[var(--z-stage)]"
-        >
-          <motion.div
-            initial={{ scale: 0.5, opacity: 0 }}
-            animate={{ scale: [0.5, 1.25, 1.45], opacity: [0, 0.55, 0] }}
-            transition={{ duration: 1.6, repeat: Infinity, ease: 'easeOut' }}
-            className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-56 h-56 rounded-full border-2 border-[#FFD166]/60"
-          />
-          {[0, 1, 2, 3, 4, 5].map((i) => (
-            <motion.span
-              key={i}
-              initial={{ y: 40, opacity: 0 }}
-              animate={{ y: -150, opacity: [0, 1, 0], x: (i - 2.5) * 26 }}
-              transition={{ duration: 1.5, delay: i * 0.16, repeat: Infinity, ease: 'easeOut' }}
-              className="absolute bottom-6 left-1/2 w-2 h-2 rounded-full"
-              style={{ backgroundColor: i % 2 === 0 ? '#FFD166' : '#F23868' }}
-            />
-          ))}
-        </div>
-      );
-
-    case 'dj_drop':
-      return (
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-x-4 bottom-2 h-20 flex items-end justify-between gap-1 z-[var(--z-stage)]"
-        >
-          {Array.from({ length: 14 }).map((_, idx) => (
-            <motion.div
-              key={idx}
+              initial={{ x: '-35%', y: 24, rotate: 0, scale: 0.72, opacity: 0 }}
               animate={{
-                height: ['18%', `${45 + ((idx * 19) % 50)}%`, '22%'],
-                opacity: [0.45, 0.9, 0.45],
+                x: ['-35%', '6%', '10%'],
+                y: [24, -4, 0],
+                rotate: [0, -24, -14],
+                scale: [0.72, 1.1, 1],
+                opacity: [0, 1, 0.25],
               }}
-              transition={{
-                duration: 0.42 + (idx % 4) * 0.12,
-                repeat: Infinity,
-                repeatType: 'reverse',
-                delay: idx * 0.04,
+              transition={{ duration: 1.7, ease: [0.16, 1, 0.3, 1] }}
+              className="absolute bottom-7 left-6"
+            >
+              <GiftVectorEmblem giftId="g_superbike" size={56} coinCost={celebration.totalCoins} showPrestigeHalo />
+            </motion.div>
+          </>
+        );
+
+      case 'moto_cruise':
+        return (
+          <>
+            {Array.from({ length: Math.min(6, Math.max(3, Math.floor(particleCap / 3))) }).map((_, idx) => (
+              <motion.div
+                key={idx}
+                initial={{ x: '-40%', opacity: 0 }}
+                animate={{ x: '130%', opacity: [0, 0.85, 0] }}
+                transition={{ duration: 1.15, delay: idx * 0.2, repeat: 1, ease: 'easeOut' }}
+                className="absolute h-[2px] w-28 rounded-full"
+                style={{
+                  bottom: `${16 + idx * 8}%`,
+                  background: idx % 2 === 0 ? '#FF7B54' : '#25F4EE',
+                }}
+              />
+            ))}
+            <motion.div
+              initial={{ x: '-30%', y: 8, opacity: 0 }}
+              animate={{ x: '115%', y: [8, -10, 6], opacity: [0, 1, 1, 0] }}
+              transition={{ duration: 2.1, ease: [0.22, 1, 0.36, 1] }}
+              className="absolute bottom-8 left-0"
+            >
+              <GiftVectorEmblem giftId="g_scooter" size={48} coinCost={celebration.totalCoins} />
+            </motion.div>
+          </>
+        );
+
+      case 'supercar_drift':
+        return (
+          <>
+            {[0, 1].map((lane) => (
+              <motion.div
+                key={`skid-${lane}`}
+                initial={{ scaleX: 0, opacity: 0 }}
+                animate={{ scaleX: [0, 1, 0.9], opacity: [0, 0.85, 0.25] }}
+                transition={{ duration: 1.2, delay: lane * 0.1, ease: [0.16, 1, 0.3, 1] }}
+                className="absolute inset-x-5 h-1 rounded-full origin-left"
+                style={{
+                  bottom: `${22 + lane * 10}px`,
+                  background:
+                    lane === 0
+                      ? 'linear-gradient(90deg, #C084FC, #25F4EE, transparent)'
+                      : 'linear-gradient(90deg, #F23868, #FFD166, transparent)',
+                }}
+              />
+            ))}
+            {Array.from({ length: Math.min(10, particleCap) }).map((_, idx) => (
+              <motion.span
+                key={`spark-${idx}`}
+                initial={{ x: '15%', y: '78%', opacity: 0, scale: 0.4 }}
+                animate={{
+                  x: `${28 + idx * 7}%`,
+                  y: `${62 + ((idx * 9) % 24)}%`,
+                  opacity: [0, 1, 0],
+                  scale: [0.5, 1.3, 0.3],
+                }}
+                transition={{ duration: 0.9, delay: idx * 0.08, repeat: 2 }}
+                className="absolute w-2 h-2 rounded-full"
+                style={{ backgroundColor: idx % 2 === 0 ? '#25F4EE' : '#C084FC' }}
+              />
+            ))}
+            <motion.div
+              initial={{ x: '-35%', y: 14, rotate: -10, scale: 0.78, opacity: 0 }}
+              animate={{
+                x: ['-35%', '14%', '72%'],
+                y: [14, -2, 8],
+                rotate: [-10, 8, -4],
+                scale: [0.78, 1.12, 0.95],
+                opacity: [0, 1, 0.2],
               }}
-              className="flex-1 rounded-t-full"
+              transition={{ duration: 1.85, ease: [0.16, 1, 0.3, 1] }}
+              className="absolute bottom-6 left-4"
+            >
+              <GiftVectorEmblem giftId="g_supercar" size={58} coinCost={celebration.totalCoins} showPrestigeHalo />
+            </motion.div>
+          </>
+        );
+
+      case 'yacht_cruise':
+        return (
+          <>
+            {[0, 1, 2].map((w) => (
+              <motion.div
+                key={`wave-${w}`}
+                initial={{ x: '-15%', opacity: 0 }}
+                animate={{ x: ['0%', '14%', '0%'], opacity: [0.25, 0.75, 0.3] }}
+                transition={{ duration: 2.2, delay: w * 0.28, repeat: Infinity, ease: 'easeInOut' }}
+                className="absolute inset-x-0 h-1.5 rounded-full"
+                style={{
+                  bottom: `${12 + w * 11}px`,
+                  background: 'linear-gradient(90deg, transparent, #25F4EE, #38BDF8, transparent)',
+                }}
+              />
+            ))}
+            <motion.div
+              initial={{ x: '-25%', y: 8, opacity: 0 }}
+              animate={{ x: ['-25%', '12%', '24%'], y: [8, -4, 4], opacity: [0, 1, 0.3] }}
+              transition={{ duration: 2.3, ease: [0.22, 1, 0.36, 1] }}
+              className="absolute bottom-7 left-6"
+            >
+              <GiftVectorEmblem giftId="g_yacht" size={54} coinCost={celebration.totalCoins} showPrestigeHalo />
+            </motion.div>
+          </>
+        );
+
+      case 'chopper_flyover':
+        return (
+          <>
+            <motion.div
+              initial={{ rotate: -22, opacity: 0 }}
+              animate={{ rotate: [-22, 18, -14], opacity: [0, 0.42, 0.14] }}
+              transition={{ duration: 2.4, repeat: Infinity, repeatType: 'reverse', ease: 'easeInOut' }}
+              className="absolute top-6 left-1/2 -translate-x-1/2 w-40 h-56 origin-top"
               style={{
-                background:
-                  idx % 2 === 0
-                    ? 'linear-gradient(180deg, #25F4EE, rgba(37,244,238,0.1))'
-                    : 'linear-gradient(180deg, #B388FF, rgba(242,56,104,0.12))',
+                clipPath: 'polygon(42% 0%, 58% 0%, 100% 100%, 0% 100%)',
+                background: `linear-gradient(180deg, ${meta.accentHex}77, rgba(255,209,102,0.04))`,
               }}
             />
-          ))}
-        </div>
-      );
-
-    case 'trophy_victory':
-      return (
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 overflow-hidden z-[var(--z-stage)]"
-        >
-          {[-20, 0, 20].map((deg, idx) => (
             <motion.div
-              key={idx}
+              initial={{ x: '110%', y: -30, scale: 0.7, opacity: 0 }}
+              animate={{ x: ['110%', '8%', '4%'], y: [-30, 8, 2], scale: [0.7, 1.12, 1], opacity: [0, 1, 0.3] }}
+              transition={{ duration: 2.0, ease: [0.16, 1, 0.3, 1] }}
+              className="absolute top-5 right-6"
+            >
+              <GiftVectorEmblem
+                giftId={celebration.giftId}
+                size={priceSpec.band >= 6 ? 64 : 56}
+                coinCost={celebration.totalCoins}
+                showPrestigeHalo={priceSpec.hasHaloFrame}
+              />
+            </motion.div>
+          </>
+        );
+
+      case 'phoenix_soar':
+        return (
+          <>
+            {Array.from({ length: Math.min(3, ringCap) }).map((__, r) => (
+              <motion.div
+                key={`phx-ring-${r}`}
+                initial={{ scale: 0.4, opacity: 0 }}
+                animate={{ scale: [0.45, 1.35 + r * 0.25, 1.7 + r * 0.25], opacity: [0, 0.65, 0] }}
+                transition={{ duration: 1.5, delay: r * 0.25, repeat: Infinity, ease: 'easeOut' }}
+                className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-52 h-52 rounded-full border-2"
+                style={{ borderColor: r % 2 === 0 ? meta.accentHex : meta.secondaryHex }}
+              />
+            ))}
+            {Array.from({ length: Math.min(14, particleCap) }).map((_, i) => (
+              <motion.span
+                key={i}
+                initial={{ y: 40, opacity: 0 }}
+                animate={{ y: -175, opacity: [0, 1, 0], x: (i - Math.min(14, particleCap) / 2) * 18 }}
+                transition={{ duration: 1.45, delay: i * 0.1, repeat: Infinity, ease: 'easeOut' }}
+                className="absolute bottom-6 left-1/2 w-2 h-2 rounded-full"
+                style={{ backgroundColor: i % 2 === 0 ? meta.accentHex : meta.secondaryHex }}
+              />
+            ))}
+          </>
+        );
+
+      case 'dj_drop':
+        return (
+          <div className="absolute inset-x-4 bottom-2 h-20 flex items-end justify-between gap-1">
+            {Array.from({ length: 14 }).map((_, idx) => (
+              <motion.div
+                key={idx}
+                animate={{
+                  height: ['18%', `${45 + ((idx * 19) % 50)}%`, '22%'],
+                  opacity: [0.45, 0.92, 0.45],
+                }}
+                transition={{
+                  duration: 0.42 + (idx % 4) * 0.12,
+                  repeat: Infinity,
+                  repeatType: 'reverse',
+                  delay: idx * 0.04,
+                }}
+                className="flex-1 rounded-t-full"
+                style={{
+                  background:
+                    idx % 2 === 0
+                      ? 'linear-gradient(180deg, #25F4EE, rgba(37,244,238,0.1))'
+                      : 'linear-gradient(180deg, #B388FF, rgba(242,56,104,0.12))',
+                }}
+              />
+            ))}
+          </div>
+        );
+
+      case 'trophy_victory':
+        return (
+          <>
+            {[-22, 0, 22].map((deg, idx) => (
+              <motion.div
+                key={idx}
+                initial={{ opacity: 0 }}
+                animate={{ opacity: [0.15, 0.48, 0.15] }}
+                transition={{ duration: 1.4, delay: idx * 0.2, repeat: Infinity }}
+                className="absolute bottom-0 left-1/2 -translate-x-1/2 w-20 h-full origin-bottom"
+                style={{
+                  transform: `translateX(-50%) rotate(${deg}deg)`,
+                  clipPath: 'polygon(35% 100%, 65% 100%, 100% 0%, 0% 0%)',
+                  background: `linear-gradient(0deg, ${meta.accentHex}55, transparent)`,
+                }}
+              />
+            ))}
+            {Array.from({ length: Math.min(12, particleCap) }).map((_, idx) => (
+              <motion.span
+                key={`conf-${idx}`}
+                initial={{ y: -15, x: `${10 + ((idx * 8) % 80)}%`, opacity: 0, rotate: 0 }}
+                animate={{ y: 240, opacity: [0, 1, 0], rotate: idx % 2 === 0 ? 260 : -260 }}
+                transition={{ duration: 1.8, delay: idx * 0.11, repeat: Infinity, ease: 'linear' }}
+                className="absolute top-0 w-2.5 h-1.5 rounded-sm"
+                style={{ backgroundColor: idx % 2 === 0 ? meta.accentHex : meta.secondaryHex }}
+              />
+            ))}
+          </>
+        );
+
+      case 'comet_arc':
+      case 'paper_glider':
+        return (
+          <>
+            <motion.div
+              initial={{ x: '-20%', y: '75%', opacity: 0, scale: 0.7 }}
+              animate={{
+                x: ['-20%', '45%', '110%'],
+                y: ['75%', '22%', '-15%'],
+                opacity: [0, 1, 0],
+                scale: [0.7, 1.12, 0.85],
+              }}
+              transition={{ duration: 1.9, repeat: 1, ease: [0.22, 1, 0.36, 1] }}
+              className="absolute"
+            >
+              <GiftVectorEmblem giftId={celebration.giftId} size={48} coinCost={celebration.totalCoins} />
+            </motion.div>
+            {Array.from({ length: Math.min(10, particleCap) }).map((_, idx) => (
+              <motion.span
+                key={`trail-${idx}`}
+                initial={{ opacity: 0, scale: 0.4, x: `${12 + idx * 8}%`, y: `${72 - idx * 6}%` }}
+                animate={{ opacity: [0, 0.95, 0], scale: [0.5, 1.25, 0.3] }}
+                transition={{ duration: 1.2, delay: idx * 0.09, repeat: 1 }}
+                className="absolute w-2 h-2 rounded-full"
+                style={{ backgroundColor: idx % 2 === 0 ? meta.accentHex : meta.secondaryHex }}
+              />
+            ))}
+          </>
+        );
+
+      case 'bouquet_bloom':
+      case 'love_aura':
+        return (
+          <>
+            {Array.from({ length: Math.min(3, ringCap) }).map((_, ring) => (
+              <motion.div
+                key={`aura-ring-${ring}`}
+                initial={{ scale: 0.45, opacity: 0.72 }}
+                animate={{ scale: 1.65 + ring * 0.25, opacity: 0 }}
+                transition={{ duration: 1.35, delay: ring * 0.3, repeat: Infinity, ease: 'easeOut' }}
+                className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-40 h-40 rounded-full border-2"
+                style={{ borderColor: ring % 2 === 0 ? meta.accentHex : meta.secondaryHex }}
+              />
+            ))}
+            {Array.from({ length: Math.min(12, particleCap) }).map((_, idx) => (
+              <motion.span
+                key={idx}
+                initial={{ y: -20, opacity: 0, x: `${8 + ((idx * 9) % 84)}%` }}
+                animate={{ y: 245, opacity: [0, 0.95, 0], rotate: 180 + idx * 45 }}
+                transition={{ duration: 2.1, delay: idx * 0.16, repeat: Infinity, ease: 'linear' }}
+                className="absolute top-0 w-2.5 h-2.5 rounded-full"
+                style={{ backgroundColor: idx % 2 === 0 ? meta.accentHex : meta.secondaryHex }}
+              />
+            ))}
+          </>
+        );
+
+      case 'steaming_snack':
+      case 'boba_fizz':
+        return (
+          <>
+            {Array.from({ length: Math.min(10, Math.max(5, particleCap)) }).map((_, idx) => (
+              <motion.span
+                key={`steam-${idx}`}
+                initial={{ y: '72%', x: `${34 + (idx % 5) * 8}%`, opacity: 0, scale: 0.5 }}
+                animate={{
+                  y: ['72%', '34%', '12%'],
+                  opacity: [0, 0.78, 0],
+                  scale: [0.5, 1.3, 1.6],
+                }}
+                transition={{ duration: 1.7, delay: idx * 0.18, repeat: Infinity, ease: 'easeOut' }}
+                className="absolute w-3.5 h-3.5 rounded-full"
+                style={{
+                  backgroundColor:
+                    meta.archetype === 'boba_fizz'
+                      ? idx % 2 === 0
+                        ? '#34D399'
+                        : '#25F4EE'
+                      : idx % 2 === 0
+                        ? meta.accentHex
+                        : '#FFFBEB',
+                  opacity: 0.5,
+                }}
+              />
+            ))}
+          </>
+        );
+
+      case 'khukuri_clash':
+        return (
+          <>
+            {[-28, 28].map((deg, idx) => (
+              <motion.div
+                key={`slash-${idx}`}
+                initial={{ scaleX: 0, opacity: 0 }}
+                animate={{ scaleX: [0, 1.2, 0.9], opacity: [0, 1, 0] }}
+                transition={{ duration: 0.7, delay: idx * 0.14, repeat: 2, repeatDelay: 0.45 }}
+                className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-56 h-1.5 rounded-full"
+                style={{
+                  transform: `translate(-50%, -50%) rotate(${deg}deg)`,
+                  background: 'linear-gradient(90deg, transparent, #E2E8F0, #38BDF8, transparent)',
+                  boxShadow: '0 0 18px rgba(56,189,248,0.85)',
+                }}
+              />
+            ))}
+            <motion.div
+              initial={{ scale: 0.3, opacity: 0.9 }}
+              animate={{ scale: 2.0, opacity: 0 }}
+              transition={{ duration: 1.1, repeat: Infinity, ease: 'easeOut' }}
+              className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-32 h-32 rounded-full border-2 border-[#38BDF8]"
+            />
+          </>
+        );
+
+      case 'sarangi_wave':
+        return (
+          <div className="absolute inset-0 flex items-center justify-center">
+            {Array.from({ length: Math.min(4, Math.max(3, ringCap)) }).map((__, ring) => (
+              <motion.div
+                key={ring}
+                initial={{ scale: 0.35, opacity: 0.72 }}
+                animate={{ scale: 1.9, opacity: 0 }}
+                transition={{ duration: 1.75, delay: ring * 0.45, repeat: Infinity, ease: 'easeOut' }}
+                className="absolute w-32 h-32 rounded-full border-2"
+                style={{ borderColor: ring % 2 === 0 ? meta.accentHex : meta.secondaryHex }}
+              />
+            ))}
+          </div>
+        );
+
+      case 'royal_palace':
+      case 'festival_glow':
+        return (
+          <>
+            {Array.from({ length: Math.min(3, ringCap) }).map((__, r) => (
+              <motion.div
+                key={`fest-ring-${r}`}
+                initial={{ scale: 0.4, opacity: 0.7 }}
+                animate={{ scale: 1.9 + r * 0.25, opacity: 0 }}
+                transition={{ duration: 1.65, delay: r * 0.35, repeat: Infinity, ease: 'easeOut' }}
+                className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-36 h-36 rounded-full border"
+                style={{ borderColor: r % 2 === 0 ? meta.accentHex : '#FFD166' }}
+              />
+            ))}
+            {Array.from({ length: Math.min(12, particleCap) }).map((_, idx) => (
+              <motion.span
+                key={`lantern-${idx}`}
+                initial={{ y: 210, x: `${10 + ((idx * 8.5) % 80)}%`, opacity: 0 }}
+                animate={{ y: -20, opacity: [0, 0.95, 0] }}
+                transition={{ duration: 2.2, delay: idx * 0.16, repeat: Infinity, ease: 'easeOut' }}
+                className="absolute top-0 w-2.5 h-3 rounded-full"
+                style={{
+                  background: `radial-gradient(circle, #FFFBEB 0%, ${idx % 2 === 0 ? meta.accentHex : meta.secondaryHex} 75%)`,
+                  boxShadow: `0 0 10px ${meta.accentHex}`,
+                }}
+              />
+            ))}
+          </>
+        );
+
+      case 'everest_summit':
+        return (
+          <>
+            <motion.div
               initial={{ opacity: 0 }}
-              animate={{ opacity: [0.15, 0.45, 0.15] }}
-              transition={{ duration: 1.4, delay: idx * 0.2, repeat: Infinity }}
-              className="absolute bottom-0 left-1/2 -translate-x-1/2 w-20 h-full origin-bottom"
+              animate={{ opacity: [0.15, 0.5, 0.15] }}
+              transition={{ duration: 2.2, repeat: Infinity, ease: 'easeInOut' }}
+              className="absolute inset-x-0 top-0 h-28"
               style={{
-                transform: `translateX(-50%) rotate(${deg}deg)`,
-                clipPath: 'polygon(35% 100%, 65% 100%, 100% 0%, 0% 0%)',
-                background: 'linear-gradient(0deg, rgba(255,209,102,0.34), transparent)',
+                background: 'linear-gradient(180deg, rgba(56,189,248,0.28), rgba(255,209,102,0.08), transparent)',
               }}
             />
-          ))}
-        </div>
-      );
+            {Array.from({ length: Math.min(16, particleCap) }).map((_, idx) => (
+              <motion.span
+                key={`snow-${idx}`}
+                initial={{ y: -15, x: `${6 + ((idx * 6.5) % 88)}%`, opacity: 0 }}
+                animate={{ y: 245, x: `${12 + ((idx * 6.5) % 88)}%`, opacity: [0, 0.95, 0] }}
+                transition={{ duration: 1.6 + (idx % 3) * 0.35, delay: idx * 0.11, repeat: Infinity, ease: 'linear' }}
+                className="absolute top-0 w-2 h-2 rounded-full bg-white shadow-[0_0_8px_#BAE6FD]"
+              />
+            ))}
+          </>
+        );
 
-    case 'comet_arc':
-    case 'paper_glider':
-      return (
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 overflow-hidden z-[var(--z-stage)]"
-        >
-          <motion.div
-            initial={{ x: '-20%', y: '75%', opacity: 0, scale: 0.7 }}
-            animate={{
-              x: ['-20%', '45%', '110%'],
-              y: ['75%', '22%', '-15%'],
-              opacity: [0, 1, 0],
-              scale: [0.7, 1.08, 0.85],
-            }}
-            transition={{ duration: 1.9, repeat: 1, ease: [0.22, 1, 0.36, 1] }}
-            className="absolute"
-          >
-            <GiftVectorEmblem giftId={celebration.giftId} size={46} />
-          </motion.div>
-        </div>
-      );
+      case 'cosmic_galaxy':
+        return (
+          <>
+            {Array.from({ length: Math.min(4, Math.max(2, ringCap)) }).map((__, r) => (
+              <motion.div
+                key={`orbit-${r}`}
+                animate={{ rotate: r % 2 === 0 ? 360 : -360 }}
+                transition={{ duration: 4.5 + r * 1.4, repeat: Infinity, ease: 'linear' }}
+                className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full border"
+                style={{
+                  width: `${118 + r * 38}px`,
+                  height: `${44 + r * 16}px`,
+                  borderColor: r % 2 === 0 ? meta.accentHex : meta.secondaryHex,
+                  opacity: 0.72,
+                }}
+              />
+            ))}
+            {Array.from({ length: Math.min(14, particleCap) }).map((_, idx) => (
+              <motion.span
+                key={`star-${idx}`}
+                initial={{ opacity: 0.15, scale: 0.6 }}
+                animate={{ opacity: [0.15, 1, 0.15], scale: [0.6, 1.35, 0.6] }}
+                transition={{ duration: 1.3, delay: idx * 0.12, repeat: Infinity }}
+                className="absolute w-1.5 h-1.5 rounded-full"
+                style={{
+                  left: `${8 + ((idx * 17) % 84)}%`,
+                  top: `${12 + ((idx * 23) % 74)}%`,
+                  backgroundColor: idx % 2 === 0 ? '#FFD166' : '#25F4EE',
+                }}
+              />
+            ))}
+          </>
+        );
 
-    case 'bouquet_bloom':
-    case 'love_aura':
-      return (
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 overflow-hidden z-[var(--z-stage)]"
-        >
-          <motion.div
-            initial={{ scale: 0.45, opacity: 0.7 }}
-            animate={{ scale: 1.65, opacity: 0 }}
-            transition={{ duration: 1.35, repeat: Infinity, ease: 'easeOut' }}
-            className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-40 h-40 rounded-full border-2"
-            style={{ borderColor: meta.accentHex }}
-          />
-          {Array.from({ length: 6 }).map((_, idx) => (
-            <motion.span
-              key={idx}
-              initial={{ y: -20, opacity: 0, x: `${14 + idx * 14}%` }}
-              animate={{ y: 240, opacity: [0, 0.95, 0], rotate: 180 + idx * 45 }}
-              transition={{ duration: 2.2, delay: idx * 0.25, repeat: Infinity, ease: 'linear' }}
-              className="absolute top-0 w-2.5 h-2.5 rounded-full"
-              style={{ backgroundColor: idx % 2 === 0 ? meta.accentHex : meta.secondaryHex }}
-            />
-          ))}
-        </div>
-      );
+      case 'money_rain':
+        return (
+          <>
+            {Array.from({ length: Math.min(18, Math.max(10, particleCap)) }).map((_, idx) => (
+              <motion.div
+                key={idx}
+                initial={{ y: -24, x: `${6 + ((idx * 7.5) % 88)}%`, opacity: 0, rotate: -20 }}
+                animate={{
+                  y: 300,
+                  opacity: [0, 1, 1, 0],
+                  rotate: idx % 2 === 0 ? 220 : -200,
+                }}
+                transition={{
+                  duration: 1.7 + (idx % 3) * 0.22,
+                  delay: idx * 0.09,
+                  repeat: Infinity,
+                  ease: 'linear',
+                }}
+                className="absolute top-0 w-7 h-4 rounded-sm border border-white/40 shadow-md"
+                style={{
+                  background: idx % 3 === 0 ? '#FFD166' : meta.accentHex,
+                }}
+              />
+            ))}
+          </>
+        );
 
-    case 'sarangi_wave':
-      return (
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 flex items-center justify-center overflow-hidden z-[var(--z-stage)]"
-        >
-          {[0, 1, 2].map((ring) => (
+      case 'rocket_launch':
+        return (
+          <>
             <motion.div
-              key={ring}
-              initial={{ scale: 0.35, opacity: 0.7 }}
-              animate={{ scale: 1.85, opacity: 0 }}
-              transition={{ duration: 1.8, delay: ring * 0.55, repeat: Infinity, ease: 'easeOut' }}
-              className="absolute w-32 h-32 rounded-full border"
-              style={{ borderColor: meta.accentHex }}
-            />
-          ))}
-        </div>
-      );
+              initial={{ y: '85%', scale: 0.7, opacity: 0 }}
+              animate={{ y: ['85%', '15%', '-20%'], scale: [0.7, 1.18, 0.9], opacity: [0, 1, 0] }}
+              transition={{ duration: 1.8, repeat: 1, ease: [0.16, 1, 0.3, 1] }}
+              className="absolute left-1/2 -translate-x-1/2"
+            >
+              <GiftVectorEmblem
+                giftId={celebration.giftId}
+                size={58}
+                coinCost={celebration.totalCoins}
+                showPrestigeHalo={priceSpec.hasHaloFrame}
+              />
+            </motion.div>
+            {Array.from({ length: Math.min(4, ringCap) }).map((__, i) => (
+              <motion.div
+                key={i}
+                initial={{ scale: 0.3, opacity: 0.75 }}
+                animate={{ scale: 2.3, opacity: 0 }}
+                transition={{ duration: 1.1, delay: i * 0.25, repeat: Infinity }}
+                className="absolute bottom-6 left-1/2 -translate-x-1/2 w-24 h-24 rounded-full border-2"
+                style={{ borderColor: i % 2 === 0 ? meta.accentHex : meta.secondaryHex }}
+              />
+            ))}
+          </>
+        );
 
-    case 'money_rain':
-      return (
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 overflow-hidden z-[var(--z-stage)]"
-        >
-          {Array.from({ length: 12 }).map((_, idx) => (
+      case 'ar_glasses':
+        return (
+          <>
             <motion.div
-              key={idx}
-              initial={{ y: -24, x: `${6 + (idx * 8) % 88}%`, opacity: 0, rotate: -20 }}
-              animate={{
-                y: 300,
-                opacity: [0, 1, 1, 0],
-                rotate: idx % 2 === 0 ? 220 : -200,
-              }}
-              transition={{
-                duration: 1.8 + (idx % 3) * 0.25,
-                delay: idx * 0.11,
-                repeat: Infinity,
-                ease: 'linear',
-              }}
-              className="absolute top-0 w-7 h-4 rounded-sm border border-white/40 shadow-md"
-              style={{
-                background: idx % 3 === 0 ? '#FFD166' : '#22C55E',
-              }}
-            />
-          ))}
-        </div>
-      );
-
-    case 'rocket_launch':
-      return (
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 overflow-hidden z-[var(--z-stage)]"
-        >
-          <motion.div
-            initial={{ y: '85%', scale: 0.7, opacity: 0 }}
-            animate={{ y: ['85%', '15%', '-20%'], scale: [0.7, 1.15, 0.9], opacity: [0, 1, 0] }}
-            transition={{ duration: 1.8, repeat: 1, ease: [0.16, 1, 0.3, 1] }}
-            className="absolute left-1/2 -translate-x-1/2"
-          >
-            <GiftVectorEmblem giftId={celebration.giftId} size={56} />
-          </motion.div>
-          {[0, 1, 2, 3].map((i) => (
+              initial={{ y: -60, scale: 0.65, opacity: 0 }}
+              animate={{ y: 24, scale: 1.08, opacity: [0, 1, 0.4] }}
+              transition={{ duration: 1.1, ease: [0.16, 1, 0.3, 1] }}
+              className="absolute top-4 left-1/2 -translate-x-1/2"
+            >
+              <GiftVectorEmblem giftId="g_sunglasses_ar" size={64} coinCost={celebration.totalCoins} />
+            </motion.div>
             <motion.div
-              key={i}
-              initial={{ scale: 0.3, opacity: 0.7 }}
-              animate={{ scale: 2.2, opacity: 0 }}
-              transition={{ duration: 1.1, delay: i * 0.28, repeat: Infinity }}
-              className="absolute bottom-6 left-1/2 -translate-x-1/2 w-24 h-24 rounded-full border-2 border-[#FF7B54]"
+              initial={{ x: '-100%', opacity: 0 }}
+              animate={{ x: '130%', opacity: [0, 0.8, 0] }}
+              transition={{ duration: 1.3, repeat: 1, ease: 'easeInOut' }}
+              className="absolute top-12 inset-x-0 h-0.5 bg-gradient-to-r from-transparent via-[#25F4EE] to-transparent"
             />
-          ))}
-        </div>
-      );
+          </>
+        );
 
-    case 'ar_glasses':
-      return (
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 overflow-hidden z-[var(--z-stage)]"
-        >
-          <motion.div
-            initial={{ y: -60, scale: 0.65, opacity: 0 }}
-            animate={{ y: 24, scale: 1.05, opacity: [0, 1, 0.4] }}
-            transition={{ duration: 1.1, ease: [0.16, 1, 0.3, 1] }}
-            className="absolute top-4 left-1/2 -translate-x-1/2"
-          >
-            <GiftVectorEmblem giftId="g_sunglasses_ar" size={64} />
-          </motion.div>
-        </div>
-      );
+      case 'lion_roar':
+        return (
+          <>
+            {Array.from({ length: Math.min(5, Math.max(4, ringCap)) }).map((__, ring) => (
+              <motion.div
+                key={ring}
+                initial={{ scale: 0.3, opacity: 0.9 }}
+                animate={{ scale: 2.6 + ring * 0.2, opacity: 0 }}
+                transition={{ duration: 1.35, delay: ring * 0.24, repeat: Infinity, ease: 'easeOut' }}
+                className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-36 h-36 rounded-full border-2"
+                style={{ borderColor: ring % 2 === 0 ? '#FFD166' : '#F23868' }}
+              />
+            ))}
+            {Array.from({ length: Math.min(16, particleCap) }).map((_, idx) => (
+              <motion.span
+                key={`roar-ember-${idx}`}
+                initial={{ x: '50%', y: '50%', opacity: 0.95, scale: 0.6 }}
+                animate={{
+                  x: `${50 + Math.cos((idx / 16) * Math.PI * 2) * 44}%`,
+                  y: `${50 + Math.sin((idx / 16) * Math.PI * 2) * 40}%`,
+                  opacity: 0,
+                  scale: 1.4,
+                }}
+                transition={{ duration: 1.25, delay: (idx % 4) * 0.12, repeat: Infinity, ease: 'easeOut' }}
+                className="absolute w-2 h-2 rounded-full"
+                style={{ backgroundColor: idx % 2 === 0 ? '#FFD166' : '#F23868' }}
+              />
+            ))}
+          </>
+        );
 
-    case 'lion_roar':
-    case 'universe_takeover':
-      return (
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 overflow-hidden z-[var(--z-stage)]"
-        >
-          {[0, 1, 2, 3].map((ring) => (
-            <motion.div
-              key={ring}
-              initial={{ scale: 0.3, opacity: 0.85 }}
-              animate={{ scale: 2.6, opacity: 0 }}
-              transition={{ duration: 1.5, delay: ring * 0.35, repeat: Infinity, ease: 'easeOut' }}
-              className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-36 h-36 rounded-full border-2"
-              style={{ borderColor: ring % 2 === 0 ? meta.accentHex : meta.secondaryHex }}
-            />
-          ))}
-        </div>
-      );
+      case 'universe_takeover':
+        return (
+          <>
+            {[0, 1, 2].map((orbitIdx) => (
+              <motion.div
+                key={`uni-orbit-${orbitIdx}`}
+                animate={{ rotate: orbitIdx % 2 === 0 ? 360 : -360 }}
+                transition={{ duration: 5 + orbitIdx * 1.8, repeat: Infinity, ease: 'linear' }}
+                className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full border-2"
+                style={{
+                  width: `${130 + orbitIdx * 48}px`,
+                  height: `${48 + orbitIdx * 20}px`,
+                  borderColor:
+                    orbitIdx === 0 ? '#FFD166' : orbitIdx === 1 ? '#E879F9' : '#25F4EE',
+                  opacity: 0.78,
+                }}
+              />
+            ))}
+            {Array.from({ length: ringCap }).map((__, ring) => (
+              <motion.div
+                key={`uni-wave-${ring}`}
+                initial={{ scale: 0.25, opacity: 0.85 }}
+                animate={{ scale: 2.8, opacity: 0 }}
+                transition={{ duration: 1.65, delay: ring * 0.3, repeat: Infinity, ease: 'easeOut' }}
+                className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-36 h-36 rounded-full border-2"
+                style={{ borderColor: ring % 2 === 0 ? '#E879F9' : '#FFD166' }}
+              />
+            ))}
+            {Array.from({ length: Math.min(20, particleCap) }).map((_, idx) => (
+              <motion.span
+                key={`uni-star-${idx}`}
+                initial={{ opacity: 0, scale: 0.4 }}
+                animate={{ opacity: [0, 1, 0], scale: [0.4, 1.5, 0.5] }}
+                transition={{ duration: 1.4, delay: idx * 0.08, repeat: Infinity }}
+                className="absolute w-2 h-2 rounded-full"
+                style={{
+                  left: `${6 + ((idx * 13) % 88)}%`,
+                  top: `${8 + ((idx * 19) % 82)}%`,
+                  backgroundColor:
+                    idx % 3 === 0 ? '#FFD166' : idx % 3 === 1 ? '#E879F9' : '#25F4EE',
+                  boxShadow: '0 0 10px currentColor',
+                }}
+              />
+            ))}
+          </>
+        );
 
-    default:
-      return (
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 overflow-hidden z-[var(--z-stage)]"
-        >
+      default:
+        return (
           <motion.div
             initial={{ scale: 0.55, opacity: 0.55 }}
             animate={{ scale: 1.5, opacity: 0 }}
@@ -1228,7 +1189,17 @@ export const GiftScreenMotionChoreography: React.FC<{
             className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-36 h-36 rounded-full border"
             style={{ borderColor: `${meta.accentHex}AA` }}
           />
-        </div>
-      );
-  }
+        );
+    }
+  };
+
+  return (
+    <div
+      aria-hidden="true"
+      className="pointer-events-none absolute inset-0 overflow-hidden z-[var(--z-stage)]"
+    >
+      {renderPrestigeTakeoverLayer()}
+      {renderArchetypeLayer()}
+    </div>
+  );
 };

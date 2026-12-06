@@ -4,8 +4,9 @@ import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment
 import { GiftCelebrationEvent } from '../types/AVYRA';
 import { resolveGiftAnimationSpec } from '../engine/GiftAnimationEngine';
 import { buildGift3DScene } from '../engine/Gift3DModels';
+import { getGiftPriceDesignSpec } from '../engine/businessRules';
 import { formatT, useAVYRAI18n } from '../i18n/translations';
-import { GiftScreenMotionChoreography } from './GiftVisualDesigns';
+import { GiftScreenMotionChoreography, GiftVectorEmblem } from './GiftVisualDesigns';
 
 interface StageVisualProfile {
   gradient: string;
@@ -379,6 +380,7 @@ export const GiftAnimationStage: React.FC<{
   const { t } = useAVYRAI18n();
   const profile = getStageProfile(celebration.giftId);
   const spec = resolveGiftAnimationSpec(celebration);
+  const priceSpec = getGiftPriceDesignSpec(celebration.totalCoins || 1);
 
   const mountRef = useRef<HTMLDivElement | null>(null);
   const pointerTiltRef = useRef<{ x: number; y: number }>({ x: 0, y: 0 });
@@ -589,40 +591,61 @@ export const GiftAnimationStage: React.FC<{
 
       const activeCombo = comboCountRef.current;
       const isCombo = activeCombo >= 2;
+      const isPrestigeStage = priceSpec.band >= 4;
       const intensityTier = isCombo ? Math.min(4, activeCombo) : 1;
       const speedMult = isCombo ? Math.min(2.1, 1 + (intensityTier - 1) * 0.28) : 1;
       simElapsed += delta * speedMult;
 
       giftInstance.update(simElapsed, delta * speedMult);
 
-      // Update 3D Combo Vortex, Halo Ring & Lighting Surge
+      // Update 3D Combo & Price-Scaled Vortex, Halo Ring & Lighting Surge
       const timeSinceBurst = elapsed - comboBurstElapsedRef.current;
       const burstPulse =
         isCombo && timeSinceBurst >= 0 && timeSinceBurst < 0.75
           ? Math.sin((timeSinceBurst / 0.75) * Math.PI)
           : 0;
 
-      if (isCombo) {
-        const comboHex =
-          intensityTier >= 4 ? 0xf23868 : intensityTier === 3 ? 0x25f4ee : 0xffd166;
-        haloMat.color.setHex(comboHex);
-        haloMat.opacity = 0.42 + Math.sin(elapsed * 7) * 0.18 + burstPulse * 0.3;
-        haloMesh.rotation.z = elapsed * (1.8 + intensityTier * 0.55);
-        haloMesh.rotation.y = Math.sin(elapsed * 2.2) * 0.35;
-        haloMesh.scale.setScalar(0.95 + intensityTier * 0.08 + burstPulse * 0.18);
+      if (isCombo || isPrestigeStage) {
+        const comboHex = isCombo
+          ? intensityTier >= 4
+            ? 0xf23868
+            : intensityTier === 3
+              ? 0x25f4ee
+              : 0xffd166
+          : Number.parseInt(priceSpec.accentHex.replace('#', ''), 16) || 0xffd166;
 
-        if (timeSinceBurst >= 0 && timeSinceBurst < 0.9) {
+        haloMat.color.setHex(comboHex);
+        haloMat.opacity = isCombo
+          ? 0.42 + Math.sin(elapsed * 7) * 0.18 + burstPulse * 0.3
+          : 0.22 + (priceSpec.band - 3) * 0.08 + Math.sin(elapsed * 3.5) * 0.08;
+        haloMesh.rotation.z = elapsed * (isCombo ? 1.8 + intensityTier * 0.55 : 0.9 + (priceSpec.band - 3) * 0.25);
+        haloMesh.rotation.y = Math.sin(elapsed * 2.2) * 0.35;
+        haloMesh.scale.setScalar(
+          isCombo
+            ? 0.95 + intensityTier * 0.08 + burstPulse * 0.18
+            : 0.92 + (priceSpec.band - 3) * 0.07
+        );
+
+        if (isCombo && timeSinceBurst >= 0 && timeSinceBurst < 0.9) {
           const ringProgress = timeSinceBurst / 0.9;
           shockMat.color.setHex(comboHex);
           shockMat.opacity = (1 - ringProgress) * 0.88;
           shockMesh.scale.setScalar(0.55 + ringProgress * (2.4 + intensityTier * 0.4));
+        } else if (!isCombo && priceSpec.band >= 5 && elapsed < 1.1) {
+          const introProgress = elapsed / 1.1;
+          shockMat.color.setHex(comboHex);
+          shockMat.opacity = (1 - introProgress) * 0.65;
+          shockMesh.scale.setScalar(0.55 + introProgress * (1.8 + (priceSpec.band - 4) * 0.45));
         } else {
           shockMat.opacity = 0;
         }
 
         vortexInst.visible = true;
         shardMat.color.setHex(comboHex);
-        const activeShards = Math.min(vortexMaxCount, 18 + intensityTier * 11);
+        const activeShards = Math.min(
+          vortexMaxCount,
+          isCombo ? 18 + intensityTier * 11 : Math.max(12, priceSpec.ambientMotifCount)
+        );
         for (let i = 0; i < vortexMaxCount; i += 1) {
           if (i >= activeShards) {
             comboDummy.scale.setScalar(0);
@@ -630,44 +653,50 @@ export const GiftAnimationStage: React.FC<{
             vortexInst.setMatrixAt(i, comboDummy.matrix);
             continue;
           }
-          const orbitSpeed = 2.2 + intensityTier * 0.65;
+          const orbitSpeed = isCombo ? 2.2 + intensityTier * 0.65 : 1.2 + (priceSpec.band - 3) * 0.25;
           const angle = elapsed * orbitSpeed + i * ((Math.PI * 2) / activeShards) * 2;
-          const cyc = (elapsed * (0.7 + (i % 5) * 0.12) + i / activeShards) % 1;
-          const radius = 0.95 + Math.sin(cyc * Math.PI) * (0.55 + intensityTier * 0.12);
+          const cyc = (elapsed * (0.55 + (i % 5) * 0.1) + i / activeShards) % 1;
+          const radius = 1.0 + Math.sin(cyc * Math.PI) * (0.48 + (isCombo ? intensityTier * 0.12 : (priceSpec.band - 3) * 0.08));
           comboDummy.position.set(
             Math.cos(angle) * radius,
             -0.85 + cyc * 2.35,
             Math.sin(angle) * radius
           );
-          comboDummy.rotation.set(elapsed * 3.5 + i, elapsed * 2.8, 0);
-          comboDummy.scale.setScalar((0.65 + (i % 3) * 0.35) * (1 + burstPulse * 0.45));
+          comboDummy.rotation.set(elapsed * 3.2 + i, elapsed * 2.5, 0);
+          comboDummy.scale.setScalar((isCombo ? 0.65 : 0.48) + (i % 3) * 0.28 + burstPulse * 0.4);
           comboDummy.updateMatrix();
           vortexInst.setMatrixAt(i, comboDummy.matrix);
         }
         vortexInst.instanceMatrix.needsUpdate = true;
 
-        rimLight.intensity = 1.85 + intensityTier * 0.65 + burstPulse * 1.1;
-        keyLight.intensity = giftInstance.keyLightIntensity * (1 + intensityTier * 0.12);
+        rimLight.intensity =
+          1.85 * priceSpec.stageIntensity + (isCombo ? intensityTier * 0.6 + burstPulse * 1.1 : 0);
+        keyLight.intensity =
+          giftInstance.keyLightIntensity *
+          priceSpec.stageIntensity *
+          (isCombo ? 1 + intensityTier * 0.1 : 1);
       } else {
         haloMat.opacity = 0;
         shockMat.opacity = 0;
         vortexInst.visible = false;
-        rimLight.intensity = 1.85;
-        keyLight.intensity = giftInstance.keyLightIntensity;
+        rimLight.intensity = 1.85 * priceSpec.stageIntensity;
+        keyLight.intensity = giftInstance.keyLightIntensity * priceSpec.stageIntensity;
       }
 
-      // Dynamic Camera Combo FOV Punch + Gentle Damped Parallax Tilt
+      // Dynamic Camera Combo FOV Punch + Price-Scaled Orbital Sway + Damped Parallax Tilt
       const targetFov = 40 + burstPulse * (2.8 + intensityTier * 1.1);
       if (Math.abs(camera.fov - targetFov) > 0.05) {
         camera.fov = THREE.MathUtils.damp(camera.fov, targetFov, 10, delta);
         camera.updateProjectionMatrix();
       }
+      const orbitalSwayX =
+        priceSpec.band >= 5 ? Math.sin(elapsed * 0.9) * (priceSpec.band >= 7 ? 0.22 : 0.14) : 0;
       const shakeX = burstPulse * Math.sin(elapsed * 42) * 0.06;
       const shakeY = burstPulse * Math.cos(elapsed * 38) * 0.045;
       tiltX = THREE.MathUtils.damp(tiltX, pointerTiltRef.current.x, 6, delta);
       tiltY = THREE.MathUtils.damp(tiltY, pointerTiltRef.current.y, 6, delta);
       camera.position.set(
-        giftInstance.cameraPos.x + tiltX * 0.9 + shakeX,
+        giftInstance.cameraPos.x + tiltX * 0.9 + shakeX + orbitalSwayX,
         giftInstance.cameraPos.y + tiltY * 0.55 + shakeY,
         giftInstance.cameraPos.z
       );
@@ -703,7 +732,16 @@ export const GiftAnimationStage: React.FC<{
         container.removeChild(renderer.domElement);
       }
     };
-  }, [celebration.id, celebration.giftId, celebration.isPackage, profile.accentHex]);
+  }, [
+    celebration.id,
+    celebration.giftId,
+    celebration.isPackage,
+    profile.accentHex,
+    priceSpec.band,
+    priceSpec.accentHex,
+    priceSpec.ambientMotifCount,
+    priceSpec.stageIntensity,
+  ]);
 
   const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
     const rect = e.currentTarget.getBoundingClientRect();
@@ -728,7 +766,11 @@ export const GiftAnimationStage: React.FC<{
           ? {
               boxShadow: `inset 0 0 0 1px ${celebration.festiveAccentHex}55, 0 0 28px ${celebration.festiveAccentHex}33`,
             }
-          : undefined
+          : priceSpec.band >= 4
+            ? {
+                boxShadow: `inset 0 0 0 1px ${priceSpec.borderHex}, 0 0 28px ${priceSpec.glowRgba}`,
+              }
+            : undefined
       }
     >
       {/* Dedicated Transparent WebGL Canvas Container (no backdrop-filter over canvas) */}
@@ -741,21 +783,41 @@ export const GiftAnimationStage: React.FC<{
       {webglFailed && (
         <div className="absolute inset-0 flex items-center justify-center bg-black/20">
           <div
-            className={`${spec.primaryClass} text-6xl sm:text-7xl`}
-            style={{ filter: `drop-shadow(0 12px 24px ${profile.borderGlow})` }}
+            className={`${spec.primaryClass} flex items-center justify-center`}
+            style={{ filter: `drop-shadow(0 12px 24px ${priceSpec.glowRgba})` }}
           >
-            {celebration.giftEmoji}
+            <GiftVectorEmblem
+              giftId={celebration.giftId}
+              emoji={celebration.giftEmoji}
+              size={96}
+              coinCost={celebration.totalCoins}
+              showPrestigeHalo
+            />
           </div>
         </div>
       )}
 
-      {/* Minimal Combo / Festival / Tier 4 Gold VIP HUD when active */}
-      {(comboCount >= 2 || celebration.festiveEventName || celebration.totalCoins >= 1000) && (
+      {/* Minimal Combo / Festival / Price-Banded Prestige HUD when active */}
+      {(comboCount >= 2 || celebration.festiveEventName || celebration.totalCoins >= 200) && (
         <div className="pointer-events-none absolute top-2.5 left-2.5 right-2.5 z-[var(--z-stage)] flex items-center justify-between gap-1.5 flex-wrap">
           <div className="flex items-center gap-1.5 flex-wrap">
-            {celebration.totalCoins >= 1000 && (
-              <span className="px-3 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-gradient-to-r from-[#FFD166] via-[#F59E0B] to-[#FFD166] text-[#090612] shadow-[0_0_20px_rgba(255,209,102,0.75)] whitespace-nowrap">
-                👑 VIP TAKEOVER · {celebration.totalCoins.toLocaleString()} 🪙
+            {celebration.totalCoins >= 200 && (
+              <span
+                className="px-3 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-wider font-mono-num tabular-nums whitespace-nowrap"
+                style={{
+                  background: priceSpec.ctaGradientCss,
+                  color: priceSpec.ctaTextHex,
+                  boxShadow: `0 0 20px ${priceSpec.glowRgba}`,
+                }}
+              >
+                {priceSpec.band >= 7
+                  ? '🌌 CELESTIAL SUPREME'
+                  : priceSpec.band === 6
+                    ? '💎 MYTHIC SOVEREIGN'
+                    : priceSpec.band === 5
+                      ? '👑 ROYAL VIP'
+                      : '✨ 3D STAGE'}{' '}
+                · {celebration.totalCoins.toLocaleString()} 🪙
               </span>
             )}
             {celebration.festiveEventName && (

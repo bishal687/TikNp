@@ -59,8 +59,8 @@ import { CreatorCard } from './creator/CreatorCard';
 import { GiftEligibilityNotice } from './BusinessRuleCards';
 import {
   estimateGiftNpr,
-  getAnimationTierMeta,
   getGiftAnimationTier,
+  getGiftPriceDesignSpec,
   getGifterLevelInfo,
   isGiftEligibleForSurface,
 } from '../engine/businessRules';
@@ -499,75 +499,104 @@ export const SendCoinsBottomSheet: React.FC<{
         </div>
       ) : (
         <>
-          <div className="flex items-center justify-between gap-2">
-            <div className="flex items-center gap-2.5 min-w-0">
-              <div className="w-10 h-10 rounded-xl bg-[var(--bg-primary)] border border-[var(--border-color)] flex items-center justify-center shrink-0">
-                <GiftVectorEmblem giftId={selectedGift.id} emoji={selectedGift.emoji} size={30} />
-              </div>
-              <div className="min-w-0">
-                <div className="text-xs font-bold text-[var(--text-primary)] truncate">
-                  {selectedGift.name}
+          {(() => {
+            const selectedPriceSpec = getGiftPriceDesignSpec(selectedGift.coinCost);
+            return (
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <div
+                    className="w-11 h-11 rounded-xl border flex items-center justify-center shrink-0"
+                    style={{
+                      background: selectedPriceSpec.cardBgCss,
+                      borderColor: selectedPriceSpec.borderHex,
+                      boxShadow: `0 0 16px ${selectedPriceSpec.glowRgba}`,
+                    }}
+                  >
+                    <GiftVectorEmblem
+                      giftId={selectedGift.id}
+                      emoji={selectedGift.emoji}
+                      size={32}
+                      coinCost={selectedGift.coinCost}
+                      showPrestigeHalo={selectedPriceSpec.band >= 4}
+                    />
+                  </div>
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-1.5">
+                      <span className="text-xs font-bold text-[var(--text-primary)] truncate">
+                        {selectedGift.name}
+                      </span>
+                      <span
+                        className="px-1.5 py-0.2 rounded text-[8px] font-extrabold uppercase tracking-wider shrink-0"
+                        style={{
+                          backgroundColor: `${selectedPriceSpec.accentHex}28`,
+                          color: selectedPriceSpec.accentHex,
+                        }}
+                      >
+                        {selectedPriceSpec.prestigeName}
+                      </span>
+                    </div>
+                    <div className="text-[11px] font-mono-num tabular-nums text-[#FFD166] truncate">
+                      {selectedGift.coinCost.toLocaleString()} {t.coins} •{' '}
+                      <span style={{ color: selectedPriceSpec.accentHex }}>
+                        {getGiftAnimationMeta(selectedGift.id).choreographyTitle}
+                      </span>
+                    </div>
+                  </div>
                 </div>
-                <div className="text-[11px] font-mono-num text-[#FFD166] truncate">
-                  {selectedGift.coinCost} {t.coins} •{' '}
-                  <span className="text-[#25F4EE]">
-                    {getGiftAnimationMeta(selectedGift.id).choreographyTitle}
-                  </span>
+
+                <div className="flex items-center gap-1.5 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      triggerHaptic('tap', preferences.hapticsEnabled);
+                      giftAnimationEngine.enqueue({
+                        id: Date.now(),
+                        giftId: selectedGift.id,
+                        category: selectedGift.category,
+                        rarity: selectedGift.rarity,
+                        senderUsername: preferences.myUsername,
+                        recipientName: targetName,
+                        recipientUsername: targetUsername,
+                        giftName: selectedGift.name,
+                        giftEmoji: selectedGift.emoji,
+                        quantity,
+                        totalCoins: totalCost,
+                        isPremium: selectedGift.tier === 'live_premium',
+                        isPreview: true,
+                      });
+                    }}
+                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-[var(--bg-primary)] border border-[#25F4EE]/45 text-[#25F4EE] text-[10px] font-extrabold hover:bg-[#25F4EE]/15 cursor-pointer"
+                    title={t.preview3d}
+                  >
+                    <Play size={10} fill="currentColor" />
+                    <span>3D</span>
+                  </button>
+
+                  <div className="inline-flex items-center gap-1.5 px-1.5 py-1 rounded-full bg-[var(--bg-primary)] border border-[var(--border-color)]">
+                    <button
+                      type="button"
+                      onClick={() => setQuantity((q) => Math.max(1, q - 1))}
+                      aria-label={t.sendGiftDecQtyAria}
+                      className="w-7 h-7 rounded-full bg-[var(--bg-tertiary)] text-[var(--text-primary)] flex items-center justify-center cursor-pointer"
+                    >
+                      <Minus size={13} />
+                    </button>
+                    <span className="font-mono-num tabular-nums text-xs font-extrabold w-6 text-center text-[var(--text-primary)]">
+                      {quantity}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setQuantity((q) => Math.min(99, q + 1))}
+                      aria-label={t.sendGiftIncQtyAria}
+                      className="w-7 h-7 rounded-full bg-[var(--bg-tertiary)] text-[var(--text-primary)] flex items-center justify-center cursor-pointer"
+                    >
+                      <Plus size={13} />
+                    </button>
+                  </div>
                 </div>
               </div>
-            </div>
-
-            <div className="flex items-center gap-1.5 shrink-0">
-              <button
-                type="button"
-                onClick={() => {
-                  triggerHaptic('tap', preferences.hapticsEnabled);
-                  giftAnimationEngine.enqueue({
-                    id: Date.now(),
-                    giftId: selectedGift.id,
-                    category: selectedGift.category,
-                    rarity: selectedGift.rarity,
-                    senderUsername: preferences.myUsername,
-                    recipientName: targetName,
-                    recipientUsername: targetUsername,
-                    giftName: selectedGift.name,
-                    giftEmoji: selectedGift.emoji,
-                    quantity,
-                    totalCoins: totalCost,
-                    isPremium: selectedGift.tier === 'live_premium',
-                    isPreview: true,
-                  });
-                }}
-                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-[var(--bg-primary)] border border-[#25F4EE]/45 text-[#25F4EE] text-[10px] font-extrabold hover:bg-[#25F4EE]/15 cursor-pointer"
-                title={t.preview3d}
-              >
-                <Play size={10} fill="currentColor" />
-                <span>3D</span>
-              </button>
-
-              <div className="inline-flex items-center gap-1.5 px-1.5 py-1 rounded-full bg-[var(--bg-primary)] border border-[var(--border-color)]">
-              <button
-                type="button"
-                onClick={() => setQuantity((q) => Math.max(1, q - 1))}
-                aria-label={t.sendGiftDecQtyAria}
-                className="w-7 h-7 rounded-full bg-[var(--bg-tertiary)] text-[var(--text-primary)] flex items-center justify-center cursor-pointer"
-              >
-                <Minus size={13} />
-              </button>
-              <span className="font-mono-num text-xs font-extrabold w-6 text-center text-[var(--text-primary)]">
-                {quantity}
-              </span>
-              <button
-                type="button"
-                onClick={() => setQuantity((q) => Math.min(99, q + 1))}
-                aria-label={t.sendGiftIncQtyAria}
-                className="w-7 h-7 rounded-full bg-[var(--bg-tertiary)] text-[var(--text-primary)] flex items-center justify-center cursor-pointer"
-              >
-                <Plus size={13} />
-              </button>
-              </div>
-            </div>
-          </div>
+            );
+          })()}
 
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-1.5">
@@ -576,7 +605,7 @@ export const SendCoinsBottomSheet: React.FC<{
                   key={q}
                   type="button"
                   onClick={() => setQuantity(q)}
-                  className={`px-2.5 py-0.5 rounded-full text-[11px] font-mono-num font-bold cursor-pointer ${
+                  className={`px-2.5 py-0.5 rounded-full text-[11px] font-mono-num tabular-nums font-bold cursor-pointer ${
                     quantity === q
                       ? 'bg-[#F23868] text-white'
                       : 'bg-[var(--bg-primary)] border border-[var(--border-color)] text-[var(--text-secondary)]'
@@ -586,7 +615,7 @@ export const SendCoinsBottomSheet: React.FC<{
                 </button>
               ))}
             </div>
-            <span className="text-[11px] font-mono-num text-[var(--text-secondary)]">
+            <span className="text-[11px] font-mono-num tabular-nums text-[var(--text-secondary)]">
               ≈ NPR {Math.max(1, Math.round(totalCost * 0.9)).toLocaleString()}
             </span>
           </div>
@@ -594,25 +623,37 @@ export const SendCoinsBottomSheet: React.FC<{
       )}
 
       {canAffordSelected ? (
-        <button
-          type="button"
-          onClick={handleSend}
-          className="w-full min-h-[44px] py-2.5 px-4 rounded-full bg-gradient-to-r from-[#F23868] to-[#FF3B7F] text-white font-display font-extrabold text-sm btn-3d cursor-pointer flex items-center justify-center gap-2"
-        >
-          <Send size={15} />
-          <span className="truncate">
-            {isPackageMode
-              ? formatT(t.sendGiftSendPackBtn, {
-                  name: selectedPackage.name,
-                  cost: totalCost.toLocaleString(),
-                })
-              : formatT(t.sendGiftSendBtn, {
-                  name: selectedGift.name,
-                  qty: quantity,
-                  cost: totalCost.toLocaleString(),
-                })}
-          </span>
-        </button>
+        (() => {
+          const ctaPriceSpec = getGiftPriceDesignSpec(
+            isPackageMode ? selectedPackage.totalCoins : totalCost
+          );
+          return (
+            <button
+              type="button"
+              onClick={handleSend}
+              style={{
+                background: ctaPriceSpec.ctaGradientCss,
+                color: ctaPriceSpec.ctaTextHex,
+                boxShadow: `0 8px 24px ${ctaPriceSpec.glowRgba}`,
+              }}
+              className="w-full min-h-[44px] py-2.5 px-4 rounded-full font-display font-extrabold text-sm btn-3d cursor-pointer flex items-center justify-center gap-2"
+            >
+              <Send size={15} />
+              <span className="truncate font-mono-num tabular-nums">
+                {isPackageMode
+                  ? formatT(t.sendGiftSendPackBtn, {
+                      name: selectedPackage.name,
+                      cost: totalCost.toLocaleString(),
+                    })
+                  : formatT(t.sendGiftSendBtn, {
+                      name: selectedGift.name,
+                      qty: quantity,
+                      cost: totalCost.toLocaleString(),
+                    })}
+              </span>
+            </button>
+          );
+        })()
       ) : (
         <button
           type="button"
@@ -956,14 +997,12 @@ export const SendCoinsBottomSheet: React.FC<{
                 {t.sendGiftEmptyCat}
               </div>
             ) : (
-              <div className="grid grid-cols-3 sm:grid-cols-4 gap-2">
+              <div className="grid grid-cols-3 sm:grid-cols-4 gap-2.5">
                 {visibleGifts.map((gift) => {
                   const selected = selectedGift.id === gift.id;
                   const gTier = gift.animationTier ?? getGiftAnimationTier(gift.coinCost);
-                  const tierMeta = getAnimationTierMeta(gTier);
-                  const badge =
-                    gift.badgeLabel ??
-                    (gTier === 4 ? 'VIP' : gTier === 3 ? '3D Stage' : gTier === 2 ? 'Interactive' : 'Combo');
+                  const priceSpec = getGiftPriceDesignSpec(gift.coinCost);
+                  const badge = gift.badgeLabel ?? priceSpec.shortTag;
                   const nprVal = gift.nprApprox ?? estimateGiftNpr(gift.coinCost);
 
                   return (
@@ -971,36 +1010,54 @@ export const SendCoinsBottomSheet: React.FC<{
                       key={gift.id}
                       type="button"
                       onClick={() => setSelectedGift(gift)}
-                      className={`relative p-2.5 pt-5 rounded-2xl border text-center cursor-pointer flex flex-col items-center transition-all ${
-                        selected
-                          ? 'border-[#F23868] lg-crystal shadow-[0_0_18px_rgba(242,56,104,0.3)] scale-[1.02]'
-                          : 'lg-primary hover:border-[#F23868]/45'
+                      style={{
+                        background: selected ? priceSpec.selectedBgCss : priceSpec.cardBgCss,
+                        borderColor: selected ? priceSpec.accentHex : priceSpec.borderHex,
+                        boxShadow: selected
+                          ? `0 0 22px ${priceSpec.glowRgba}, inset 0 0 0 1px ${priceSpec.accentHex}`
+                          : priceSpec.band >= 4
+                            ? `0 6px 18px ${priceSpec.glowRgba}`
+                            : undefined,
+                      }}
+                      className={`gift-card-prestige ${
+                        priceSpec.hasFoilSheen ? 'gift-card-foil' : ''
+                      } relative p-2.5 pt-6 rounded-2xl border text-center cursor-pointer flex flex-col items-center min-h-[112px] ${
+                        selected ? 'scale-[1.03]' : ''
                       }`}
                     >
                       <span
-                        className="absolute top-1.5 left-1.5 px-1.5 py-0.2 rounded text-[8px] font-extrabold uppercase tracking-tight"
+                        className="absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded text-[8px] font-extrabold uppercase tracking-tight"
                         style={{
-                          backgroundColor: `${tierMeta.accentHex}24`,
-                          color: tierMeta.accentHex,
+                          backgroundColor: `${priceSpec.accentHex}28`,
+                          color: priceSpec.accentHex,
                         }}
                       >
                         {badge}
                       </span>
-                      <span className="absolute top-1.5 right-1.5 text-[8px] font-mono-num font-bold text-[var(--text-secondary)]">
+                      <span
+                        className="absolute top-1.5 right-1.5 text-[8px] font-mono-num tabular-nums font-bold"
+                        style={{ color: priceSpec.secondaryHex }}
+                      >
                         T{gTier}
                       </span>
 
-                      <div className="w-10 h-10 flex items-center justify-center">
-                        <GiftVectorEmblem giftId={gift.id} emoji={gift.emoji} size={36} />
+                      <div className="w-11 h-11 flex items-center justify-center relative z-[1]">
+                        <GiftVectorEmblem
+                          giftId={gift.id}
+                          emoji={gift.emoji}
+                          size={38}
+                          coinCost={gift.coinCost}
+                          showPrestigeHalo={selected || priceSpec.hasHaloFrame}
+                        />
                       </div>
-                      <div className="mt-1 font-semibold text-[11px] text-[var(--text-primary)] truncate w-full">
+                      <div className="mt-1 font-semibold text-[11px] text-white truncate w-full relative z-[1]">
                         {gift.name}
                       </div>
-                      <div className="mt-0.5 font-mono-num text-[11px] font-extrabold text-[#FFD166] inline-flex items-center gap-0.5">
+                      <div className="mt-0.5 font-mono-num tabular-nums text-[11px] font-extrabold text-[#FFD166] inline-flex items-center gap-0.5 relative z-[1]">
                         <span>🪙</span>
                         <span>{gift.coinCost.toLocaleString()}</span>
                       </div>
-                      <div className="font-mono-num text-[9px] text-[var(--text-secondary)]">
+                      <div className="font-mono-num tabular-nums text-[9px] text-white/70 relative z-[1]">
                         ≈ NPR {nprVal.toLocaleString()}
                       </div>
                     </button>
@@ -1035,6 +1092,7 @@ export const GiftCelebrationOverlay: React.FC<{
     preferences.coinBalance >= (matchedCatalogGift?.coinCost ?? Infinity);
 
   const isLiveTakeover = !celebration.isPreview && !celebration.isPackage && (celebration.animationTier ?? 4) >= 3;
+  const priceSpec = getGiftPriceDesignSpec(celebration.totalCoins || 1);
 
   return createPortal(
     <div
@@ -1053,14 +1111,32 @@ export const GiftCelebrationOverlay: React.FC<{
         <GiftAnimationStage celebration={celebration} />
 
         {/* Screen Choreography Type Tag */}
-        <div className="relative z-[var(--z-stage)] inline-flex items-center gap-1.5 rounded-full bg-black/55 border border-white/15 px-3 py-1 text-[10px] font-bold text-[#25F4EE] mx-auto">
+        <div
+          className="relative z-[var(--z-stage)] inline-flex items-center gap-1.5 rounded-full bg-black/60 border px-3 py-1 text-[10px] font-bold mx-auto"
+          style={{
+            borderColor: priceSpec.borderHex,
+            color: priceSpec.accentHex,
+          }}
+        >
           <Sparkles size={11} className="shrink-0" />
           <span>{spec.stageEffectLabel || animMeta.choreographyTitle}</span>
         </div>
 
         {/* Sleek TikTok-style Floating Gift Banner */}
-        <div className="relative z-[var(--z-stage)] inline-flex items-center justify-center gap-2 rounded-full bg-black/70 border border-white/15 px-4 py-1.5 mx-auto">
-          <GiftVectorEmblem giftId={celebration.giftId} emoji={celebration.giftEmoji} size={24} />
+        <div
+          className="relative z-[var(--z-stage)] inline-flex items-center justify-center gap-2 rounded-full bg-black/75 border px-4 py-1.5 mx-auto"
+          style={{
+            borderColor: priceSpec.borderHex,
+            boxShadow: `0 8px 26px ${priceSpec.glowRgba}`,
+          }}
+        >
+          <GiftVectorEmblem
+            giftId={celebration.giftId}
+            emoji={celebration.giftEmoji}
+            size={26}
+            coinCost={celebration.totalCoins}
+            showPrestigeHalo={priceSpec.band >= 4}
+          />
           <span className="font-display font-bold text-xs sm:text-sm text-white">
             {celebration.isPreview
               ? `${celebration.giftName} · ${animMeta.choreographyTitle}`
@@ -1072,7 +1148,7 @@ export const GiftCelebrationOverlay: React.FC<{
                 })} → ${celebration.recipientName}`}
           </span>
           {comboCount >= 2 && (
-            <span className="font-mono-num text-xs font-extrabold text-[#FFD166]">
+            <span className="font-mono-num tabular-nums text-xs font-extrabold text-[#FFD166]">
               ×{comboCount}
             </span>
           )}
@@ -1090,7 +1166,7 @@ export const GiftCelebrationOverlay: React.FC<{
                   quantity: 1,
                 });
               }}
-              className="flex-1 min-h-[44px] py-2.5 px-4 rounded-full bg-black/70 border border-[#FFD166]/70 text-[#FFD166] font-display font-extrabold text-xs hover:bg-black/85 shadow-[0_6px_22px_rgba(0,0,0,0.55)] cursor-pointer whitespace-nowrap"
+              className="flex-1 min-h-[44px] py-2.5 px-4 rounded-full bg-black/75 border border-[#FFD166]/70 text-[#FFD166] font-display font-extrabold text-xs hover:bg-black/90 shadow-[0_6px_22px_rgba(0,0,0,0.55)] cursor-pointer whitespace-nowrap"
             >
               🔥 {formatT(t.giftComboAgain, { cost: matchedCatalogGift.coinCost.toLocaleString() })}
             </button>
@@ -1098,7 +1174,12 @@ export const GiftCelebrationOverlay: React.FC<{
           <button
             type="button"
             onClick={onDismiss}
-            className="flex-1 min-h-[44px] py-2.5 px-4 rounded-full bg-gradient-to-r from-[#F23868] to-[#FF3B7F] text-white font-display font-bold text-xs shadow-[0_6px_22px_rgba(0,0,0,0.55)] btn-3d cursor-pointer whitespace-nowrap"
+            style={{
+              background: priceSpec.ctaGradientCss,
+              color: priceSpec.ctaTextHex,
+              boxShadow: `0 6px 22px ${priceSpec.glowRgba}`,
+            }}
+            className="flex-1 min-h-[44px] py-2.5 px-4 rounded-full font-display font-extrabold text-xs btn-3d cursor-pointer whitespace-nowrap"
           >
             {t.giftAwesome}
           </button>
