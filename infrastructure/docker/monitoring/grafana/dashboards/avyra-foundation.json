@@ -1,0 +1,27 @@
+﻿{
+  "annotations": { "list": [] },
+  "editable": true,
+  "fiscalYearStartMonth": 0,
+  "graphTooltip": 0,
+  "id": null,
+  "links": [],
+  "panels": [
+    {
+      "datasource": { "type": "prometheus", "uid": "Prometheus" },
+      "gridPos": { "h": 8, "w": 24, "x": 0, "y": 0 },
+      "id": 1,
+      "options": { "code": { "language": "plaintext" }, "content": "# AVYRA Infrastructure Foundation\nBasic placeholder dashboard. Add verified MediaMTX/backend metrics after endpoints and metric names are confirmed.", "mode": "markdown" },
+      "title": "Status",
+      "type": "text"
+    }
+  ],
+  "refresh": "30s",
+  "schemaVersion": 39,
+  "tags": ["AVYRA", "foundation"],
+  "templating": { "list": [] },
+  "time": { "from": "now-6h", "to": "now" },
+  "title": "AVYRA Foundation",
+  "uid": "AVYRA-foundation",
+  "version": 1
+}
+

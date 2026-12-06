@@ -1,5 +1,5 @@
-###############################################
-# TikNP MediaMTX configuration (aligned for 1.21.x / v1.x HTTP external auth)
+﻿###############################################
+# AVYRA MediaMTX configuration (aligned for 1.21.x / v1.x HTTP external auth)
 # Mounted at runtime; keep secrets out of git. Production must override via env-specific config/secret-backed values.
 ###############################################
 
@@ -75,3 +75,4 @@ paths:
   "~^live/.+$":
     source: publisher
     record: no
+

@@ -1,5 +1,5 @@
 ﻿# syntax=docker/dockerfile:1.7
-# TikNP Backend - production-oriented multi-stage image (foundation)
+# AVYRA Backend - production-oriented multi-stage image (foundation)
 # Build context: repository root or backend/ as documented in DOCKER_INFRASTRUCTURE.md
 
 ARG NODE_VERSION=20.18.1-alpine3.21

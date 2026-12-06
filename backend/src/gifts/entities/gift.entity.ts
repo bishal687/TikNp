@@ -19,6 +19,10 @@ export class Gift {
   @Column('uuid', { default: () => 'gen_random_uuid()', unique: true, nullable: false })
   public_id: string
 
+  @Index('uq_gifts_code', ['code'], { unique: true })
+  @Column('varchar', { length: 80, nullable: true })
+  code: string | null
+
   @Column('varchar', { length: 80 })
   name: string
 

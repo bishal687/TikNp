@@ -198,7 +198,7 @@ async function dbQuery(sql, params = []) {
 const fs=require('fs'),path=require('path');
 function readEnv(p){try{const t=fs.readFileSync(p,'utf8');const o={};for(const l of t.split(/\\r?\\n/)){const m=l.match(/^([^#=]+)=(.*)$/);if(m)o[m[1].trim()]=m[2].trim().replace(/^['\\"]|['\\"]$/g,'')}return o}catch{return {}}}
 const env={...readEnv(path.join(process.cwd(),'..','.env')),...readEnv(path.join(process.cwd(),'.env'))};
-let db=env.DATABASE_URL||''; try{const u=new URL(db); if(['postgres','db','tiknp-postgres'].includes(u.hostname)) u.hostname='127.0.0.1'; db=u.toString()}catch(e){}
+let db=env.DATABASE_URL||''; try{const u=new URL(db); if(['postgres','db','avyra-postgres'].includes(u.hostname)) u.hostname='127.0.0.1'; db=u.toString()}catch(e){}
 const {Client}=require('pg');
 (async()=>{const c=new Client({connectionString:db,connectionTimeoutMillis:7000});await c.connect();const r=await c.query(${JSON.stringify(sql)}, ${paramsJson});console.log(JSON.stringify(r.rows));await c.end()})().catch(e=>{console.error('ERR:'+e.message);process.exit(2)})
 `
@@ -214,7 +214,7 @@ const fs=require('fs'),path=require('path');const {spawn}=require('child_process
 function readEnv(p){try{const t=fs.readFileSync(p,'utf8');const o={};for(const l of t.split(/\\r?\\n/)){const m=l.match(/^([^#=]+)=(.*)$/);if(m)o[m[1].trim()]=m[2].trim().replace(/^['\\"]|['\\"]$/g,'')}return o}catch{return {}}}
 const env={...readEnv(path.join(process.cwd(),'..','.env')),...readEnv(path.join(process.cwd(),'.env'))};
 const pass=env.REDIS_PASSWORD||'';
-function cli(args){return new Promise((res,rej)=>{const a=['exec','tiknp-redis','redis-cli']; if(pass){a.push('-a',pass,'--no-auth-warning')} a.push(...args); const p=spawn('docker',a,{shell:false}); let out='',err=''; p.stdout.on('data',d=>out+=d.toString()); p.stderr.on('data',d=>err+=d.toString()); p.on('close',c=>c===0?res(out.trim()):rej(new Error(err||out)))})}
+function cli(args){return new Promise((res,rej)=>{const a=['exec','avyra-redis','redis-cli']; if(pass){a.push('-a',pass,'--no-auth-warning')} a.push(...args); const p=spawn('docker',a,{shell:false}); let out='',err=''; p.stdout.on('data',d=>out+=d.toString()); p.stderr.on('data',d=>err+=d.toString()); p.on('close',c=>c===0?res(out.trim()):rej(new Error(err||out)))})}
 (async()=>{
   const pat='live:session:${sessionId}*';
   const keysRaw=await cli(['KEYS',pat]).catch(()=>'');
@@ -395,7 +395,7 @@ async function main() {
     evidence.publisher.media = { first: { outPackets: pubStats1.value.outPackets, outBytes: pubStats1.value.outBytes, kinds: pubStats1.value.kinds }, second: { outPackets: pubStats2.outPackets, outBytes: pubStats2.outBytes, kinds: pubStats2.kinds } }
 
     const encPath = encodeURIComponent(streamPath)
-    const pathRes = await runDocker(['exec', 'tiknp-mediamtx', 'wget', '-qO-', '--timeout=5', `http://127.0.0.1:9997/v3/paths/get/${encPath}`])
+    const pathRes = await runDocker(['exec', 'avyra-mediamtx', 'wget', '-qO-', '--timeout=5', `http://127.0.0.1:9997/v3/paths/get/${encPath}`])
     let pathInfo = null; try { pathInfo = JSON.parse((pathRes.out || '').trim()) } catch { pathInfo = { raw: sanitizeString((pathRes.out || pathRes.err || '').trim()), code: pathRes.code } }
     evidence.mediamtx.activePath = sanitizeValue(pathInfo)
     const mediamtxPublisherOk = !!pathInfo?.ready && !!pathInfo?.source && String(pathInfo?.name || '') === String(streamPath)
@@ -457,7 +457,7 @@ async function main() {
     assertOk('viewer.inbound_rtp_increases', viewerRtpIncreasing, { first: { inPackets: inStats1.value.inPackets, inBytes: inStats1.value.inBytes }, second: { inPackets: inStats2.inPackets, inBytes: inStats2.inBytes } })
     evidence.viewer.media = { first: { inPackets: inStats1.value.inPackets, inBytes: inStats1.value.inBytes, kinds: inStats1.value.kinds }, second: { inPackets: inStats2.inPackets, inBytes: inStats2.inBytes, kinds: inStats2.kinds } }
 
-    const pathReaders = await runDocker(['exec', 'tiknp-mediamtx', 'wget', '-qO-', '--timeout=5', `http://127.0.0.1:9997/v3/paths/get/${encPath}`])
+    const pathReaders = await runDocker(['exec', 'avyra-mediamtx', 'wget', '-qO-', '--timeout=5', `http://127.0.0.1:9997/v3/paths/get/${encPath}`])
     let pathWithReaders = null; try { pathWithReaders = JSON.parse((pathReaders.out || '').trim()) } catch { pathWithReaders = { raw: sanitizeString((pathReaders.out || '').trim()), code: pathReaders.code } }
     evidence.mediamtx.pathWithReader = sanitizeValue(pathWithReaders)
     const readerCount = Array.isArray(pathWithReaders?.readers) ? pathWithReaders.readers.length : Number(pathWithReaders?.readers || 0)
@@ -516,7 +516,7 @@ async function main() {
     assertOk('db.session_ended_and_token_revoked', dbEndOk, { status: dbAfterEnd?.[0]?.status, endedAt: !!dbAfterEnd?.[0]?.ended_at, revokedAt: !!dbAfterEnd?.[0]?.publish_token_revoked_at })
     terminalStateConfirmed = dbEndOk
 
-    const pathAfterEnd = await runDocker(['exec', 'tiknp-mediamtx', 'wget', '-qO-', '--timeout=5', `http://127.0.0.1:9997/v3/paths/get/${encPath}`])
+    const pathAfterEnd = await runDocker(['exec', 'avyra-mediamtx', 'wget', '-qO-', '--timeout=5', `http://127.0.0.1:9997/v3/paths/get/${encPath}`])
     let pathEndInfo = null; try { pathEndInfo = JSON.parse((pathAfterEnd.out || '').trim()) } catch { pathEndInfo = { raw: sanitizeString((pathAfterEnd.out || pathAfterEnd.err || '').trim()), code: pathAfterEnd.code } }
     evidence.mediamtx.afterEnd = sanitizeValue(pathEndInfo)
     const cleanupPathOk = pathAfterEnd.code !== 0 || pathEndInfo?.error || !pathEndInfo?.ready

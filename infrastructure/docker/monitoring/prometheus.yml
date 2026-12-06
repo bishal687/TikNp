@@ -15,7 +15,7 @@ scrape_configs:
     static_configs:
       - targets: ['prometheus:9090']
 
-  - job_name: tiknp-backend
+  - job_name: AVYRA-backend
     metrics_path: /api/v1/metrics
     static_configs:
       - targets: ['backend:3001']
@@ -30,3 +30,4 @@ scrape_configs:
   # Optional exporters (enable when deployed/configured): node-exporter, cadvisor, redis_exporter, postgres_exporter.
   # - job_name: node-exporter
   #   static_configs: [{ targets: ['node-exporter:9100'] }]
+

@@ -1,7 +1,7 @@
-import { useEffect, useState } from 'react'
+﻿import { useEffect, useState } from 'react'
 import { Link, Outlet } from 'react-router-dom'
 import { useAuth } from '../contexts/AuthContext'
-import { api } from '@tiknp/shared'
+import { api } from '@avyra/shared'
 import {
   isAdminAuthorizationDenied,
   parseAdminAuthorization,
@@ -81,7 +81,7 @@ export default function RequireAdmin() {
       <main className="min-h-screen flex items-center justify-center bg-slate-900 px-4 text-white">
         <div role="status" aria-live="polite" className="flex flex-col items-center gap-3">
           <span className="h-8 w-8 animate-spin rounded-full border-2 border-slate-600 border-t-blue-500" aria-hidden="true" />
-          <p className="text-sm text-slate-300">Verifying administrator access…</p>
+          <p className="text-sm text-slate-300">Verifying administrator accessâ€¦</p>
         </div>
       </main>
     )
@@ -110,7 +110,7 @@ export default function RequireAdmin() {
       <main className="min-h-screen flex items-center justify-center bg-slate-900 px-4 text-white">
         <div role="status" aria-live="polite" className="flex flex-col items-center gap-3">
           <span className="h-8 w-8 animate-spin rounded-full border-2 border-slate-600 border-t-blue-500" aria-hidden="true" />
-          <p className="text-sm text-slate-300">Verifying administrator access…</p>
+          <p className="text-sm text-slate-300">Verifying administrator accessâ€¦</p>
         </div>
       </main>
     )
@@ -150,3 +150,4 @@ export default function RequireAdmin() {
     </main>
   )
 }
+

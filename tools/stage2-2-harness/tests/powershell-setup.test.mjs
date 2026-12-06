@@ -90,9 +90,9 @@ function assertNoSentinels(result, env) {
 }
 
 test('PowerShell parser accepts both account setup scripts', async () => {
-  const command = "$tokens=$null;$errors=$null;[System.Management.Automation.Language.Parser]::ParseFile($env:TIKNP_SCRIPT_PATH,[ref]$tokens,[ref]$errors)|Out-Null;if($errors.Count -gt 0){exit 1};'syntax_ok'"
+  const command = "$tokens=$null;$errors=$null;[System.Management.Automation.Language.Parser]::ParseFile($env:AVYRA_SCRIPT_PATH,[ref]$tokens,[ref]$errors)|Out-Null;if($errors.Count -gt 0){exit 1};'syntax_ok'"
   for (const script of [SECURE_SCRIPT, LEGACY_SCRIPT]) {
-    const result = await runPowerShell(['-Command', command], { ...process.env, TIKNP_SCRIPT_PATH: script })
+    const result = await runPowerShell(['-Command', command], { ...process.env, AVYRA_SCRIPT_PATH: script })
     assert.equal(result.status, 0, result.stderr)
     assert.match(result.stdout, /syntax_ok/)
   }
@@ -101,13 +101,13 @@ test('PowerShell parser accepts both account setup scripts', async () => {
 test('dot-sourced helpers enforce loopback, parse health, and round-trip hidden SecureString input', async t => {
   const mock = await mockApi(t)
   const env = sentinelEnvironment(mock.base)
-  env.TIKNP_SECURE_SCRIPT = SECURE_SCRIPT
-  env.TIKNP_TEST_PASSWORD = env.HOST_PASSWORD
+  env.AVYRA_SECURE_SCRIPT = SECURE_SCRIPT
+  env.AVYRA_TEST_PASSWORD = env.HOST_PASSWORD
   const command = [
-    ". $env:TIKNP_SECURE_SCRIPT -DefinitionsOnly",
-    "$secure=ConvertTo-SecureString -String $env:TIKNP_TEST_PASSWORD -AsPlainText -Force",
+    ". $env:AVYRA_SECURE_SCRIPT -DefinitionsOnly",
+    "$secure=ConvertTo-SecureString -String $env:AVYRA_TEST_PASSWORD -AsPlainText -Force",
     "Register-SecureStringForCleanup -SecureString $secure",
-    "$roundTrip=(Get-PlaintextFromSecureString -SecureString $secure) -ceq $env:TIKNP_TEST_PASSWORD",
+    "$roundTrip=(Get-PlaintextFromSecureString -SecureString $secure) -ceq $env:AVYRA_TEST_PASSWORD",
     "$local=Test-LocalApiBase -Uri $env:API_BASE",
     "$remote=Test-LocalApiBase -Uri 'http://example.invalid/api/v1'",
     "$health=Test-BackendHealth -ApiBase $env:API_BASE",

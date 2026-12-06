@@ -81,6 +81,25 @@ export class FeedService {
       savedSet = new Set((saves as any[]).map((s) => Number(s.post_id)))
     }
 
+    // Batch share/save counts + hashtags (parity with the following feed shape)
+    const shareCountByPost = new Map<number, number>()
+    const saveCountByPost = new Map<number, number>()
+    const hashtagsByPost = new Map<number, string[]>()
+    if (postIds.length > 0) {
+      const [shareRows, saveRows, hashtagRows] = await Promise.all([
+        this.dataSource.query(`SELECT post_id, count(*)::int AS c FROM shares WHERE post_id = ANY($1) GROUP BY post_id`, [postIds]).catch(() => [] as any[]),
+        this.dataSource.query(`SELECT post_id, count(*)::int AS c FROM saves WHERE post_id = ANY($1) GROUP BY post_id`, [postIds]).catch(() => [] as any[]),
+        this.dataSource.query(`SELECT ph.post_id, h.name FROM post_hashtags ph JOIN hashtags h ON h.id = ph.hashtag_id WHERE ph.post_id = ANY($1)`, [postIds]).catch(() => [] as any[]),
+      ])
+      for (const r of shareRows as any[]) shareCountByPost.set(Number(r.post_id), Number(r.c))
+      for (const r of saveRows as any[]) saveCountByPost.set(Number(r.post_id), Number(r.c))
+      for (const r of hashtagRows as any[]) {
+        const pid = Number(r.post_id)
+        if (!hashtagsByPost.has(pid)) hashtagsByPost.set(pid, [])
+        hashtagsByPost.get(pid)!.push(String(r.name))
+      }
+    }
+
     const feedItems = await Promise.all(items.map(async (p) => {
       const media = mediaByPost.get(p.id) ?? []
       return {
@@ -88,20 +107,24 @@ export class FeedService {
         caption: p.caption,
         createdAt: p.created_at,
         publishedAt: p.published_at,
+        visibility: p.visibility,
         likesCount: p.likes_count,
         commentsCount: p.comments_count,
         viewsCount: p.views_count,
-        sharesCount: 0,
+        sharesCount: shareCountByPost.get(p.id) ?? 0,
+        savesCount: saveCountByPost.get(p.id) ?? 0,
         creator: {
           id: p.user.public_id,
           username: p.user.username,
           name: p.user.full_name,
+          displayName: p.user.full_name,
           avatarUrl: p.user.avatar_storage_key ? `/api/v1/media/${p.user.avatar_storage_key}` : null,
           isVerified: p.user.is_verified,
         },
         isLiked: likedSet.has(p.id),
         isSaved: savedSet.has(p.id),
         isFollowing: followedIds.includes(p.user_id),
+        hashtags: hashtagsByPost.get(p.id) ?? [],
         media: await Promise.all(media.map(async (m) => ({
           id: m.public_id,
           type: m.media_type,

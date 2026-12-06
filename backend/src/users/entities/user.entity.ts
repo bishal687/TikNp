@@ -48,6 +48,15 @@ export class User {
   @Column('varchar', { length: 2048, nullable: true })
   website: string | null
 
+  @Column('varchar', { length: 2048, nullable: true })
+  facebook_url: string | null
+
+  @Column('varchar', { length: 2048, nullable: true })
+  youtube_url: string | null
+
+  @Column('varchar', { length: 2048, nullable: true })
+  instagram_url: string | null
+
   @Column('varchar', { length: 255, nullable: true })
   location: string | null
 

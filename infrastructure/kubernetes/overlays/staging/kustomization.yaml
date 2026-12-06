@@ -8,16 +8,17 @@ commonLabels:
 patches:
   - target:
       kind: Deployment
-      name: tiknp-backend
+      name: AVYRA-backend
     patch: |-
       - op: replace
         path: /spec/replicas
         value: 2
   - target:
       kind: Deployment
-      name: tiknp-mediamtx
+      name: AVYRA-mediamtx
     patch: |-
       - op: replace
         path: /spec/replicas
         value: 1
 # Add HPA, PodDisruptionBudget, ingress, and node pool selectors in future iterations.
+

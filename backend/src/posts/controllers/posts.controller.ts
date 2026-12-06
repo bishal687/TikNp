@@ -22,7 +22,6 @@ import {
   CreateReportDto,
 } from '../dto/post-engagement.dto'
 import {
-  CreatePostDto,
   UploadMediaDto,
   UpdateDraftDto,
   PublishPostDto,
@@ -38,9 +37,9 @@ export class PostsController {
 
   @Post()
   @UseGuards(JwtAuthGuard)
-  async createDraft(@CurrentUser() user: User, @Body() dto: CreatePostDto) {
-    const result = await this.postsService.createDraft(user.id, dto)
-    return { success: true, message: 'Draft created', data: result }
+  async createDraft(@CurrentUser() user: User, @Body() body: any) {
+    const result = await this.postsService.createPostCompat(user.id, body ?? {})
+    return { success: true, message: 'Post created', data: result }
   }
 
   @Post(':postId/media')
@@ -105,6 +104,17 @@ export class PostsController {
     return { success: true, message: 'Draft updated', data: result }
   }
 
+  @Patch(':postId')
+  @UseGuards(JwtAuthGuard)
+  async updatePost(
+    @CurrentUser() user: User,
+    @Param('postId') postId: string,
+    @Body() body: any,
+  ) {
+    const result = await this.postsService.updatePostCompat(user.id, postId, body ?? {})
+    return { success: true, message: 'Post updated', data: result }
+  }
+
   @Post(':postId/publish')
   @UseGuards(JwtAuthGuard)
   async publishPost(
@@ -136,6 +146,21 @@ export class PostsController {
     return { success: true, message: 'Post deleted', data: result }
   }
 
+  @Get()
+  @UseGuards(OptionalJwtAuthGuard)
+  async listPosts(
+    @CurrentUser() user: User | null,
+    @Query() query: { genre?: string; q?: string; limit?: string; offset?: string },
+  ) {
+    const data = await this.postsService.listPublicPosts(user?.id ?? null, {
+      genre: query.genre,
+      q: query.q,
+      limit: query.limit ? parseInt(query.limit, 10) : 20,
+      offset: query.offset ? parseInt(query.offset, 10) : 0,
+    })
+    return { success: true, message: 'Posts retrieved', data }
+  }
+
   @Get(':postId')
   @UseGuards(OptionalJwtAuthGuard)
   async getPostById(
@@ -152,11 +177,11 @@ export class PostsController {
 
   @Post(':postId/like')
   @UseGuards(JwtAuthGuard)
-  async toggleLike(
+  async likePost(
     @CurrentUser() user: User,
     @Param('postId') postId: string,
   ) {
-    const result = await this.postsService.toggleLike(user.id, postId)
+    const result = await this.postsService.setLike(user.id, postId, true)
     return {
       success: true,
       message: result.liked ? 'Post liked' : 'Post unliked',
@@ -170,7 +195,7 @@ export class PostsController {
     @CurrentUser() user: User,
     @Param('postId') postId: string,
   ) {
-    const result = await this.postsService.toggleLike(user.id, postId)
+    const result = await this.postsService.setLike(user.id, postId, false)
     return {
       success: true,
       message: result.liked ? 'Post liked' : 'Post unliked',
@@ -180,11 +205,11 @@ export class PostsController {
 
   @Post(':postId/save')
   @UseGuards(JwtAuthGuard)
-  async toggleSave(
+  async savePost(
     @CurrentUser() user: User,
     @Param('postId') postId: string,
   ) {
-    const result = await this.postsService.toggleSave(user.id, postId)
+    const result = await this.postsService.setSave(user.id, postId, true)
     return {
       success: true,
       message: result.saved ? 'Post saved' : 'Post unsaved',
@@ -198,7 +223,7 @@ export class PostsController {
     @CurrentUser() user: User,
     @Param('postId') postId: string,
   ) {
-    const result = await this.postsService.toggleSave(user.id, postId)
+    const result = await this.postsService.setSave(user.id, postId, false)
     return {
       success: true,
       message: result.saved ? 'Post saved' : 'Post unsaved',

@@ -3,7 +3,7 @@
 services:
   loki:
     image: grafana/loki:3.2.1
-    container_name: tiknp-loki
+    container_name: AVYRA-loki
     command: -config.file=/etc/loki/local-config.yaml
     volumes:
       - ./docker/monitoring/loki/loki-config.yml:/etc/loki/local-config.yaml:ro
@@ -15,7 +15,7 @@ services:
     security_opt: [no-new-privileges:true]
   promtail:
     image: grafana/promtail:3.2.1
-    container_name: tiknp-promtail
+    container_name: AVYRA-promtail
     command: -config.file=/etc/promtail/config.yml
     volumes:
       - ./docker/monitoring/promtail/promtail-config.yml:/etc/promtail/config.yml:ro
@@ -27,7 +27,8 @@ services:
 networks:
   live-infra:
     external: true
-    name: tiknp-live-infra
+    name: AVYRA-live-infra
 volumes:
   loki_data:
-    name: tiknp_loki_data
+    name: AVYRA_loki_data
+

@@ -15,6 +15,7 @@ import { NotificationType } from '../entities/notification.entity'
 export class NotificationDto {
   id: string
   type: NotificationType
+  text: string
   actor: {
     id: string
     username: string

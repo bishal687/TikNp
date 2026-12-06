@@ -335,9 +335,23 @@ export class NotificationsService {
   }
 
   private toDto(notification: Notification): NotificationDto {
+    const actorName = notification.actor
+      ? (notification.actor.full_name ?? notification.actor.username)
+      : 'Someone'
+    const text =
+      notification.type === 'like' ? `${actorName} liked your post`
+      : notification.type === 'comment' ? `${actorName} commented on your post`
+      : notification.type === 'comment_reply' ? `${actorName} replied to your comment`
+      : notification.type === 'follow' ? `${actorName} started following you`
+      : notification.type === 'follow_request' ? `${actorName} requested to follow you`
+      : notification.type === 'follow_accepted' ? `${actorName} accepted your follow request`
+      : notification.type === 'mention' ? `${actorName} mentioned you`
+      : notification.type === 'live_started' ? `${actorName} went live`
+      : 'New activity'
     return {
       id: notification.public_id,
       type: notification.type,
+      text,
       actor: notification.actor
         ? {
             id: notification.actor.public_id,

@@ -1,4 +1,4 @@
-import { Controller, Post, Get, Body, UseGuards, Res, Req } from '@nestjs/common'
+import { Controller, Post, Get, Delete, Param, Body, UseGuards, Res, Req } from '@nestjs/common'
 import { Response, Request } from 'express'
 import { AuthService } from './services/auth.service'
 import { JwtAuthGuard } from './guards/jwt-auth.guard'
@@ -39,31 +39,28 @@ export class AuthController {
       dateOfBirth: body.dateOfBirth,
     })
     if (data.refresh_token) this.setRefreshCookie(res, data.refresh_token)
-    const { refresh_token, ...rest } = data
-    return { success: true, message: 'Registered', data: rest }
+    return { success: true, message: 'Registered', data }
   }
 
   @Post('login')
   async login(@Body() body: any, @Res({ passthrough: true }) res: Response) {
     const data = await this.authService.login(body.identifier ?? body.username ?? body.email, body.password)
     if (data.refresh_token) this.setRefreshCookie(res, data.refresh_token)
-    const { refresh_token, ...rest } = data
-    return { success: true, message: 'Logged in', data: rest }
+    return { success: true, message: 'Logged in', data }
   }
 
   @Post('refresh')
-  async refresh(@Req() req: Request, @Res({ passthrough: true }) res: Response) {
-    const refreshToken = req.cookies?.refresh_token
+  async refresh(@Req() req: Request, @Body() body: any, @Res({ passthrough: true }) res: Response) {
+    const refreshToken = req.cookies?.refresh_token ?? body?.refreshToken ?? body?.refresh_token
     if (!refreshToken) throw new (require('@nestjs/common').UnauthorizedException)('No refresh token')
     const data = await this.authService.refresh(refreshToken)
     if (data.refresh_token) this.setRefreshCookie(res, data.refresh_token)
-    const { refresh_token, ...rest } = data
-    return { success: true, message: 'Token refreshed', data: rest }
+    return { success: true, message: 'Token refreshed', data }
   }
 
   @Post('logout')
-  async logout(@Req() req: Request, @Res({ passthrough: true }) res: Response) {
-    const refreshToken = req.cookies?.refresh_token
+  async logout(@Req() req: Request, @Body() body: any, @Res({ passthrough: true }) res: Response) {
+    const refreshToken = req.cookies?.refresh_token ?? body?.refreshToken ?? body?.refresh_token
     const data = await this.authService.logout(refreshToken)
     this.clearRefreshCookie(res)
     return { success: true, message: 'Logged out', data }
@@ -75,6 +72,28 @@ export class AuthController {
     const data = await this.authService.me(user.id)
     const staffPermissions = await this.staffAccess.getPermissions(user.id)
     return { success: true, message: 'Current user', data: { ...data, staffPermissions } }
+  }
+
+  @Get('sessions')
+  @UseGuards(JwtAuthGuard)
+  async sessions(@CurrentUser() user: User) {
+    const data = await this.authService.listSessions(user.id)
+    return { success: true, message: 'Sessions retrieved', data }
+  }
+
+  @Delete('sessions/:sessionId')
+  @UseGuards(JwtAuthGuard)
+  async revokeSession(@CurrentUser() user: User, @Param('sessionId') sessionId: string) {
+    const data = await this.authService.revokeSession(user.id, sessionId)
+    return { success: true, message: 'Session revoked', data }
+  }
+
+  @Post('logout-all')
+  @UseGuards(JwtAuthGuard)
+  async logoutAll(@CurrentUser() user: User, @Res({ passthrough: true }) res: Response) {
+    const data = await this.authService.logoutAll(user.id)
+    this.clearRefreshCookie(res)
+    return { success: true, message: 'All sessions revoked', data }
   }
 
   @Post('forgot-password')
@@ -90,16 +109,14 @@ export class AuthController {
   }
 
   @Post('send-email-verification')
-  @UseGuards(JwtAuthGuard)
-  async sendEmailVerification(@CurrentUser() user: User) {
-    const data = await this.authService.sendEmailVerification(user.id)
+  async sendEmailVerification(@Body() body: any) {
+    const data = await this.authService.sendEmailVerification(body.email)
     return { success: true, message: 'Verification sent', data }
   }
 
   @Post('verify-email')
-  @UseGuards(JwtAuthGuard)
-  async verifyEmail(@CurrentUser() user: User, @Body() body: any) {
-    const data = await this.authService.verifyEmail(user.id, body.code)
+  async verifyEmail(@Body() body: any) {
+    const data = await this.authService.verifyEmail(body.email, body.code)
     return { success: true, message: 'Email verification', data }
   }
 
@@ -119,15 +136,13 @@ export class AuthController {
   async oauthGoogle(@Body() body: any, @Res({ passthrough: true }) res: Response) {
     const data = await this.authService.oauthLogin('google', { token: body.token })
     if (data.refresh_token) this.setRefreshCookie(res, data.refresh_token)
-    const { refresh_token, ...rest } = data
-    return { success: true, message: 'OAuth login', data: rest }
+    return { success: true, message: 'OAuth login', data }
   }
 
   @Post('oauth/facebook')
   async oauthFacebook(@Body() body: any, @Res({ passthrough: true }) res: Response) {
     const data = await this.authService.oauthLogin('facebook', { token: body.token })
     if (data.refresh_token) this.setRefreshCookie(res, data.refresh_token)
-    const { refresh_token, ...rest } = data
-    return { success: true, message: 'OAuth login', data: rest }
+    return { success: true, message: 'OAuth login', data }
   }
 }

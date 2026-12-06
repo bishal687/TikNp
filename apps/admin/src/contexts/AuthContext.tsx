@@ -1,5 +1,5 @@
-import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
-import { api } from '@tiknp/shared'
+﻿import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
+import { api } from '@avyra/shared'
 
 interface User {
   id: string
@@ -29,22 +29,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [isLoading, setIsLoading] = useState(true)
 
   useEffect(() => {
-    const storedToken = localStorage.getItem('tiknp_access_token')
-    const storedUser = localStorage.getItem('tiknp_user')
+    const storedToken = localStorage.getItem('AVYRA_access_token')
+    const storedUser = localStorage.getItem('AVYRA_user')
     if (storedToken && storedUser) {
       try {
         const payload = JSON.parse(atob(storedToken.split('.')[1] || ''))
         if (!payload.exp || payload.exp * 1000 < Date.now()) {
-          localStorage.removeItem('tiknp_access_token')
-          localStorage.removeItem('tiknp_user')
+          localStorage.removeItem('AVYRA_access_token')
+          localStorage.removeItem('AVYRA_user')
         } else {
           setToken(storedToken)
           setUser(JSON.parse(storedUser))
           api.setToken(storedToken)
         }
       } catch {
-        localStorage.removeItem('tiknp_access_token')
-        localStorage.removeItem('tiknp_user')
+        localStorage.removeItem('AVYRA_access_token')
+        localStorage.removeItem('AVYRA_user')
       }
     }
     setIsLoading(false)
@@ -53,19 +53,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     const handleUnauthorized = () => {
       api.setToken(null)
-      localStorage.removeItem('tiknp_access_token')
-      localStorage.removeItem('tiknp_user')
+      localStorage.removeItem('AVYRA_access_token')
+      localStorage.removeItem('AVYRA_user')
       setToken(null)
       setUser(null)
     }
-    window.addEventListener('tiknp:unauthorized', handleUnauthorized)
-    return () => window.removeEventListener('tiknp:unauthorized', handleUnauthorized)
+    window.addEventListener('AVYRA:unauthorized', handleUnauthorized)
+    return () => window.removeEventListener('AVYRA:unauthorized', handleUnauthorized)
   }, [])
 
   const login = (tokenValue: string, userData: User) => {
     api.setToken(tokenValue)
-    localStorage.setItem('tiknp_access_token', tokenValue)
-    localStorage.setItem('tiknp_user', JSON.stringify(userData))
+    localStorage.setItem('AVYRA_access_token', tokenValue)
+    localStorage.setItem('AVYRA_user', JSON.stringify(userData))
     setToken(tokenValue)
     setUser(userData)
   }
@@ -77,8 +77,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       // ignore
     }
     api.setToken(null)
-    localStorage.removeItem('tiknp_access_token')
-    localStorage.removeItem('tiknp_user')
+    localStorage.removeItem('AVYRA_access_token')
+    localStorage.removeItem('AVYRA_user')
     setToken(null)
     setUser(null)
   }
@@ -97,10 +97,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const newAccess = res.data.access_token
       const userData = res.data.user ?? user
       api.setToken(newAccess)
-      localStorage.setItem('tiknp_access_token', newAccess)
+      localStorage.setItem('AVYRA_access_token', newAccess)
       setToken(newAccess)
       if (userData) {
-        localStorage.setItem('tiknp_user', JSON.stringify(userData))
+        localStorage.setItem('AVYRA_user', JSON.stringify(userData))
         setUser(userData)
       }
       return true
@@ -131,3 +131,4 @@ export const useAuth = () => {
   }
   return context
 }
+

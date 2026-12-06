@@ -24,7 +24,7 @@ import {
   AddMessageReactionDto,
 } from './dto/messaging.dto'
 
-@Controller()
+@Controller('messaging')
 export class MessagingController {
   constructor(private readonly messagingService: MessagingService) {}
 
@@ -172,8 +172,8 @@ export class MessagingController {
   @Post('conversations/:conversationId/mute')
   @UseGuards(JwtAuthGuard)
   async muteConversation(@CurrentUser() user: User, @Param('conversationId') conversationId: string, @Body() dto: any) {
-    const result = await this.messagingService.muteConversation(user.id, conversationId, dto?.mutedUntil ?? null)
-    return { success: true, message: 'Conversation muted', data: result }
+    const result = await this.messagingService.muteConversation(user.id, conversationId, dto?.mutedUntil ?? null, dto?.muted)
+    return { success: true, message: 'Conversation mute updated', data: result }
   }
 
   @Post('conversations/:conversationId/archive')
@@ -188,6 +188,20 @@ export class MessagingController {
   async restoreConversation(@CurrentUser() user: User, @Param('conversationId') conversationId: string) {
     const result = await this.messagingService.restoreConversation(user.id, conversationId)
     return { success: true, message: 'Conversation restored', data: result }
+  }
+
+  @Post('conversations/:conversationId/accept')
+  @UseGuards(JwtAuthGuard)
+  async acceptConversation(@CurrentUser() user: User, @Param('conversationId') conversationId: string) {
+    const result = await this.messagingService.acceptConversation(user.id, conversationId)
+    return { success: true, message: 'Conversation accepted', data: result }
+  }
+
+  @Post('conversations/:conversationId/decline')
+  @UseGuards(JwtAuthGuard)
+  async declineConversation(@CurrentUser() user: User, @Param('conversationId') conversationId: string) {
+    const result = await this.messagingService.declineConversation(user.id, conversationId)
+    return { success: true, message: 'Conversation declined', data: result }
   }
 
   @Get('requests')

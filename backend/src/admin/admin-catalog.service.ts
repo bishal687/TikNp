@@ -66,8 +66,15 @@ export class AdminCatalogService {
     return this.gifts.find({ order: { sort_order: 'ASC', coin_price: 'ASC' }, ...(includeInactive ? {} : { where: { is_active: true } }) })
   }
 
+  private async assertCategoryExists(categoryId: number | null | undefined) {
+    if (categoryId == null) return
+    const cat = await this.categories.findOne({ where: { id: Number(categoryId) } })
+    if (!cat) throw new BadRequestException('categoryId does not reference an existing category')
+  }
+
   async createGift(actorId: number, dto: any) {
     const data = this.normalizeGift(dto)
+    await this.assertCategoryExists(data.category_id)
     const g = await this.gifts.save(this.gifts.create(data) as unknown as Gift)
     await this.log(actorId, 'gift.create', 'gift', g.public_id, null, dto)
     return g
@@ -78,6 +85,7 @@ export class AdminCatalogService {
     if (!g) throw new NotFoundException('Gift not found')
     const before = { name: g.name, coinPrice: String(g.coin_price), rarity: g.rarity, isActive: g.is_active, isLimited: g.is_limited, categoryId: g.category_id, availableFrom: g.available_from, availableUntil: g.available_until }
     const data = this.normalizeGift({ ...g, ...dto }, true)
+    await this.assertCategoryExists(data.category_id)
     Object.assign(g, data)
     const saved = await this.gifts.save(g)
     await this.log(actorId, 'gift.update', 'gift', publicId, before, dto)
@@ -149,7 +157,7 @@ export class AdminCatalogService {
   async createCategory(actorId: number, dto: any) {
     const name = String(dto.name ?? '').trim()
     if (name.length < 2) throw new BadRequestException('Category name required')
-    const slug = this.slugify(String(dto.slug ?? name))
+    const slug = this.slugify(String(dto.slug || name))
     if (!slug) throw new BadRequestException('Invalid slug')
     const exists = await this.categories.findOne({ where: { slug } })
     if (exists) throw new BadRequestException('Category slug already exists')

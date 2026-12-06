@@ -23,15 +23,20 @@ import { LiveModule } from './live/live.module'
 import { MusicModule } from './music/music.module'
 import { MetricsModule } from './observability/metrics.module'
 import { AdminCatalogModule } from './admin/admin-catalog.module'
+import { AdminOverviewModule } from './admin/admin-overview.module'
+import { StorageModule } from './storage/storage.module'
+import { StoriesModule } from './stories/stories.module'
+import { ChallengesModule } from './challenges/challenges.module'
+import { RecordingsModule } from './recordings/recordings.module'
 import { RedisRateLimitGuard } from './common/guards/redis-rate-limit.guard'
-import { appConfig, databaseConfig, redisConfig, authConfig, storageConfig, postConfig, walletConfig, withdrawalConfig, mediamtxConfig, musicConfig } from './config/index'
+import { appConfig, adminConfig, databaseConfig, redisConfig, authConfig, storageConfig, postConfig, walletConfig, withdrawalConfig, mediamtxConfig, musicConfig } from './config/index'
 
 @Module({
   imports: [
     ConfigModule.forRoot({
       isGlobal: true,
       envFilePath: ['.env'],
-      load: [appConfig, databaseConfig, redisConfig, authConfig, storageConfig, postConfig, walletConfig, withdrawalConfig, mediamtxConfig, musicConfig],
+      load: [appConfig, adminConfig, databaseConfig, redisConfig, authConfig, storageConfig, postConfig, walletConfig, withdrawalConfig, mediamtxConfig, musicConfig],
     }),
     TypeOrmModule.forRootAsync({
       imports: [ConfigModule],
@@ -57,6 +62,7 @@ import { appConfig, databaseConfig, redisConfig, authConfig, storageConfig, post
       inject: [ConfigService],
     }),
     MetricsModule,
+    StorageModule,
     AuthModule,
     FollowsModule,
     PostsModule,
@@ -69,6 +75,9 @@ import { appConfig, databaseConfig, redisConfig, authConfig, storageConfig, post
     UsersModule,
     NotificationsModule,
     MessagingModule,
+    StoriesModule,
+    ChallengesModule,
+    RecordingsModule,
     WalletModule,
     EarningsModule,
     GiftsModule,
@@ -77,6 +86,7 @@ import { appConfig, databaseConfig, redisConfig, authConfig, storageConfig, post
     SidebarModule,
     MusicModule,
     AdminCatalogModule,
+    AdminOverviewModule,
   ],
   providers: [
     { provide: APP_GUARD, useClass: RedisRateLimitGuard },

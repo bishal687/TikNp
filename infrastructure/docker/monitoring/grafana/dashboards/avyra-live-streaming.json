@@ -1,0 +1,24 @@
+﻿{
+  "annotations": { "list": [] },
+  "editable": true,
+  "graphTooltip": 0,
+  "panels": [
+    { "type": "stat", "title": "MediaMTX Up", "gridPos": {"h":4,"w":4,"x":0,"y":0}, "datasource": {"type":"prometheus","uid":"Prometheus"}, "targets":[{"expr":"up{job=\"mediamtx\"}","refId":"A"}] },
+    { "type": "stat", "title": "Backend MediaMTX Reachable", "gridPos": {"h":4,"w":4,"x":4,"y":0}, "datasource": {"type":"prometheus","uid":"Prometheus"}, "targets":[{"expr":"AVYRA_mediamtx_reachable","refId":"A"}] },
+    { "type": "stat", "title": "Active Live Sessions (gauge)", "gridPos": {"h":4,"w":4,"x":8,"y":0}, "datasource": {"type":"prometheus","uid":"Prometheus"}, "targets":[{"expr":"AVYRA_live_active_sessions","refId":"A"}] },
+    { "type": "stat", "title": "ICE Failures/s", "gridPos": {"h":4,"w":4,"x":12,"y":0}, "datasource": {"type":"prometheus","uid":"Prometheus"}, "targets":[{"expr":"sum(rate(AVYRA_live_webrtc_ice_failures_total[5m]))","refId":"A"}] },
+    { "type": "stat", "title": "HLS Errors/s", "gridPos": {"h":4,"w":4,"x":16,"y":0}, "datasource": {"type":"prometheus","uid":"Prometheus"}, "targets":[{"expr":"sum(rate(AVYRA_live_hls_playback_errors_total[5m]))","refId":"A"}] },
+    { "type": "timeseries", "title": "Publisher/Viewer State Events (rate)", "gridPos": {"h":8,"w":12,"x":0,"y":4}, "datasource": {"type":"prometheus","uid":"Prometheus"}, "targets":[{"expr":"sum by (state) (rate(AVYRA_live_publisher_state_events_total[5m]))","legendFormat":"pub {{state}}","refId":"A"},{"expr":"sum by (state) (rate(AVYRA_live_viewer_state_events_total[5m]))","legendFormat":"view {{state}}","refId":"B"}] },
+    { "type": "timeseries", "title": "Reconnect/Recovery Events (rate)", "gridPos": {"h":8,"w":12,"x":12,"y":4}, "datasource": {"type":"prometheus","uid":"Prometheus"}, "targets":[{"expr":"sum(rate(AVYRA_live_webrtc_reconnect_attempts_total[5m]))","legendFormat":"reconnect","refId":"A"},{"expr":"sum by (type,result) (rate(AVYRA_live_recovery_events_total[5m]))","legendFormat":"{{type}} {{result}}","refId":"B"}] },
+    { "type": "timeseries", "title": "MediaMTX Health Check Outcomes (rate)", "gridPos": {"h":8,"w":12,"x":0,"y":12}, "datasource": {"type":"prometheus","uid":"Prometheus"}, "targets":[{"expr":"sum by (status,issue) (rate(AVYRA_mediamtx_health_checks_total[5m]))","legendFormat":"{{status}}/{{issue}}","refId":"A"}] },
+    { "type": "text", "title": "Verified/Optional Metrics", "gridPos": {"h":8,"w":12,"x":12,"y":12}, "options":{"mode":"markdown","content":"Panels use backend-observed LIVE/MediaMTX metrics. Native MediaMTX publisher/reader/path muxer metrics, node CPU/memory/network, and startup-time histograms require verified metric names/exporters for pinned MediaMTX and node environment; add panels when confirmed (NOT TESTED in this pass)."} }
+  ],
+  "refresh": "30s",
+  "schemaVersion": 39,
+  "tags": ["AVYRA","live","streaming"],
+  "time": {"from":"now-6h","to":"now"},
+  "title": "AVYRA LIVE Streaming",
+  "uid": "AVYRA-live-streaming",
+  "version": 1
+}
+

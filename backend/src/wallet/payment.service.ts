@@ -1,4 +1,4 @@
-import { Injectable, BadRequestException, InternalServerErrorException, Logger } from '@nestjs/common'
+﻿import { Injectable, BadRequestException, InternalServerErrorException, Logger } from '@nestjs/common'
 import { ConfigService } from '@nestjs/config'
 import { WalletService } from './wallet.service'
 import { KhaltiService } from './khalti.service'
@@ -27,7 +27,7 @@ export class PaymentService {
       khalti = await this.khaltiService.initiate({
         amountNpr: Number(order.amount_npr),
         purchaseOrderId: order.public_id,
-        orderName: `TikNP Coins - ${order.coins_to_grant}`,
+        orderName: `AVYRA Coins - ${order.coins_to_grant}`,
       })
     } catch (error) {
       await this.walletService.abortOrderInitiation(order.public_id, order.updated_at)
@@ -68,6 +68,21 @@ export class PaymentService {
     const order = await this.walletService.getOrderEntity(userId, orderId)
     const result = await this.verifyEsewaOrder(order, callbackData)
     return this.completeOrder(order.public_id, order.public_id, result.refId)
+  }
+
+  /**
+   * Dev-only: no live Khalti/eSewa credentials in local Docker stacks, so this
+   * completes an owned order through the real ledger/credit path.
+   */
+  async completeDev(userId: number, orderId: string) {
+    let order = await this.walletService.getOrderEntity(userId, orderId)
+    if (order.status === 'CREATED') {
+      order = await this.walletService.transitionOrder(order, 'PENDING')
+    }
+    const ref = order.provider_reference ?? `dev_${order.public_id}`
+    const credit = await this.walletService.creditWalletForOrder(order.public_id, ref, `dev_${order.public_id}`)
+    const wallet = await this.walletService.getWallet(userId)
+    return { status: 'SUCCESS', ...credit, wallet }
   }
 
   async handleEsewaCallback(orderId: string, data: any) {
@@ -111,3 +126,4 @@ export class PaymentService {
     }
   }
 }
+

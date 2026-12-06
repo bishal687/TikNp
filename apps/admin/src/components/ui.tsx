@@ -325,19 +325,23 @@ export function Tooltip({ children, text }: { children: ReactNode; text: string 
   )
 }
 
-/* ===== Logo (minimal) ===== */
+/* ===== Logo ===== */
 export function Logo({ size = 32, className = '', withLabel = true }: { size?: number; className?: string; withLabel?: boolean }) {
   return (
     <div className={`flex items-center gap-2 ${className}`}>
-      <div className="rounded-[var(--ds-radius-xl)] bg-[var(--ds-gradient-button)] flex items-center justify-center shrink-0 shadow-[var(--ds-elevation-2),var(--ds-highlight-medium)] ring-1 ring-[var(--ds-border-accent)]/20" style={{ width: size, height: size }}>
-        <svg width={Math.floor(size * 0.5)} height={Math.floor(size * 0.5)} viewBox="0 0 24 24" fill="none" stroke="var(--ds-accent-foreground)" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-          <rect x="3.5" y="3.5" width="17" height="17" rx="5.5" />
-          <path d="M10 8.5 15 12l-5 3.5z" fill="var(--ds-accent-foreground)" stroke="none" />
-        </svg>
-      </div>
+      <img
+        src="/logo-192x192.png"
+        alt="AVYRA"
+        width={size}
+        height={size}
+        className="rounded-[var(--ds-radius-xl)] object-cover shrink-0 shadow-[var(--ds-elevation-2),var(--ds-highlight-medium)] ring-1 ring-white/15"
+        style={{ width: size, height: size }}
+      />
       {withLabel && (
         <div className="min-w-0">
-          <div className="text-lg font-bold tracking-tight text-[var(--ds-text-primary)] tn-h3">Tik<span className="text-[var(--ds-accent)] font-extrabold">NP</span></div>
+          <div className="text-lg font-bold tracking-tight text-[var(--ds-text-primary)] tn-h3">
+            <span>AVY</span><span className="text-[var(--ds-accent)] font-extrabold">RA</span>
+          </div>
         </div>
       )}
     </div>

@@ -4,7 +4,7 @@ param(
     [switch]$DefinitionsOnly
 )
 
-# TikNP Phase 0 test-account setup.
+# AVYRA Phase 0 test-account setup.
 # - No hardcoded credentials, login fallback, token output, or shell assignments.
 # - Interactive mode hides passwords; environment mode is entirely non-interactive.
 # - Requests are restricted to an explicit loopback API base.
@@ -164,7 +164,7 @@ function Register-Account {
     $parsed = $null
     try {
         $body = @{
-            fullName = "TikNP Test $Username"
+            fullName = "AVYRA Test $Username"
             username = $Username
             password = $PasswordPlain
             dateOfBirth = (Get-Date).AddYears(-20).ToString('yyyy-MM-dd')

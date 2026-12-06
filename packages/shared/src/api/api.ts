@@ -1,4 +1,5 @@
-const API_BASE_URL = (import.meta as any).env.VITE_API_BASE_URL ?? 'http://localhost:3001/api/v1'
+﻿// Empty base â†’ same-origin requests, proxied to the backend by nginx in Docker.
+const API_BASE_URL = (import.meta as any).env.VITE_API_BASE_URL ?? ''
 
 export interface ApiError {
   message: string
@@ -15,7 +16,7 @@ class ApiClient {
 
   private getToken(): string | null {
     if (typeof localStorage === 'undefined') return null
-    return localStorage.getItem('tiknp_access_token')
+    return localStorage.getItem('AVYRA_access_token')
   }
 
   private async request<T>(
@@ -54,7 +55,7 @@ class ApiClient {
 
       // Dispatch global event for 401 Unauthorized
       if (response.status === 401 && typeof window !== 'undefined') {
-        window.dispatchEvent(new CustomEvent('tiknp:unauthorized', { detail: err }))
+        window.dispatchEvent(new CustomEvent('AVYRA:unauthorized', { detail: err }))
       }
 
       throw err
@@ -90,11 +91,12 @@ class ApiClient {
   setToken(token: string | null) {
     if (typeof localStorage === 'undefined') return
     if (token) {
-      localStorage.setItem('tiknp_access_token', token)
+      localStorage.setItem('AVYRA_access_token', token)
     } else {
-      localStorage.removeItem('tiknp_access_token')
+      localStorage.removeItem('AVYRA_access_token')
     }
   }
 }
 
 export const api = new ApiClient(API_BASE_URL)
+

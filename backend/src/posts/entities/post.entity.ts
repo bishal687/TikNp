@@ -47,6 +47,21 @@ export class Post {
   @Column('boolean', { default: true })
   comments_enabled: boolean
 
+  @Column('varchar', { length: 64, nullable: true })
+  filter_preset: string | null
+
+  @Column('varchar', { length: 280, nullable: true })
+  text_overlay: string | null
+
+  @Column('numeric', { precision: 4, scale: 2, nullable: true })
+  speed: string | null
+
+  @Column('numeric', { precision: 8, scale: 2, nullable: true })
+  trim_start_sec: string | null
+
+  @Column('numeric', { precision: 8, scale: 2, nullable: true })
+  trim_end_sec: string | null
+
   @Column('bigint', { default: 0 })
   likes_count: number
 

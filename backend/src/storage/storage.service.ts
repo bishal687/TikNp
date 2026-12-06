@@ -216,4 +216,9 @@ export class StorageService {
     await this.ensureBucket()
     await this.s3.send(new PutObjectCommand({ Bucket: this.bucket, Key: objectKey, Body: stream, ContentType: contentType }))
   }
+
+  async putObject(objectKey: string, body: Buffer, contentType: string): Promise<void> {
+    await this.ensureBucket()
+    await this.s3.send(new PutObjectCommand({ Bucket: this.bucket, Key: objectKey, Body: body, ContentType: contentType }))
+  }
 }

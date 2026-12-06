@@ -30,8 +30,9 @@ export class PaginationCursorDto {
 }
 
 export class FollowUserDto {
+  @IsOptional()
   @IsUUID()
-  userId: string
+  userId?: string
 }
 
 export class FollowStatusResponseDto {

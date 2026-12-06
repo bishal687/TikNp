@@ -1,6 +1,6 @@
-import { useState } from 'react'
+﻿import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { api } from '@tiknp/shared'
+import { api } from '@avyra/shared'
 import { useAuth } from '../contexts/AuthContext'
 import { SpatialExperience } from '../components/SpatialExperience'
 
@@ -43,16 +43,27 @@ export default function AdminLogin() {
 
       <main className="relative mx-auto grid w-full max-w-6xl items-center gap-8 lg:grid-cols-[1.15fr_0.85fr] lg:gap-16">
         <section className="mx-auto w-full max-w-xl text-center lg:mx-0 lg:text-left">
+          <div className="mb-6 flex items-center justify-center gap-3 lg:justify-start">
+            <img
+              src="/logo-192x192.png"
+              alt="AVYRA"
+              className="h-12 w-12 rounded-2xl object-cover ring-1 ring-white/15 shadow-[0_12px_34px_rgba(242,56,104,0.35)]"
+            />
+            <div className="text-left">
+              <div className="text-xl font-black tracking-[0.18em] text-white">AVYRA</div>
+              <div className="text-[10px] font-semibold uppercase tracking-[0.3em] text-white/50">Create • Connect • Inspire</div>
+            </div>
+          </div>
           <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.04] px-3 py-1.5 text-xs font-semibold uppercase tracking-[0.2em] text-[#FF8CAB] backdrop-blur-xl">
             <span className="h-1.5 w-1.5 rounded-full bg-[#F23868] shadow-[0_0_12px_#F23868]" />
-            TikNP operations
+            AVYRA operations
           </div>
           <h1 className="text-4xl font-black tracking-[-0.045em] text-white sm:text-5xl lg:text-6xl">
             Command the platform.<br />
             <span className="bg-gradient-to-r from-[#FF8CAB] via-[#F23868] to-[#B79CFF] bg-clip-text text-transparent">Shape the community.</span>
           </h1>
           <p className="mx-auto mt-5 max-w-lg text-sm leading-7 text-[#A7AAB5] sm:text-base lg:mx-0">
-            A focused control surface for creators, commerce, safety, and the experiences that keep TikNP moving.
+            A focused control surface for creators, commerce, safety, and the experiences that keep AVYRA moving.
           </p>
           <div className="mt-5 flex flex-wrap justify-center gap-2 lg:justify-start">
             {['Secure operations', 'Creator insights', 'Platform control'].map((item) => (
@@ -79,7 +90,7 @@ export default function AdminLogin() {
                 id="admin-identifier"
                 value={identifier}
                 onChange={(e) => setIdentifier(e.target.value)}
-                placeholder="admin@tiknp.com"
+                placeholder="admin@AVYRA.com"
                 aria-label="Username or email"
                 autoComplete="username"
                 required
@@ -118,3 +129,4 @@ export default function AdminLogin() {
     </div>
   )
 }
+

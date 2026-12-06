@@ -1,39 +1,82 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="theme-color" content="#FDF8F1" />
-    <meta name="color-scheme" content="light" />
-    <script>
-      /* Theme init — runs before first paint to prevent a flash of the wrong
-         theme. Reads the persisted preference (default "pink"), resolves it
-         and writes data-theme on <html>. Keep in sync with
-         lib/theme.ts themeInitScriptSource(). */
-      (function () {
-        try {
-          var k = 'tiknp_theme'
-          var p = localStorage.getItem(k)
-          if (p !== 'dark' && p !== 'light' && p !== 'pink') p = 'dark'
-          var r = p
-          var el = document.documentElement
-          el.setAttribute('data-theme', r)
-          var scheme = r === 'dark' ? 'dark' : 'light'
-          var m = document.querySelector('meta[name="color-scheme"]')
-          if (m) m.setAttribute('content', scheme)
-          var tm = document.querySelector('meta[name="theme-color"]')
-          var tc = r === 'dark' ? '#121212' : r === 'pink' ? '#FDF8F1' : '#FFFFFF'
-          if (tm) tm.setAttribute('content', tc)
-        } catch (e) {}
-      })()
-    </script>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <title>TikNP</title>
+    <title>AVYRA</title>
+    <meta name="theme-color" content="#090612" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="AVYRA" />
+    <meta
+      name="description"
+      content="Nepal-first short-form video social platform with creator feed, LIVE streaming, gift catalog, Khalti/eSewa coin wallet, messaging, and creator studio."
+    />
+    <meta property="og:title" content="AVYRA" />
+    <meta
+      property="og:description"
+      content="Nepal-first short-form video social platform with creator feed, LIVE streaming, gift catalog, Khalti/eSewa coin wallet, messaging, and creator studio."
+    />
+    <meta property="og:image" content="/logo-512x512.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/logo-192x192.png" />
+    <style>
+      #avyra-splash {
+        position: fixed;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 18px;
+        background: radial-gradient(circle at 50% 38%, #1d0f36 0%, #090612 62%);
+        z-index: 2147483647;
+        font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+        user-select: none;
+      }
+      #avyra-splash img {
+        width: 104px;
+        height: 104px;
+        border-radius: 28%;
+        box-shadow: 0 0 48px rgba(242, 56, 104, 0.55), 0 0 96px rgba(155, 93, 229, 0.35);
+        animation: avyraPulse 1.6s ease-in-out infinite;
+      }
+      #avyra-splash .avyra-word {
+        font-size: 30px;
+        font-weight: 800;
+        letter-spacing: 0.08em;
+        color: #fff;
+      }
+      #avyra-splash .avyra-word span {
+        background: linear-gradient(90deg, #ff3b7f, #f23868, #9b5de5);
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+      }
+      #avyra-splash .avyra-tag {
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: 0.32em;
+        text-transform: uppercase;
+        color: rgba(255, 255, 255, 0.55);
+      }
+      @keyframes avyraPulse {
+        0%, 100% { transform: scale(1); opacity: 1; }
+        50% { transform: scale(1.05); opacity: 0.88; }
+      }
+    </style>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <div id="avyra-splash" role="status" aria-label="Loading AVYRA">
+        <img src="/logo-192x192.png" alt="AVYRA" />
+        <div class="avyra-word">AVY<span>RA</span></div>
+        <div class="avyra-tag">Create • Connect • Inspire</div>
+      </div>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
+

@@ -1,4 +1,4 @@
-﻿variable "project" { type = string description = "Project identifier" default = "tiknp" }
+﻿variable "project" { type = string description = "Project identifier" default = "avyra" }
 variable "environment" { type = string description = "dev|staging|production" }
 variable "region" { type = string description = "Provider region (abstracted)" default = "" }
 variable "tags" { type = map(string) description = "Common resource tags/labels" default = {} }

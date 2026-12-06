@@ -13,6 +13,7 @@ import { Follow } from '../../follows/entities/follow.entity'
 @Injectable()
 export class LiveBattlesService implements OnModuleInit, OnModuleDestroy {
   private readonly logger = new Logger(LiveBattlesService.name)
+  private static readonly UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
   private sweepTimer: NodeJS.Timeout | null = null
   constructor(
     @InjectRepository(LiveBattle) private readonly battles: Repository<LiveBattle>,
@@ -213,6 +214,7 @@ export class LiveBattlesService implements OnModuleInit, OnModuleDestroy {
   }
 
   async respond(battlePublicId: string, actorId: string, accept: boolean) {
+    this.assertPublicId(battlePublicId, 'battleId')
     const b = await this.battles.findOne({ where: { public_id: battlePublicId } as any })
     if (!b) throw new NotFoundException('Battle not found')
     const session = await this.requireSessionById(Number(b.live_session_id))
@@ -280,6 +282,7 @@ export class LiveBattlesService implements OnModuleInit, OnModuleDestroy {
   }
 
   async end(battlePublicId: string, actorId: string) {
+    this.assertPublicId(battlePublicId, 'battleId')
     const b = await this.battles.findOne({ where: { public_id: battlePublicId } as any })
     if (!b) throw new NotFoundException('Battle not found')
     const session = await this.requireSessionById(Number(b.live_session_id))
@@ -304,7 +307,7 @@ export class LiveBattlesService implements OnModuleInit, OnModuleDestroy {
    * via the unique live_battle_gift_credits row — duplicate inserts return true
    * without double-counting.
    */
-  async recordScore(manager: EntityManager, battlePublicId: string, sessionInternalId: number, side: 'a' | 'b', coins: number, giftSendPublicId?: string): Promise<{ scored: boolean; duplicate?: boolean }> {
+  async recordScore(manager: EntityManager, battlePublicId: string, sessionInternalId: number, side: 'a' | 'b' | 'host' | 'opponent', coins: number, giftSendPublicId?: string): Promise<{ scored: boolean; duplicate?: boolean }> {
     const battleRepo = manager.getRepository(LiveBattle)
     const creditRepo = manager.getRepository(LiveBattleGiftCredit)
     const b = await battleRepo.findOne({
@@ -319,13 +322,24 @@ export class LiveBattlesService implements OnModuleInit, OnModuleDestroy {
     if (!isChallenger && !isOpponent && !isLegacy) return { scored: false }
 
     // Side derivation: cross-room → session decides the side; same-room → client team choice.
-    let effectiveSide: 'a' | 'b' = side
+    let effectiveSide: 'a' | 'b'
     if (this.isCrossRoom(b)) {
       if (isChallenger) effectiveSide = 'a'
       else if (isOpponent) effectiveSide = 'b'
       else return { scored: false }
-    } else if (side !== 'a' && side !== 'b') {
-      return { scored: false }
+    } else {
+      if (side === 'a' || side === 'b') {
+        effectiveSide = side
+      } else {
+        // Frontend sends 'host'/'opponent' — resolve against the session creator's side.
+        const sess = await manager.getRepository(LiveSession).findOne({ where: { id: sessionInternalId } as any })
+        const creatorId = Number(sess?.creator_id)
+        const aIsHost = Number(b.side_a_user_id) === creatorId
+        const bIsHost = Number(b.side_b_user_id) === creatorId
+        if (side === 'host') effectiveSide = bIsHost ? 'b' : 'a'
+        else effectiveSide = aIsHost ? 'b' : 'a'
+        if (!aIsHost && !bIsHost) effectiveSide = side === 'host' ? 'a' : 'b'
+      }
     }
 
     if (b.ends_at && b.ends_at.getTime() <= Date.now()) {
@@ -443,6 +457,12 @@ export class LiveBattlesService implements OnModuleInit, OnModuleDestroy {
     return this.sessions.findOne({ where: { public_id: publicId } as any })
   }
 
+  private assertPublicId(value: string | undefined, label: string) {
+    if (!LiveBattlesService.UUID_RE.test(String(value ?? ''))) {
+      throw new BadRequestException(`${label} must be a valid id`)
+    }
+  }
+
   private async releaseClaims(battleId: number, manager?: EntityManager) {
     const repo = manager ? manager.getRepository(LiveBattleClaim) : this.claims
     await repo.update({ battle_id: battleId, released_at: IsNull() }, { released_at: new Date() })
@@ -453,6 +473,8 @@ export class LiveBattlesService implements OnModuleInit, OnModuleDestroy {
    * Challenger must own `challengerSessionPublicId`; opponent is the creator of `opponentSessionPublicId`.
    */
   async inviteCrossRoom(challengerSessionPublicId: string, actorId: string, opponentSessionPublicId: string, durationSeconds = 300) {
+    this.assertPublicId(challengerSessionPublicId, 'challengerRoomId')
+    this.assertPublicId(opponentSessionPublicId, 'defenderRoomId')
     if (challengerSessionPublicId === opponentSessionPublicId) throw new BadRequestException('Cannot battle the same session')
     const [challenger, opponent] = await Promise.all([
       this.findSessionByPublicId(challengerSessionPublicId),
@@ -534,6 +556,7 @@ export class LiveBattlesService implements OnModuleInit, OnModuleDestroy {
 
   /** Read a battle by public id (participants only for pending; public snapshot once active/ended). */
   async getByPublicId(battlePublicId: string, actorId?: string) {
+    this.assertPublicId(battlePublicId, 'battleId')
     const b = await this.battles.findOne({ where: { public_id: battlePublicId } as any })
     if (!b) throw new NotFoundException('Battle not found')
     if (actorId) {
@@ -543,6 +566,95 @@ export class LiveBattlesService implements OnModuleInit, OnModuleDestroy {
       if (!involved && !managesA && !managesB) throw new ForbiddenException('Not a battle participant')
     }
     return this.withSessionPublicIds(this.toPublicV2(b))
+  }
+
+  /** Cross-room battle list shaped for the platform compat endpoints. */
+  async listRecentPlatform(limit = 20) {
+    const rows = await this.battles.find({
+      order: { created_at: 'DESC' },
+      take: Math.min(Math.max(limit, 1), 50),
+    })
+    const sessionIds = [...new Set(
+      rows
+        .flatMap((b) => [Number(b.challenger_session_id), Number(b.opponent_session_id)])
+        .filter((id) => Number.isFinite(id) && id > 0),
+    )]
+    const sessions = sessionIds.length
+      ? await this.sessions.find({
+          where: sessionIds.map((id) => ({ id } as any)),
+          relations: { creator: true } as any,
+        })
+      : []
+    const byId = new Map(sessions.map((s) => [Number(s.id), s]))
+    return rows
+      .filter((b) => Number(b.challenger_session_id) && Number(b.opponent_session_id)
+        && Number(b.challenger_session_id) !== Number(b.opponent_session_id)
+        && ['pending', 'active', 'ended'].includes(b.status))
+      .map((b) => this.mapPlatformBattle(b, byId.get(Number(b.challenger_session_id)), byId.get(Number(b.opponent_session_id))))
+  }
+
+  /** Single battle in the platform compat shape, used for create/respond/complete/score responses. */
+  async getPlatformBattle(battlePublicId: string) {
+    this.assertPublicId(battlePublicId, 'battleId')
+    const b = await this.battles.findOne({ where: { public_id: battlePublicId } as any })
+    if (!b) throw new NotFoundException('Battle not found')
+    const sessions = await this.sessions.find({
+      where: [
+        { id: Number(b.challenger_session_id) } as any,
+        { id: Number(b.opponent_session_id) } as any,
+      ],
+      relations: { creator: true } as any,
+    })
+    const byId = new Map(sessions.map((s) => [Number(s.id), s]))
+    return this.mapPlatformBattle(b, byId.get(Number(b.challenger_session_id)), byId.get(Number(b.opponent_session_id)))
+  }
+
+  private mapPlatformBattle(b: LiveBattle, a?: LiveSession, d?: LiveSession) {
+    const state = b.status === 'active' ? 'ACTIVE' : b.status === 'ended' ? 'COMPLETED' : 'INVITATION_PENDING'
+    return {
+      id: b.public_id,
+      mode: '1v1_standard' as const,
+      state,
+      challenger: {
+        roomId: a?.public_id ? `room_${a.public_id}` : '',
+        hostUsername: a?.creator?.username ?? '',
+        hostDisplayName: a?.creator?.full_name ?? a?.creator?.username ?? '',
+        side: 'A' as const,
+        score: Number(b.side_a_score),
+        giftEventsCount: 0,
+        topContributorUsername: null,
+      },
+      defender: {
+        roomId: d?.public_id ? `room_${d.public_id}` : '',
+        hostUsername: d?.creator?.username ?? '',
+        hostDisplayName: d?.creator?.full_name ?? d?.creator?.username ?? '',
+        side: 'B' as const,
+        score: Number(b.side_b_score),
+        giftEventsCount: 0,
+        topContributorUsername: null,
+      },
+      durationSec: b.duration_seconds,
+      startedAtMs: b.started_at ? b.started_at.getTime() : null,
+      endsAtMs: b.ends_at ? b.ends_at.getTime() : null,
+      completedAtMs: b.ended_at ? b.ended_at.getTime() : null,
+      winnerSide: b.winner_side === 'a' ? 'A' : b.winner_side === 'b' ? 'B' : (b.status === 'ended' ? 'DRAW' : null),
+      roundNumber: 1,
+    }
+  }
+
+  /** Score a gift event against a cross-room battle from the gifting room. */
+  async recordPlatformScore(battlePublicId: string, roomPublicId: string, coins: number, giftEventId?: string) {
+    this.assertPublicId(battlePublicId, 'battleId')
+    this.assertPublicId(roomPublicId, 'roomId')
+    const session = await this.sessions.findOne({ where: { public_id: roomPublicId } as any })
+    if (!session) throw new NotFoundException('Room not found')
+    const amount = Math.max(0, Math.floor(Number(coins) || 0))
+    if (!amount) return { scored: false as const, duplicate: false, battle: null }
+    const res = await this.dataSource.transaction((manager) =>
+      this.recordScore(manager, battlePublicId, Number(session.id), 'host', amount, giftEventId),
+    )
+    const battle = await this.getByPublicId(battlePublicId).catch(() => null)
+    return { ...res, battle }
   }
 
   private async settleClaimsIfTerminal(b: LiveBattle) {

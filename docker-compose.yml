@@ -1,25 +1,25 @@
-services:
+﻿services:
   backend:
     build:
       context: ./backend
       dockerfile: Dockerfile
-    container_name: tiknp-backend
+    container_name: avyra-backend
     ports:
       - "3001:3001"
     environment:
-      - DATABASE_URL=postgresql://tiknp:tiknp_password@postgres:5432/tiknp
+      - DATABASE_URL=postgresql://avyra:avyra_password@postgres:5432/avyra
       - REDIS_HOST=redis
       - REDIS_PORT=6379
-      - REDIS_PASSWORD=tiknp_redis_password
+      - REDIS_PASSWORD=avyra_redis_password
       - NODE_ENV=development
       - PORT=3001
       - API_PREFIX=api/v1
       - CORS_ORIGINS=http://localhost:5173,http://localhost:3000,http://localhost:5174
-      - STORAGE_ENDPOINT=http://minio:9000
+      - STORAGE_ENDPOINT=http://rustfs:9000
       - STORAGE_PUBLIC_ENDPOINT=${STORAGE_PUBLIC_ENDPOINT:-http://localhost:9000}
-      - STORAGE_BUCKET=tiknp
-      - STORAGE_ACCESS_KEY=minioadmin
-      - STORAGE_SECRET_KEY=minioadmin
+      - STORAGE_BUCKET=avyra
+      - STORAGE_ACCESS_KEY=MINIOADMIN
+      - STORAGE_SECRET_KEY=MINIOADMIN
       - STORAGE_REGION=us-east-1
       - ADMIN_USER_IDS=259
       # MediaMTX integration
@@ -52,7 +52,7 @@ services:
       redis:
         condition: service_healthy
     networks:
-      - tiknp-network
+      - avyra-network
     command: ["sh", "-c", "npm run build && exec node dist/main"]
     healthcheck:
       test: ["CMD", "node", "-e", "require('http').get('http://localhost:3001/api/v1/health', (r) => { if (r.statusCode === 200) process.exit(0); else process.exit(1); }).on('error', () => process.exit(1))"]
@@ -64,22 +64,22 @@ services:
 
   postgres:
     image: postgres:16-alpine
-    container_name: tiknp-postgres
+    container_name: avyra-postgres
     ports:
       - "5432:5432"
     env_file:
       - .env
     environment:
-      - POSTGRES_DB=tiknp
-      - POSTGRES_USER=tiknp
-      - POSTGRES_PASSWORD=tiknp_password
+      - POSTGRES_DB=avyra
+      - POSTGRES_USER=avyra
+      - POSTGRES_PASSWORD=avyra_password
       - PGDATA=/var/lib/postgresql/data/pgdata
     volumes:
-      - tiknp_postgres_data:/var/lib/postgresql/data
+      - AVYRA_postgres_data:/var/lib/postgresql/data
     networks:
-      - tiknp-network
+      - avyra-network
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U tiknp -d tiknp"]
+      test: ["CMD-SHELL", "pg_isready -U avyra -d avyra"]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -88,40 +88,42 @@ services:
 
   redis:
     image: redis:7-alpine
-    container_name: tiknp-redis
+    container_name: avyra-redis
     ports:
       - "6379:6379"
-    command: redis-server --appendonly yes --requirepass tiknp_redis_password
+    command: redis-server --appendonly yes --requirepass avyra_redis_password
     environment:
-      - REDIS_PASSWORD=tiknp_redis_password
+      - REDIS_PASSWORD=avyra_redis_password
     volumes:
-      - tiknp_redis_data:/data
+      - AVYRA_redis_data:/data
     networks:
-      - tiknp-network
+      - avyra-network
     healthcheck:
-      test: ["CMD", "redis-cli", "-a", "tiknp_redis_password", "ping"]
+      test: ["CMD", "redis-cli", "-a", "avyra_redis_password", "ping"]
       interval: 10s
       timeout: 5s
       retries: 5
       start_period: 10s
     restart: unless-stopped
 
-  minio:
-    image: minio/minio:RELEASE.2023-06-18T00-12-20Z
-    container_name: tiknp-minio
+  # S3-compatible object storage. MinIO's public images were withdrawn from
+  # Docker Hub, so local dev uses RustFS (same S3 API, path-style, ports 9000/9001).
+  rustfs:
+    image: rustfs/rustfs:latest
+    container_name: avyra-rustfs
     ports:
       - "9000:9000"
       - "9001:9001"
     environment:
-      - MINIO_ROOT_USER=minioadmin
-      - MINIO_ROOT_PASSWORD=minioadmin
+      - RUSTFS_ACCESS_KEY=MINIOADMIN
+      - RUSTFS_SECRET_KEY=MINIOADMIN
     volumes:
-      - tiknp_minio_data:/data
+      - AVYRA_rustfs_data:/data
     networks:
-      - tiknp-network
-    command: server /data --console-address ":9001"
+      - avyra-network
+    command: ["/data"]
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:9000/minio/health/live"]
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:9000/health || exit 1"]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -132,8 +134,8 @@ services:
     build:
       context: ./infrastructure/docker/mediamtx
       dockerfile: Dockerfile
-    image: tiknp-mediamtx:1.21.3-foundation
-    container_name: tiknp-mediamtx
+    image: avyra-mediamtx:1.21.3-foundation
+    container_name: avyra-mediamtx
     init: true
     restart: unless-stopped
     environment:
@@ -152,7 +154,7 @@ services:
       - "127.0.0.1:${MEDIAMTX_API_PORT:-9997}:9997/tcp"
       - "127.0.0.1:${MEDIAMTX_METRICS_PORT:-9998}:9998/tcp"
     networks:
-      - tiknp-network
+      - avyra-network
     depends_on:
       backend:
         condition: service_healthy
@@ -170,17 +172,17 @@ services:
 
   mediamtx-auth-proxy:
     image: node:24-alpine
-    container_name: tiknp-mediamtx-auth-proxy
+    container_name: avyra-mediamtx-auth-proxy
     init: true
     restart: unless-stopped
-    command: ["node", "/etc/tiknp/auth-proxy.cjs"]
+    command: ["node", "/etc/avyra/auth-proxy.cjs"]
     environment:
       - MEDIAMTX_HOOK_SECRET=${MEDIAMTX_HOOK_SECRET:-}
       - MEDIAMTX_AUTH_UPSTREAM_URL=${MEDIAMTX_AUTH_UPSTREAM_URL:-http://host.docker.internal:3001/api/v1/internal/live/mediamtx/auth}
     volumes:
-      - ./infrastructure/docker/mediamtx/auth-proxy.cjs:/etc/tiknp/auth-proxy.cjs:ro
+      - ./infrastructure/docker/mediamtx/auth-proxy.cjs:/etc/avyra/auth-proxy.cjs:ro
     networks:
-      - tiknp-network
+      - avyra-network
     depends_on:
       backend:
         condition: service_healthy
@@ -199,7 +201,7 @@ services:
   # Optional local coturn placeholder (profile). Requires correct networking/certs/credentials for real WebRTC.
   coturn:
     image: coturn/coturn:4.6.3-alpine
-    container_name: tiknp-coturn
+    container_name: avyra-coturn
     profiles: ["turn"]
     restart: unless-stopped
     command:
@@ -208,24 +210,25 @@ services:
       - "--listening-port=3478"
       - "--fingerprint"
       - "--lt-cred-mech"
-      - "--realm=${TURN_REALM:-tiknp.local}"
+      - "--realm=${TURN_REALM:-avyra.local}"
       - "--user=${TURN_USERNAME:-change-me}:${TURN_PASSWORD:-change-me}"
       - "--no-cli"
     ports:
       - "${TURN_PORT:-3478}:3478/tcp"
       - "${TURN_PORT:-3478}:3478/udp"
     networks:
-      - tiknp-network
+      - avyra-network
     security_opt:
       - no-new-privileges:true
 
 networks:
-  tiknp-network:
+  avyra-network:
     driver: bridge
 
 volumes:
-  tiknp_postgres_data:
-  tiknp_redis_data:
-  tiknp_minio_data:
+  AVYRA_postgres_data:
+  AVYRA_redis_data:
+  AVYRA_rustfs_data:
   mediamtx_recordings:
-    name: tiknp_mediamtx_recordings
+    name: AVYRA_mediamtx_recordings
+

@@ -4,6 +4,7 @@ import {
   IsInt,
   Min,
   Max,
+  Length,
   IsUUID,
   IsEnum,
   IsPositive,
@@ -38,12 +39,12 @@ export class CommentDto {
 }
 
 export class CreateCommentDto {
+  @IsOptional()
   @IsUUID()
-  postId: string
+  postId?: string
 
   @IsString()
-  @Min(1)
-  @Max(500)
+  @Length(1, 500)
   content: string
 
   @IsOptional()
@@ -53,8 +54,7 @@ export class CreateCommentDto {
 
 export class EditCommentDto {
   @IsString()
-  @Min(1)
-  @Max(500)
+  @Length(1, 500)
   content: string
 }
 
@@ -93,18 +93,19 @@ export class ReportDto {
 }
 
 export class CreateReportDto {
+  @IsOptional()
   @IsUUID()
-  postId: string
+  postId?: string
 
   @IsString()
-  @Min(1)
-  @Max(100)
+  @Length(1, 100)
   reason: string
 }
 
 export class RecordViewDto {
+  @IsOptional()
   @IsUUID()
-  postId: string
+  postId?: string
 
   @IsOptional()
   @Type(() => Number)

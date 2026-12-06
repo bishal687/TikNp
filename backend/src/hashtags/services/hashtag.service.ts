@@ -79,6 +79,26 @@ export class HashtagService {
 
   private readonly config: HashtagConfig = DEFAULT_HASHTAG_CONFIG;
 
+  /** Trending tags derived from published post usage. */
+  async getTrending(limit = 20) {
+    const take = Math.min(Math.max(Number(limit) || 20, 1), 50)
+    const rows = await this.dataSource.query(
+      `SELECT h.name AS tag, count(ph.post_id)::int AS post_count,
+              COALESCE(SUM(p.likes_count + p.comments_count + p.views_count), 0)::bigint AS engagement
+       FROM hashtags h
+       JOIN post_hashtags ph ON ph.hashtag_id = h.id
+       JOIN posts p ON p.id = ph.post_id
+       WHERE p.status = 'published' AND p.deleted_at IS NULL AND p.visibility = 'public'
+       GROUP BY h.name
+       ORDER BY post_count DESC, engagement DESC, h.name ASC
+       LIMIT $1`,
+      [take],
+    ).catch(() => [] as any[])
+    return {
+      hashtags: (rows as any[]).map((r) => ({ tag: String(r.tag), count: Number(r.post_count) })),
+    }
+  }
+
   /**
    * Normalize a hashtag input: strip leading #, lowercase, validate characters.
    * Valid characters: letters, numbers, underscores. No spaces, no accents.
@@ -815,8 +835,11 @@ export class HashtagService {
       order: { display_order: 'ASC' },
     })
 
-    // Batch load likes for viewer
+    // Batch load likes/saves for viewer + share/save counts
     const likedPostIds = new Set<number>()
+    const savedPostIds = new Set<number>()
+    const shareCountByPost = new Map<number, number>()
+    const saveCountByPost = new Map<number, number>()
     if (viewerId) {
       const viewerLikes = await this.likeRepository.find({
         where: { user_id: viewerId, post_id: In(postIds) },
@@ -824,7 +847,17 @@ export class HashtagService {
       for (const l of viewerLikes) {
         likedPostIds.add(l.post_id)
       }
+      const viewerSaves = await this.dataSource.getRepository('saves').find({
+        where: { user_id: viewerId, post_id: In(postIds) },
+      }).catch(() => [])
+      for (const s of viewerSaves as any[]) savedPostIds.add(Number(s.post_id))
     }
+    const [shareRows, saveRows] = await Promise.all([
+      this.dataSource.query(`SELECT post_id, count(*)::int AS c FROM shares WHERE post_id = ANY($1) GROUP BY post_id`, [postIds]).catch(() => [] as any[]),
+      this.dataSource.query(`SELECT post_id, count(*)::int AS c FROM saves WHERE post_id = ANY($1) GROUP BY post_id`, [postIds]).catch(() => [] as any[]),
+    ])
+    for (const r of shareRows as any[]) shareCountByPost.set(Number(r.post_id), Number(r.c))
+    for (const r of saveRows as any[]) saveCountByPost.set(Number(r.post_id), Number(r.c))
 
     // Batch load hashtags
     const postHashtags = await this.postHashtagRepository.find({
@@ -877,7 +910,10 @@ export class HashtagService {
         likesCount: p.likes_count,
         commentsCount: p.comments_count,
         viewsCount: p.views_count,
+        sharesCount: shareCountByPost.get(p.id) ?? 0,
+        savesCount: saveCountByPost.get(p.id) ?? 0,
         isLiked: likedPostIds.has(p.id),
+        isSaved: savedPostIds.has(p.id),
         isFollowing: true,
         creator: {
           id: p.creator_public_id,

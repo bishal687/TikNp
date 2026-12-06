@@ -1,4 +1,4 @@
-import { useState } from 'react'
+﻿import { useState } from 'react'
 import { FormGlobeIcon, FormCreditCardIcon, CoinsIcon, MapPinIcon, FormWarningIcon, FormInfoIcon, FormChevronRightIcon } from '../components/icons'
 
 const tabs = [
@@ -77,7 +77,7 @@ export default function NepalMarketCenter() {
       <div className="rounded-2xl border border-[var(--ds-border)] bg-[var(--ds-surface)] p-6 space-y-4">
         <div className="flex items-center gap-2 text-[var(--ds-warning)]">
           <FormWarningIcon size={18} />
-          <h2 className="font-semibold">{active} — Backend capability required</h2>
+          <h2 className="font-semibold">{active} â€” Backend capability required</h2>
         </div>
         <p className="text-sm text-[var(--ds-text-muted)]">
           This prototype does not connect to regional analytics, payment providers, reconciliation, or reporting backends.
@@ -97,7 +97,7 @@ export default function NepalMarketCenter() {
                 <div>
                   <p className="font-medium text-sm">{item.label}</p>
                   <p className="text-xs text-[var(--ds-text-muted)] mt-0.5">{item.desc}</p>
-                  <p className="text-xs text-[var(--ds-error)] mt-1">Unavailable — requires backend API</p>
+                  <p className="text-xs text-[var(--ds-error)] mt-1">Unavailable â€” requires backend API</p>
                 </div>
               </div>
             )
@@ -119,7 +119,7 @@ export default function NepalMarketCenter() {
           ))}
         </ul>
         <p className="text-xs text-[var(--ds-text-muted)] pt-2">
-          TikNP's single-language client architecture is preserved. No language selector is introduced.
+          AVYRA's single-language client architecture is preserved. No language selector is introduced.
         </p>
       </div>
     </div>

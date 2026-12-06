@@ -147,6 +147,15 @@ export class MessagingService implements OnModuleDestroy {
     const qb = this.dataSource.createQueryBuilder(Conversation, 'c')
       .where('(c.participant_one_id = :userId OR c.participant_two_id = :userId)', { userId })
 
+    // Archive is per-participant: hide conversations this user deleted/archived,
+    // unless they explicitly ask for the archived view.
+    const archivedForMe = `((c.participant_one_id = :userId AND c.archived_by_one IS TRUE) OR (c.participant_two_id = :userId AND c.archived_by_two IS TRUE))`
+    if (dto.filter === 'archived') {
+      qb.andWhere(archivedForMe)
+    } else {
+      qb.andWhere(`NOT ${archivedForMe}`)
+    }
+
     if (dto.cursor) {
       const [createdAt, id] = decodeCursor(dto.cursor)
       if (createdAt && id !== null) {
@@ -233,7 +242,7 @@ export class MessagingService implements OnModuleDestroy {
       attachmentsByMessage.get(a.message_id)!.push(a)
     }
 
-    const messages: MessageDto[] = items.map((m) => this.toMessageDto(m, attachmentsByMessage.get(m.id) ?? []))
+    const messages: MessageDto[] = items.map((m) => this.toMessageDto(m, attachmentsByMessage.get(m.id) ?? [], conversation.public_id))
 
     const nextCursor = hasMore && items.length > 0
       ? encodeCursor(items[items.length - 1].created_at, items[items.length - 1].id)
@@ -540,6 +549,7 @@ export class MessagingService implements OnModuleDestroy {
       where: { id: message.conversation_id },
     })
     if (!conversation) throw new NotFoundException('Conversation not found')
+    message.conversation = conversation
     await this.findOwnedConversation(userId, conversation.public_id)
     return message
   }
@@ -752,6 +762,14 @@ export class MessagingService implements OnModuleDestroy {
     // Presence (Redis)
     const isOnline = await this.getPresence(otherId)
 
+    // Per-user conversation settings (mute state)
+    const settingsRows = await this.dataSource.query(
+      `SELECT muted_until, archived_at FROM conversation_user_settings WHERE conversation_id = $1 AND user_id = $2`,
+      [conversation.id, userId],
+    ).catch(() => [] as any[])
+    const mutedUntil = settingsRows[0]?.muted_until ?? null
+    const isMuted = mutedUntil != null && new Date(mutedUntil).getTime() > Date.now()
+
     const attachments = lastMessage && lastMessage.status !== 'unsent' && !lastMessage.deleted_at
       ? await this.attachmentRepository.find({ where: { message_id: lastMessage.id }, order: { display_order: 'ASC' } })
       : []
@@ -762,23 +780,27 @@ export class MessagingService implements OnModuleDestroy {
         id: other?.public_id ?? '',
         username: other?.username ?? '',
         name: other?.full_name ?? null,
-        avatarUrl: other?.avatar_storage_key ?? null,
+        displayName: other?.full_name ?? null,
+        avatarUrl: other?.avatar_storage_key ? `/api/v1/media/${other.avatar_storage_key}` : null,
         isVerified: other?.is_verified ?? false,
         isOnline,
       },
-      lastMessage: lastMessage ? this.toMessageDto(lastMessage, attachments) : null,
+      lastMessage: lastMessage ? this.toMessageDto(lastMessage, attachments, conversation.public_id) : null,
       lastMessageAt: conversation.last_message_at,
       unreadCount,
+      isMuted,
+      mutedUntil,
+      isArchived: !!settingsRows[0]?.archived_at,
       status: conversation.status,
       createdAt: conversation.created_at,
     }
   }
 
-  private toMessageDto(message: Message, attachments: MessageAttachment[]): MessageDto {
+  private toMessageDto(message: Message, attachments: MessageAttachment[], conversationPublicId?: string): MessageDto {
     const contentUnavailable = message.status === 'unsent' || !!message.deleted_at
     return {
       id: message.public_id,
-      conversationId: message.conversation?.public_id ?? '',
+      conversationId: conversationPublicId ?? message.conversation?.public_id ?? '',
       senderId: message.sender?.public_id ?? '',
       type: message.type,
       content: contentUnavailable ? null : message.content,
@@ -868,11 +890,12 @@ export class MessagingService implements OnModuleDestroy {
     await this.blockRepository.delete({ blocker_id: userId, blocked_id: other.id })
     return { blocked: false }
   }
-  async muteConversation(userId: number, conversationPublicId: string, mutedUntil: any) {
+  async muteConversation(userId: number, conversationPublicId: string, mutedUntil: any, muted?: boolean) {
     const conv = await this.findOwnedConversation(userId, conversationPublicId)
-    const repo = this.dataSource.getRepository('ConversationUserSettings') // may not exist entity; use raw
-    await this.dataSource.query(`INSERT INTO conversation_user_settings (conversation_id, user_id, muted_until, created_at, updated_at) VALUES ($1,$2,$3,now(),now()) ON CONFLICT (conversation_id,user_id) DO UPDATE SET muted_until=$3, updated_at=now()`, [conv.id, userId, mutedUntil])
-    return { success: true }
+    // Explicit unmute wins; otherwise an absent mutedUntil means "mute indefinitely".
+    const until = muted === false ? null : (mutedUntil ?? new Date('9999-12-31T00:00:00Z'))
+    await this.dataSource.query(`INSERT INTO conversation_user_settings (conversation_id, user_id, muted_until, created_at, updated_at) VALUES ($1,$2,$3,now(),now()) ON CONFLICT (conversation_id,user_id) DO UPDATE SET muted_until=$3, updated_at=now()`, [conv.id, userId, until])
+    return { success: true, isMuted: until != null }
   }
   async archiveConversation(userId: number, conversationPublicId: string) {
     const conv = await this.findOwnedConversation(userId, conversationPublicId)
@@ -888,6 +911,31 @@ export class MessagingService implements OnModuleDestroy {
     const rows = await this.dataSource.query(`SELECT * FROM message_requests WHERE recipient_id=$1 AND status='pending'`, [userId])
     return { items: rows }
   }
+  /** Accept/decline by conversation public id (used by the inbox request cards). */
+  async acceptConversation(userId: number, conversationPublicId: string) {
+    const conv = await this.findOwnedConversation(userId, conversationPublicId)
+    const rows = await this.dataSource.query(
+      `SELECT id FROM message_requests WHERE conversation_id = $1 AND recipient_id = $2 AND status = 'pending' ORDER BY created_at DESC LIMIT 1`,
+      [conv.id, userId],
+    ).catch(() => [] as any[])
+    if (rows[0]) await this.acceptRequest(userId, String(rows[0].id))
+    await this.dataSource.query(
+      `UPDATE conversations SET status = 'active', updated_at = now() WHERE id = $1 AND status = 'pending'`,
+      [conv.id],
+    ).catch(() => undefined)
+    return { success: true }
+  }
+
+  async declineConversation(userId: number, conversationPublicId: string) {
+    const conv = await this.findOwnedConversation(userId, conversationPublicId)
+    const rows = await this.dataSource.query(
+      `SELECT id FROM message_requests WHERE conversation_id = $1 AND recipient_id = $2 AND status = 'pending' ORDER BY created_at DESC LIMIT 1`,
+      [conv.id, userId],
+    ).catch(() => [] as any[])
+    if (rows[0]) await this.declineRequest(userId, String(rows[0].id))
+    return { success: true }
+  }
+
   async acceptRequest(userId: number, requestId: string) {
     await this.dataSource.query(`UPDATE message_requests SET status='accepted', decided_at=now(), updated_at=now() WHERE id=$1 AND recipient_id=$2 AND status='pending'`, [requestId, userId])
     return { success: true }

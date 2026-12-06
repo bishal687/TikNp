@@ -22,6 +22,7 @@ import { StreamingNodesService } from './services/streaming-nodes.service'
 import { StreamAssignmentService } from './services/stream-assignment.service'
 import { LiveController } from './controllers/live.controller'
 import { LiveInternalController } from './controllers/live-internal.controller'
+import { PlatformCompatController } from './controllers/platform-compat.controller'
 import { LiveGateway } from './live.gateway'
 import { LiveRedisModule } from './live-redis.module'
 import { MediaMtxModule } from '../mediamtx/mediamtx.module'
@@ -84,7 +85,7 @@ import { LiveModerationService } from './services/live-moderation.service'
       LiveGoalOutbox,
     ]),
   ],
-  controllers: [LiveController, LiveInternalController],
+  controllers: [LiveController, LiveInternalController, PlatformCompatController],
   providers: [LiveSessionsService, LiveEngagementService, LiveNotificationService, LiveModerationService, LiveParticipantService, StreamingNodesService, StreamAssignmentService, LiveGiftsService, LiveBattlesService, LiveGateway, LiveGiftGoalsService, LiveLeaderboardService],
   exports: [LiveSessionsService, LiveEngagementService, LiveParticipantService, StreamingNodesService, StreamAssignmentService],
 })

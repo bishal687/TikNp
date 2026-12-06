@@ -12,6 +12,9 @@ export class UserProfileDto {
   avatar_url: string | null
   cover_url: string | null
   website: string | null
+  facebook_url: string | null
+  youtube_url: string | null
+  instagram_url: string | null
   location: string | null
   is_verified: boolean
   is_private: boolean
@@ -30,14 +33,36 @@ export class UpdateProfileDto {
 
   @IsOptional()
   @IsString()
+  @MaxLength(30)
+  username?: string
+
+  @IsOptional()
+  @IsString()
   @MaxLength(500)
   bio?: string
 
   @IsOptional()
   @IsString()
-  @IsUrl()
   @MaxLength(2048)
   website?: string
+
+  @IsOptional()
+  @IsString()
+  @IsUrl()
+  @MaxLength(2048)
+  facebook_url?: string
+
+  @IsOptional()
+  @IsString()
+  @IsUrl()
+  @MaxLength(2048)
+  youtube_url?: string
+
+  @IsOptional()
+  @IsString()
+  @IsUrl()
+  @MaxLength(2048)
+  instagram_url?: string
 
   @IsOptional()
   @IsString()
@@ -83,10 +108,10 @@ export class UserBriefDto {
 }
 
 export class FollowerFollowingDto {
-  users: UserBriefDto[]
+  items: UserBriefDto[]
   pagination: {
-    next_cursor: string | null
-    has_more: boolean
+    nextCursor: string | null
+    hasMore: boolean
   }
 }
 

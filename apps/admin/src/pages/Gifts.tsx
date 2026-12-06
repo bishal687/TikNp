@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useState } from 'react'
-import { api } from '@tiknp/shared'
+﻿import { useCallback, useEffect, useState } from 'react'
+import { api } from '@avyra/shared'
 
 type Tab = 'packages' | 'gifts' | 'categories' | 'audit'
 
@@ -77,14 +77,14 @@ function PackagesTab() {
         </div>
       </div>
       <div>
-        {loading && <p className="text-sm text-slate-400">Loading…</p>}
+        {loading && <p className="text-sm text-slate-400">Loadingâ€¦</p>}
         {error && <p className="text-sm text-red-400">{error}</p>}
         <div className="space-y-2">
           {packages.map((p: any) => (
             <div key={p.public_id} className="flex items-center justify-between rounded-lg border border-slate-700 bg-slate-800/40 px-3 py-2">
               <div>
                 <p className="text-sm font-medium text-slate-100">{p.name}</p>
-                <p className="text-xs text-slate-400">{Number(p.coins) + Number(p.bonus_coins ?? 0)} coins · NPR {Number(p.price_npr)} · +{Number(p.bonus_coins ?? 0)} bonus</p>
+                <p className="text-xs text-slate-400">{Number(p.coins) + Number(p.bonus_coins ?? 0)} coins Â· NPR {Number(p.price_npr)} Â· +{Number(p.bonus_coins ?? 0)} bonus</p>
               </div>
               <div className="flex items-center gap-2">
                 <span className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${p.is_active ? 'bg-emerald-500/20 text-emerald-300' : 'bg-slate-600/40 text-slate-400'}`}>{p.is_active ? 'ACTIVE' : 'OFF'}</span>
@@ -164,7 +164,7 @@ function GiftsTab({ categories }: { categories: any[] }) {
         </div>
       </div>
       <div>
-        {loading && <p className="text-sm text-slate-400">Loading…</p>}
+        {loading && <p className="text-sm text-slate-400">Loadingâ€¦</p>}
         {error && <p className="text-sm text-red-400">{error}</p>}
         <div className="space-y-2">
           {gifts.map((g: any) => (
@@ -232,7 +232,7 @@ function CategoriesTab() {
         </div>
       </div>
       <div>
-        {loading && <p className="text-sm text-slate-400">Loading…</p>}
+        {loading && <p className="text-sm text-slate-400">Loadingâ€¦</p>}
         {error && <p className="text-sm text-red-400">{error}</p>}
         <div className="space-y-2">
           {cats.map((c: any) => (
@@ -259,7 +259,7 @@ function AuditTab() {
   const { data: logs, loading, error } = useAdminData<any>(`/audit?page=${page}&limit=50`, [page])
   return (
     <div>
-      {loading && <p className="text-sm text-slate-400">Loading…</p>}
+      {loading && <p className="text-sm text-slate-400">Loadingâ€¦</p>}
       {error && <p className="text-sm text-red-400">{error}</p>}
       <div className="overflow-x-auto rounded-xl border border-slate-700">
         <table className="w-full text-left text-xs">
@@ -308,3 +308,4 @@ export default function AdminGifts() {
     </div>
   )
 }
+

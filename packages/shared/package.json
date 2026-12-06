@@ -1,5 +1,5 @@
 {
-  "name": "@tiknp/shared",
+  "name": "@avyra/shared",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -9,3 +9,4 @@
     ".": "./src/index.ts"
   }
 }
+

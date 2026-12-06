@@ -75,6 +75,11 @@ export interface FeedPost {
     position: number
   }>
   hashtags: string[]
+  filterPreset: string | null
+  textOverlay: string | null
+  speed: number | null
+  trimStartSec: number | null
+  trimEndSec: number | null
   mentions: Array<{
     userId: string
     username: string
@@ -168,6 +173,133 @@ export class PostsService {
       uploadExpiresInSeconds: number
       allowedImageMimeTypes: string[]
       allowedVideoMimeTypes: string[]
+    }
+  }
+
+  /** Public post grid used by the feed/explore screens. */
+  async listPublicPosts(
+    viewerId: number | null,
+    opts: { genre?: string; q?: string; limit?: number; offset?: number } = {},
+  ) {
+    const take = Math.min(Math.max(Number(opts.limit) || 20, 1), 50)
+    const offset = Math.max(Number(opts.offset) || 0, 0)
+
+    const qb = this.postRepository
+      .createQueryBuilder('p')
+      .innerJoinAndSelect('p.user', 'u')
+      .where('p.status = :status', { status: PostStatus.PUBLISHED })
+      .andWhere('p.deleted_at IS NULL')
+      .andWhere('p.visibility = :visibility', { visibility: Visibility.PUBLIC })
+      .andWhere('u.deleted_at IS NULL')
+      .andWhere('u.account_status = :active', { active: AccountStatus.ACTIVE })
+
+    const q = (opts.q ?? '').trim()
+    if (q) {
+      qb.andWhere('(p.caption ILIKE :q OR u.username ILIKE :q OR u.full_name ILIKE :q)', {
+        q: `%${q.replace(/[\\%_]/g, '\\$&')}%`,
+      })
+    }
+
+    // Posts have no genre column; genre filters map to hashtag names.
+    const genre = (opts.genre ?? '').trim().replace(/^#/, '').toLowerCase()
+    if (genre) {
+      qb.andWhere(
+        `EXISTS (SELECT 1 FROM post_hashtags ph JOIN hashtags h ON h.id = ph.hashtag_id WHERE ph.post_id = p.id AND h.name = :genre)`,
+        { genre },
+      )
+    }
+
+    const [rows, total] = await qb
+      .orderBy('p.published_at', 'DESC', 'NULLS LAST')
+      .addOrderBy('p.id', 'DESC')
+      .skip(offset)
+      .take(take)
+      .getManyAndCount()
+
+    const ids = rows.map((p) => p.id)
+    const [mediaRows, hashtagRows, shareRows] = ids.length
+      ? await Promise.all([
+          this.postMediaRepository.find({
+            where: { post_id: In(ids), processing_status: 'completed' },
+            order: { display_order: 'ASC' },
+          }),
+          this.dataSource.query(
+            `SELECT ph.post_id, h.name FROM post_hashtags ph JOIN hashtags h ON h.id = ph.hashtag_id WHERE ph.post_id = ANY($1)`,
+            [ids],
+          ).catch(() => [] as any[]),
+          this.dataSource.query(
+            `SELECT post_id, count(*)::int AS c FROM shares WHERE post_id = ANY($1) GROUP BY post_id`,
+            [ids],
+          ).catch(() => [] as any[]),
+        ])
+      : [[], [], []]
+
+    const mediaByPost = new Map<number, PostMedia[]>()
+    for (const m of mediaRows as PostMedia[]) {
+      const pid = Number(m.post_id)
+      if (!mediaByPost.has(pid)) mediaByPost.set(pid, [])
+      mediaByPost.get(pid)!.push(m)
+    }
+    const hashtagsByPost = new Map<number, string[]>()
+    for (const row of hashtagRows as any[]) {
+      const pid = Number(row.post_id)
+      if (!hashtagsByPost.has(pid)) hashtagsByPost.set(pid, [])
+      hashtagsByPost.get(pid)!.push(String(row.name))
+    }
+    const sharesByPost = new Map<number, number>()
+    for (const row of shareRows as any[]) sharesByPost.set(Number(row.post_id), Number(row.c))
+
+    let likedSet = new Set<number>()
+    let savedSet = new Set<number>()
+    if (viewerId && ids.length) {
+      const [likes, saves] = await Promise.all([
+        this.likeRepository.find({ where: { user_id: viewerId, post_id: In(ids) } }),
+        this.saveRepository.find({ where: { user_id: viewerId, post_id: In(ids) } }),
+      ])
+      likedSet = new Set(likes.map((l) => Number(l.post_id)))
+      savedSet = new Set(saves.map((s) => Number(s.post_id)))
+    }
+
+    const posts = rows.map((p) => {
+      const media = mediaByPost.get(p.id) ?? []
+      const video = media.find((m) => m.media_type === 'video') ?? media[0]
+      const cover = media.find((m) => m.thumbnail_key) ?? media.find((m) => m.media_type === 'image')
+      const hashtags = hashtagsByPost.get(p.id) ?? []
+      return {
+        id: p.public_id,
+        author: {
+          id: p.user.public_id,
+          username: p.user.username,
+          displayName: p.user.full_name ?? p.user.username,
+          avatarUrl: p.user.avatar_storage_key ? `/api/v1/media/${p.user.avatar_storage_key}` : null,
+          isVerified: !!p.user.is_verified,
+        },
+        caption: p.caption ?? '',
+        hashtags,
+        genreKey: hashtags[0] ? hashtags[0].toLowerCase() : 'lifestyle',
+        filterPreset: p.filter_preset ?? null,
+        textOverlay: p.text_overlay ?? null,
+        speed: p.speed != null ? Number(p.speed) : null,
+        trimStartSec: p.trim_start_sec != null ? Number(p.trim_start_sec) : null,
+        trimEndSec: p.trim_end_sec != null ? Number(p.trim_end_sec) : null,
+        videoUrl: video?.storage_key ? `/api/v1/media/${video.storage_key}` : null,
+        coverUrl: cover ? `/api/v1/media/${cover.thumbnail_key ?? cover.storage_key}` : null,
+        durationSec: video?.duration_seconds ? Number(video.duration_seconds) : 0,
+        visibility: p.visibility,
+        likesCount: Number(p.likes_count),
+        commentsCount: Number(p.comments_count),
+        sharesCount: sharesByPost.get(p.id) ?? 0,
+        viewsCount: Number(p.views_count),
+        liked: likedSet.has(p.id),
+        saved: savedSet.has(p.id),
+        createdAt: p.published_at ?? p.created_at,
+      }
+    })
+
+    return {
+      posts,
+      total,
+      pagination: { nextOffset: offset + rows.length < total ? offset + rows.length : null, hasMore: offset + rows.length < total },
     }
   }
 
@@ -268,6 +400,11 @@ export class PostsService {
         },
         media,
         hashtags: enrichment.hashtagsByPost.get(Number(row.id)) || [],
+        filterPreset: row.filterPreset ?? null,
+        textOverlay: row.textOverlay ?? null,
+        speed: row.speed != null ? Number(row.speed) : null,
+        trimStartSec: row.trimStartSec != null ? Number(row.trimStartSec) : null,
+        trimEndSec: row.trimEndSec != null ? Number(row.trimEndSec) : null,
         mentions: enrichment.mentionsByPost.get(Number(row.id)) || [],
       }
     })
@@ -285,6 +422,11 @@ export class PostsService {
       .addSelect('post.public_id', 'publicId')
       .addSelect('post.caption', 'caption')
       .addSelect('post.visibility', 'visibility')
+      .addSelect('post.filter_preset', 'filterPreset')
+      .addSelect('post.text_overlay', 'textOverlay')
+      .addSelect('post.speed', 'speed')
+      .addSelect('post.trim_start_sec', 'trimStartSec')
+      .addSelect('post.trim_end_sec', 'trimEndSec')
       .addSelect('post.published_at', 'publishedAt')
       .addSelect('post.likes_count', 'likesCount')
       .addSelect('post.comments_count', 'commentsCount')
@@ -494,7 +636,7 @@ export class PostsService {
   }
 
   private generateMediaUrl(storageKey: string): string {
-    return `/api/v1/media/${storageKey}`
+    return /^https?:\/\//i.test(storageKey) ? storageKey : `/api/v1/media/${storageKey}`
   }
 
   async getPostById(
@@ -634,6 +776,11 @@ export class PostsService {
       })),
       hashtags,
       mentions: mentionList,
+      filterPreset: post.filter_preset ?? null,
+      textOverlay: post.text_overlay ?? null,
+      speed: post.speed != null ? Number(post.speed) : null,
+      trimStartSec: post.trim_start_sec != null ? Number(post.trim_start_sec) : null,
+      trimEndSec: post.trim_end_sec != null ? Number(post.trim_end_sec) : null,
     }
 
     return {
@@ -648,12 +795,28 @@ export class PostsService {
 
   async toggleLike(viewerId: number, postPublicId: string): Promise<{ liked: boolean; likesCount: number }> {
     const post = await this.getViewablePost(viewerId, postPublicId)
+    const existingLike = await this.likeRepository.findOne({
+      where: { user_id: viewerId, post_id: post.id },
+    })
+    return this.applyLike(viewerId, post, !existingLike)
+  }
 
+  /** Idempotent like/unlike — POST /like likes, DELETE /like unlikes. */
+  async setLike(viewerId: number, postPublicId: string, liked: boolean): Promise<{ liked: boolean; likesCount: number }> {
+    const post = await this.getViewablePost(viewerId, postPublicId)
+    return this.applyLike(viewerId, post, liked)
+  }
+
+  private async applyLike(viewerId: number, post: Post, liked: boolean): Promise<{ liked: boolean; likesCount: number }> {
     const existingLike = await this.likeRepository.findOne({
       where: { user_id: viewerId, post_id: post.id },
     })
 
-    if (existingLike) {
+    if (!liked) {
+      if (!existingLike) {
+        const updated = await this.postRepository.findOne({ where: { id: post.id } })
+        return { liked: false, likesCount: updated?.likes_count ?? 0 }
+      }
       await this.likeRepository.remove(existingLike)
       await this.postRepository.decrement({ id: post.id }, 'likes_count', 1)
       // Remove the like notification (reversed interaction).
@@ -666,6 +829,11 @@ export class PostsService {
       )
       const updated = await this.postRepository.findOne({ where: { id: post.id } })
       return { liked: false, likesCount: updated?.likes_count ?? 0 }
+    }
+
+    if (existingLike) {
+      const updated = await this.postRepository.findOne({ where: { id: post.id } })
+      return { liked: true, likesCount: updated?.likes_count ?? 0 }
     }
 
     await this.likeRepository.insert({
@@ -694,25 +862,39 @@ export class PostsService {
 
   async toggleSave(viewerId: number, postPublicId: string): Promise<{ saved: boolean; saveCount: number }> {
     const post = await this.getViewablePost(viewerId, postPublicId)
+    const existingSave = await this.saveRepository.findOne({
+      where: { user_id: viewerId, post_id: post.id },
+    })
+    return this.applySave(viewerId, post, !existingSave)
+  }
 
+  /** Idempotent save/unsave — POST /save saves, DELETE /save unsaves. */
+  async setSave(viewerId: number, postPublicId: string, saved: boolean): Promise<{ saved: boolean; saveCount: number }> {
+    const post = await this.getViewablePost(viewerId, postPublicId)
+    return this.applySave(viewerId, post, saved)
+  }
+
+  private async applySave(viewerId: number, post: Post, saved: boolean): Promise<{ saved: boolean; saveCount: number }> {
     const existingSave = await this.saveRepository.findOne({
       where: { user_id: viewerId, post_id: post.id },
     })
 
-    if (existingSave) {
-      await this.saveRepository.remove(existingSave)
+    if (!saved) {
+      if (existingSave) await this.saveRepository.remove(existingSave)
       const saveCount = await this.saveRepository.count({
         where: { post_id: post.id },
       })
       return { saved: false, saveCount }
     }
 
-    await this.saveRepository.insert({
-      user_id: viewerId,
-      post_id: post.id,
-    })
-    if (this.interestService) {
-      await this.interestService.recordInteraction(viewerId, post.id, 'save').catch((e) => this.logger.warn(`interest save failed: ${e?.message ?? e}`))
+    if (!existingSave) {
+      await this.saveRepository.insert({
+        user_id: viewerId,
+        post_id: post.id,
+      })
+      if (this.interestService) {
+        await this.interestService.recordInteraction(viewerId, post.id, 'save').catch((e) => this.logger.warn(`interest save failed: ${e?.message ?? e}`))
+      }
     }
     const saveCount = await this.saveRepository.count({
       where: { post_id: post.id },
@@ -788,6 +970,190 @@ export class PostsService {
     })
     const saved = await this.postRepository.save(post)
     return { postId: saved.public_id, status: saved.status }
+  }
+
+  /**
+   * Web-client compat: media is uploaded through /media/upload (RustFS) first,
+   * so a published post can be created directly without the presigned draft
+   * pipeline. Only the caller's own upload keys (or absolute media URLs) are accepted.
+   */
+  async createPostCompat(userId: number, body: any) {
+    const caption = typeof body?.caption === 'string' ? body.caption : ''
+    const visibility = this.normalizeCompatVisibility(body?.visibility)
+    const isDraft = body?.isDraft === true
+    const videoUrl = typeof body?.videoUrl === 'string' ? body.videoUrl.trim() : ''
+    if (!videoUrl) {
+      if (!isDraft) {
+        throw new BadRequestException('videoUrl is required to publish a post')
+      }
+      return this.createDraft(userId, { caption, visibility })
+    }
+    const storageKey = this.resolveCompatMediaKey(userId, videoUrl)
+    const durationSec = Number(body?.durationSec)
+    const extraTags: string[] = Array.isArray(body?.hashtags)
+      ? body.hashtags.map((t: unknown) => String(t ?? '').replace(/^#/, '')).filter(Boolean)
+      : []
+    const editFields = this.readCompatEditFields(body)
+
+    const cfg = this.postConfig
+    if (caption.length > cfg.maxCaptionLength) {
+      throw new BadRequestException(`Caption exceeds ${cfg.maxCaptionLength} characters`)
+    }
+
+    const published = await this.dataSource.transaction(async (manager) => {
+      const postRepo = manager.getRepository(Post)
+      const mediaRepo = manager.getRepository(PostMedia)
+      const mentionRepo = manager.getRepository(Mention)
+      const hashtagRepo = manager.getRepository(Hashtag)
+      const postHashtagRepo = manager.getRepository(PostHashtag)
+      const userRepo = manager.getRepository(User)
+
+      const post = await postRepo.save(postRepo.create({
+        user_id: userId,
+        caption: caption || null,
+        visibility,
+        status: isDraft ? PostStatus.DRAFT : PostStatus.PUBLISHED,
+        published_at: isDraft ? null : new Date(),
+        ...editFields,
+      }))
+
+      await mediaRepo.save(mediaRepo.create({
+        post_id: post.id,
+        media_type: 'video',
+        storage_disk: 's3',
+        storage_key: storageKey,
+        mime_type: this.guessCompatMimeType(storageKey),
+        file_size_bytes: 0,
+        duration_seconds: Number.isFinite(durationSec) && durationSec > 0 ? String(Math.round(durationSec)) : null,
+        display_order: 0,
+        processing_status: 'completed',
+      }))
+
+      const mentions = isDraft ? [] : this.extractMentions(caption)
+      for (const username of mentions) {
+        const mentioned = await userRepo.findOne({ where: { username, deleted_at: IsNull() } })
+        if (mentioned) {
+          await mentionRepo.insert({ post_id: post.id, mentioned_user_id: mentioned.id })
+          await this.notificationsService.createNotification({
+            actorId: userId,
+            recipientId: mentioned.id,
+            type: NotificationType.MENTION,
+            targetType: 'post',
+            targetId: post.id,
+            postId: post.id,
+            metadata: { post_public_id: post.public_id },
+          })
+        }
+      }
+
+      const normalized: string[] = []
+      for (const raw of [...this.extractHashtags(caption), ...extraTags]) {
+        const result = this.hashtagService.normalizeHashtag(raw)
+        if (result.valid && result.normalized) normalized.push(result.normalized)
+      }
+      for (const name of Array.from(new Set(normalized)).slice(0, cfg.maxHashtags)) {
+        const hashtag = await this.hashtagService.getOrCreateHashtag(name)
+        const existing = await postHashtagRepo.findOne({ where: { post_id: post.id, hashtag_id: hashtag.id } })
+        if (!existing) {
+          await postHashtagRepo.insert({ post_id: post.id, hashtag_id: hashtag.id })
+          await hashtagRepo.increment({ id: hashtag.id }, 'usage_count', 1)
+        }
+      }
+
+      return post
+    })
+
+    if (isDraft) {
+      return { postId: published.public_id, status: published.status, post: null }
+    }
+    const detail = await this.getPostById(userId, published.public_id)
+    return { postId: published.public_id, status: published.status, post: detail.post }
+  }
+
+  /**
+   * Web-client compat: edit an already published post. Only the owner may edit;
+   * trim / filter / overlay / speed metadata is persisted so every feed renders
+   * the same edits the creator applied in Short Studio.
+   */
+  async updatePostCompat(userId: number, postPublicId: string, body: any) {
+    const post = await this.postRepository.findOne({ where: { public_id: postPublicId } })
+    if (!post) throw new NotFoundException('Post not found')
+    if (Number(post.user_id) !== Number(userId)) throw new ForbiddenException('You can only edit your own posts')
+    if (post.status === PostStatus.DELETED) throw new BadRequestException('Post has been deleted')
+
+    const cfg = this.postConfig
+    if (typeof body?.caption === 'string') {
+      if (body.caption.length > cfg.maxCaptionLength) {
+        throw new BadRequestException(`Caption exceeds ${cfg.maxCaptionLength} characters`)
+      }
+      post.caption = body.caption.trim() || null
+    }
+    if (body?.visibility !== undefined) {
+      post.visibility = this.normalizeCompatVisibility(body.visibility)
+    }
+    const editFields = this.readCompatEditFields(body)
+    Object.assign(post, editFields)
+    await this.postRepository.save(post)
+
+    const detail = await this.getPostById(userId, post.public_id)
+    return { postId: post.public_id, status: post.status, post: detail.post }
+  }
+
+  private readCompatEditFields(body: any) {
+    return {
+      filter_preset: this.optionalTrimmedString(body?.filterPreset, 64),
+      text_overlay: this.optionalTrimmedString(body?.textOverlay, 280),
+      speed: this.optionalNumberString(body?.speed, 0.25, 4),
+      trim_start_sec: this.optionalNumberString(body?.trimStartSec, 0, 3600),
+      trim_end_sec: this.optionalNumberString(body?.trimEndSec, 0, 3600),
+    }
+  }
+
+  private optionalTrimmedString(value: unknown, max: number): string | null {
+    if (value === undefined) return null
+    if (value === null) return null
+    const s = String(value).trim()
+    if (!s) return null
+    return s.slice(0, max)
+  }
+
+  private optionalNumberString(value: unknown, min: number, max: number): string | null {
+    if (value === undefined || value === null || value === '') return null
+    const n = Number(value)
+    if (!Number.isFinite(n) || n < min || n > max) return null
+    return n.toFixed(2)
+  }
+
+  private normalizeCompatVisibility(value: unknown): Visibility {
+    const raw = String(value ?? '').trim().toLowerCase()
+    if (raw === 'friends' || raw === 'followers' || raw === 'followers-only') return Visibility.FOLLOWERS_ONLY
+    return (Object.values(Visibility) as string[]).includes(raw) ? (raw as Visibility) : Visibility.PUBLIC
+  }
+
+  private resolveCompatMediaKey(userId: number, videoUrl: string): string {
+    if (/^https?:\/\//i.test(videoUrl)) {
+      try {
+        new URL(videoUrl)
+      } catch {
+        throw new BadRequestException('Invalid media URL')
+      }
+      return videoUrl
+    }
+    const key = videoUrl.startsWith('/api/v1/media/')
+      ? videoUrl.slice('/api/v1/media/'.length)
+      : videoUrl.replace(/^\/+/, '')
+    if (!key.startsWith(`uploads/${userId}/`)) {
+      throw new BadRequestException('Media must be uploaded by the current user')
+    }
+    return key
+  }
+
+  private guessCompatMimeType(storageKey: string): string {
+    const lower = storageKey.toLowerCase()
+    if (lower.endsWith('.webm')) return 'video/webm'
+    if (lower.endsWith('.mov')) return 'video/quicktime'
+    if (lower.endsWith('.mp4')) return 'video/mp4'
+    return 'video/webm'
   }
 
   /* ------------------------------------------------------------------ */
@@ -1107,6 +1473,11 @@ export class PostsService {
     }
     if (post.user_id !== userId) {
       throw new ForbiddenException('You do not own this post')
+    }
+    // Drafts are deleted through the same owner-only endpoint — the dedicated
+    // DELETE /posts/:id/draft route remains for explicit draft removal.
+    if (post.status === PostStatus.DRAFT) {
+      return this.deleteDraft(userId, postPublicId)
     }
     if (post.status !== PostStatus.PUBLISHED) {
       throw new BadRequestException('Only published posts can be deleted')

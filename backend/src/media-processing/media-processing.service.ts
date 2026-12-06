@@ -1,4 +1,4 @@
-import {
+﻿import {
   Injectable,
   Logger,
   InternalServerErrorException,
@@ -346,7 +346,7 @@ interface VideoProbe {
 async function probeVideo(buffer: Buffer): Promise<VideoProbe | null> {
   let tmpPath: string | null = null
   try {
-    tmpPath = join(tmpdir(), `tiknp-probe-${Date.now()}-${Math.random().toString(36).slice(2)}`)
+    tmpPath = join(tmpdir(), `AVYRA-probe-${Date.now()}-${Math.random().toString(36).slice(2)}`)
     await writeFile(tmpPath, buffer)
     const stdout = await execFileAsync('ffprobe', [
       '-v', 'error',
@@ -371,3 +371,4 @@ async function probeVideo(buffer: Buffer): Promise<VideoProbe | null> {
     }
   }
 }
+

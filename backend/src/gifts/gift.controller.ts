@@ -1,4 +1,4 @@
-import { Controller, Get, Query, UseGuards } from '@nestjs/common'
+import { BadRequestException, Body, Controller, Get, Post, Query, UseGuards } from '@nestjs/common'
 import { GiftService } from './gift.service'
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard'
 import { CurrentUser } from '../auth/decorators/current-user.decorator'
@@ -53,5 +53,24 @@ export class GiftController {
       limit: limit ? Number(limit) : undefined,
     })
     return { success: true, message: 'Catalog retrieved', data }
+  }
+
+  /** Direct user-to-user gift (profile/feed gift without post or LIVE context). */
+  @Post('send')
+  @UseGuards(JwtAuthGuard)
+  async sendDirect(
+    @CurrentUser() user: User,
+    @Body() dto: { recipientId?: string; giftId?: string; idempotencyKey?: string },
+  ) {
+    if (!dto?.recipientId || !dto?.giftId) {
+      throw new BadRequestException('recipientId and giftId are required')
+    }
+    const data = await this.giftService.sendDirectGift(
+      dto.recipientId,
+      Number(user.id),
+      dto.giftId,
+      dto.idempotencyKey,
+    )
+    return { success: true, message: 'Gift sent', data }
   }
 }

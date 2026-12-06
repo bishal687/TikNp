@@ -30,7 +30,7 @@ import { getAuthSecrets } from '../../auth/auth-secrets'
 
 function getMediaReadSecret(config: ConfigService): string {
   return createHmac('sha256', getAuthSecrets(config).access)
-    .update('tiknp:live-read:v1')
+    .update('AVYRA:live-read:v1')
     .digest('hex')
 }
 
@@ -1297,6 +1297,10 @@ export class LiveSessionsService implements OnModuleInit {
       pinnedAt: message.pinned_at,
       pinnedBy: message.pinned_by_user_id ? String(message.pinned_by_user_id) : null,
       createdAt: message.created_at,
+      // Aliases consumed by the web client's chat mapper (sender/senderName/username).
+      sender: author ? { id: author.public_id, username: author.username, displayName: author.full_name || author.username } : null,
+      senderName: author?.username ?? null,
+      username: author?.username ?? null,
     }
   }
 
@@ -1566,7 +1570,8 @@ export class LiveSessionsService implements OnModuleInit {
     } : { id: String(session.creator_id), username: null, displayName: null, avatarUrl: null, isVerified: false }
     const cfg: any = (session as any).config || {}
     return {
-      id: session.public_id, creatorId: String(session.creator_id), title: session.title, description: session.description,
+      // creatorId uses the public UUID so clients can compare it with their own public_id.
+      id: session.public_id, creatorId: creator.id, title: session.title, description: session.description,
       status: session.status, visibility: session.visibility || 'public', streamPath: session.stream_path,
       startedAt: session.started_at, endedAt: session.ended_at, scheduledAt: session.scheduled_at ?? null,
       peakViewers: session.peak_viewers, totalHearts: session.total_hearts || 0,
@@ -1578,3 +1583,4 @@ export class LiveSessionsService implements OnModuleInit {
     }
   }
 }
+

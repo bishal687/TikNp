@@ -5,7 +5,14 @@ export const appConfig = registerAs('app', () => ({
   port: parseInt(process.env.PORT ?? '3001', 10),
   apiPrefix: process.env.API_PREFIX ?? 'api/v1',
   trustProxyHops: parseInt(process.env.TRUST_PROXY_HOPS ?? '0', 10) || 0,
-  corsOrigins: (process.env.CORS_ORIGINS ?? 'http://localhost:5173').split(','),
+  corsOrigins: (process.env.CORS_ORIGINS ?? 'http://localhost:5173,http://localhost:5174').split(','),
+}))
+
+export const adminConfig = registerAs('admin', () => ({
+  userIds: (process.env.ADMIN_USER_IDS ?? '')
+    .split(',')
+    .map((value) => value.trim())
+    .filter(Boolean),
 }))
 
 export const databaseConfig = registerAs('database', () => {
@@ -32,7 +39,7 @@ export const musicConfig = registerAs('music', () => {
       ? Math.min(Math.max(configuredCacheTtl, 1), 86_400)
       : 600,
     userAgent: process.env.MUSIC_USER_AGENT?.trim()
-      || 'TikNP/1.0 (Wikimedia Commons music catalog; self-hosted application)',
+      || 'AVYRA/1.0 (Wikimedia Commons music catalog; self-hosted application)',
   }
 })
 
@@ -133,3 +140,4 @@ export const mediamtxConfig = registerAs('mediamtx', () => ({
   turnCredential: (process.env.MEDIAMTX_TURN_CREDENTIAL ?? '').trim(),
   webrtcIceServersJson: (process.env.MEDIAMTX_WEBRTC_ICE_SERVERS_JSON ?? '').trim(),
 }))
+

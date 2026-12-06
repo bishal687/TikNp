@@ -1,4 +1,4 @@
-import { MigrationInterface, QueryRunner, Table, TableForeignKey, TableIndex } from 'typeorm'
+﻿import { MigrationInterface, QueryRunner, Table, TableForeignKey, TableIndex } from 'typeorm'
 
 export class AddWallet1700000000006 implements MigrationInterface {
   public async up(queryRunner: QueryRunner): Promise<void> {
@@ -93,7 +93,7 @@ export class AddWallet1700000000006 implements MigrationInterface {
     await queryRunner.query(`
       INSERT INTO coin_packages (name, coins, bonus_coins, price_npr, description, is_active, sort_order)
       VALUES
-        ('Starter', 100, 0, 100, '100 TikNP coins', true, 1),
+        ('Starter', 100, 0, 100, '100 AVYRA coins', true, 1),
         ('Popular', 500, 50, 500, '500 coins + 50 bonus', true, 2),
         ('Value', 1000, 150, 1000, '1000 coins + 150 bonus', true, 3),
         ('Premium', 5000, 1000, 5000, '5000 coins + 1000 bonus', true, 4)
@@ -107,3 +107,4 @@ export class AddWallet1700000000006 implements MigrationInterface {
     await queryRunner.dropTable('wallets')
   }
 }
+

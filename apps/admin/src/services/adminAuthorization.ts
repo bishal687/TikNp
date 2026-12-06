@@ -5,10 +5,14 @@ export type AdminAuthorizationResult =
 
 /** Kept in sync with backend/src/auth/staff-permissions.ts. */
 const STAFF_PERMISSIONS: ReadonlySet<string> = new Set([
+  'overview:read',
   'withdrawals:read',
   'withdrawals:approve',
   'withdrawals:audit',
   'live:force-terminate',
+  'catalog:read',
+  'catalog:manage',
+  'finance:read',
 ])
 
 function isRecord(value: unknown): value is Record<string, unknown> {

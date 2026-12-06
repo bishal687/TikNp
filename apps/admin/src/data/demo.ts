@@ -1,7 +1,7 @@
-export type User = { id: string; name: string; username: string; avatar: string; bio: string; followers: number; following: number; likes: number; verified?: boolean; location?: string; joined?: string; website?: string }
+﻿export type User = { id: string; name: string; username: string; avatar: string; bio: string; followers: number; following: number; likes: number; verified?: boolean; location?: string; joined?: string; website?: string }
 export type Post = { id: string; user: User; caption: string; hashtags: string[]; videoUrl: string; thumbnail: string; likes: number; comments: number; shares: number; saves: number; sound: string; createdAt: string; views?: number; duration?: string }
 
-export const me: User = { id: 'me', name: 'You', username: 'you', avatar: 'https://i.pravatar.cc/100?img=1', bio: 'TikNP creator sharing moments from Nepal', followers: 12400, following: 340, likes: 89000, verified: false, location: 'Kathmandu, Nepal', joined: 'Mar 2025' }
+export const me: User = { id: 'me', name: 'You', username: 'you', avatar: 'https://i.pravatar.cc/100?img=1', bio: 'AVYRA creator sharing moments from Nepal', followers: 12400, following: 340, likes: 89000, verified: false, location: 'Kathmandu, Nepal', joined: 'Mar 2025' }
 
 export const users: User[] = [
   { id: '1', name: 'Aarav Sharma', username: 'aarav', avatar: 'https://i.pravatar.cc/100?img=2', bio: 'Nepal travel & food explorer ??', followers: 45000, following: 200, likes: 320000, verified: true, location: 'Kathmandu, Nepal', joined: 'Jan 2024' },
@@ -102,3 +102,4 @@ export const transactions = [
 ]
 
 export const earnings = { total: 12500, available: 8500, pending: 4000, gifts: 320 }
+

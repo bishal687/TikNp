@@ -8,12 +8,14 @@ import {
   UseGuards,
   HttpCode,
   BadRequestException,
+  NotFoundException,
 } from '@nestjs/common'
 import { WalletService } from './wallet.service'
 import { PaymentService } from './payment.service'
 import { ReconciliationService } from './reconciliation.service'
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard'
 import { AdminGuard } from '../auth/guards/admin.guard'
+import { RequireStaffPermission } from '../auth/decorators/staff-permission.decorator'
 import { CurrentUser } from '../auth/decorators/current-user.decorator'
 import { User } from '../users/entities/user.entity'
 
@@ -28,6 +30,7 @@ export class WalletController {
   /** Admin-only read-only wallet reconciliation report. Never mutates balances. */
   @Get('admin/reconciliation')
   @UseGuards(JwtAuthGuard, AdminGuard)
+  @RequireStaffPermission('finance:read')
   async adminReconciliation() {
     const data = await this.reconciliation.runReconciliation()
     return { success: true, message: 'Reconciliation complete', data }
@@ -36,6 +39,7 @@ export class WalletController {
   /** Admin-only read-only payment-order reconciliation. Never mutates orders or wallets. */
   @Get('admin/payment-reconciliation')
   @UseGuards(JwtAuthGuard, AdminGuard)
+  @RequireStaffPermission('finance:read')
   async adminPaymentReconciliation() {
     const data = await this.reconciliation.runPaymentReconciliation()
     return { success: true, message: 'Payment reconciliation complete', data }
@@ -48,8 +52,14 @@ export class WalletController {
     return { success: true, message: 'Wallet retrieved', data }
   }
 
-  @Get('packages')
+  @Get('me')
   @UseGuards(JwtAuthGuard)
+  async getMyWallet(@CurrentUser() user: User) {
+    const data = await this.walletService.getWallet(user.id)
+    return { success: true, message: 'Wallet retrieved', data: { wallet: data } }
+  }
+
+  @Get('packages')
   async getPackages() {
     const data = await this.walletService.getPackages()
     return { success: true, message: 'Packages retrieved', data }
@@ -101,6 +111,19 @@ export class WalletController {
       return { success: true, message: 'Payment verified', data }
     }
     throw new BadRequestException('Unsupported provider')
+  }
+
+  @Post('purchases/:orderId/dev-complete')
+  @UseGuards(JwtAuthGuard)
+  async devCompletePurchase(
+    @CurrentUser() user: User,
+    @Param('orderId') orderId: string,
+  ) {
+    if (process.env.NODE_ENV === 'production') {
+      throw new NotFoundException('Not available')
+    }
+    const data = await this.paymentService.completeDev(user.id, orderId)
+    return { success: true, message: 'Dev payment completed', data }
   }
 
   @Get('purchases/:orderId/esewa/callback')

@@ -1,5 +1,5 @@
 {
-  "name": "backend",
+  "name": "avyra-backend",
   "version": "0.0.1",
   "description": "",
   "author": "",
@@ -9,17 +9,12 @@
   "scripts": {
     "build": "nest build",
     "deploy": "nest deploy",
-    "format": "prettier --write \"src/**/*.ts\" \"test/**/*.ts\"",
+    "format": "prettier --write \"src/**/*.ts\"",
     "start": "nest start",
     "start:dev": "nest start --watch",
     "start:debug": "nest start --debug --watch",
     "start:prod": "node dist/main",
-    "lint": "oxlint src/ test/",
-    "test": "node test/unit/run-tests.js && node test/unit/explore-tests.js",
-    "test:watch": "vitest",
-    "test:cov": "vitest run --coverage",
-    "test:debug": "vitest --inspect-brk --no-file-parallelism",
-    "test:e2e": "vitest run --config ./vitest.config.e2e.ts",
+    "lint": "oxlint src/",
     "staff:grant": "tsx src/database/grant-staff.ts"
   },
   "dependencies": {

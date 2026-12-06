@@ -1,4 +1,4 @@
-import { useState } from 'react'
+﻿import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Button, Dialog, Tabs } from '../components/ui'
 import { MegaphoneIcon, FormSendIcon, FileTextIcon, FormPlusIcon, BackIcon } from '../components/icons'
@@ -15,7 +15,7 @@ const overviewMetrics = [
 ]
 
 const announcements = [
-  { id: 'a1', title: 'Welcome to TikNP', type: 'General', audience: 'All users', status: 'Published', date: '2026-10-28' },
+  { id: 'a1', title: 'Welcome to AVYRA', type: 'General', audience: 'All users', status: 'Published', date: '2026-10-28' },
   { id: 'a2', title: 'Scheduled maintenance', type: 'Maintenance', audience: 'All users', status: 'Scheduled', date: '2026-11-02' },
   { id: 'a3', title: 'New content features', type: 'Feature', audience: 'Creators', status: 'Draft', date: '2026-10-30' },
 ]
@@ -23,7 +23,7 @@ const announcements = [
 const campaigns = [
   { id: 'c1', name: 'Re-engagement push', channel: 'Push', audience: 'Inactive users', status: 'Sent', sent: '2026-10-29', delivered: 12400, failed: 120 },
   { id: 'c2', name: 'Creator tips', channel: 'In-app', audience: 'Creators', status: 'Scheduled', sent: '2026-11-01', delivered: 0, failed: 0 },
-  { id: 'c3', name: 'Gift event', channel: 'Push', audience: 'All users', status: 'Draft', sent: '—', delivered: 0, failed: 0 },
+  { id: 'c3', name: 'Gift event', channel: 'Push', audience: 'All users', status: 'Draft', sent: 'â€”', delivered: 0, failed: 0 },
 ]
 
 const templates = [
@@ -83,7 +83,7 @@ export default function AdminCommunications() {
             </div>
           </div>
 
-          <p className="text-xs text-[var(--ds-text-muted)]">Demo only — no real notifications are sent. Backend delivery infrastructure is not connected.</p>
+          <p className="text-xs text-[var(--ds-text-muted)]">Demo only â€” no real notifications are sent. Backend delivery infrastructure is not connected.</p>
 
           {/* Tabs */}
           <Tabs tabs={['Overview', 'Announcements', 'Campaigns', 'Templates', 'History']} active={tab} onChange={t => setTab(t as Section)} />
@@ -112,7 +112,7 @@ export default function AdminCommunications() {
                   <h3 className="font-semibold mb-3">Recent activity</h3>
                   <div className="space-y-2 text-sm">
                     <div className="p-2 rounded-xl bg-[var(--ds-glass)]">Campaign "Re-engagement push" sent</div>
-                    <div className="p-2 rounded-xl bg-[var(--ds-glass)]">Announcement "Welcome to TikNP" published</div>
+                    <div className="p-2 rounded-xl bg-[var(--ds-glass)]">Announcement "Welcome to AVYRA" published</div>
                     <div className="p-2 rounded-xl bg-[var(--ds-glass)]">Template "Content update" updated</div>
                     <div className="p-2 rounded-xl bg-[var(--ds-glass)]">Scheduled campaign queued</div>
                   </div>
@@ -133,7 +133,7 @@ export default function AdminCommunications() {
                   <div key={a.id} className="flex flex-col md:flex-row md:items-center gap-3 p-4 rounded-2xl bg-[var(--ds-surface)] border border-[var(--ds-border)]">
                     <div className="flex-1">
                       <p className="text-sm font-medium">{a.title}</p>
-                      <p className="text-xs text-[var(--ds-text-muted)]">{a.type} · {a.audience} · {a.date}</p>
+                      <p className="text-xs text-[var(--ds-text-muted)]">{a.type} Â· {a.audience} Â· {a.date}</p>
                     </div>
                     <span className={`text-[10px] px-2 py-0.5 rounded-full ${a.status === 'Published' ? 'text-[var(--ds-success)] bg-[var(--ds-success)]/10' : a.status === 'Scheduled' ? 'text-[var(--ds-warning)] bg-[var(--ds-warning)]/10' : 'text-[var(--ds-text-muted)] bg-[var(--ds-glass)]'}`}>{a.status}</span>
                     <div className="flex gap-2">
@@ -158,10 +158,10 @@ export default function AdminCommunications() {
                   <div key={c.id} className="flex flex-col md:flex-row md:items-center gap-3 p-4 rounded-2xl bg-[var(--ds-surface)] border border-[var(--ds-border)]">
                     <div className="flex-1">
                       <p className="text-sm font-medium">{c.name}</p>
-                      <p className="text-xs text-[var(--ds-text-muted)]">{c.channel} · {c.audience} · {c.sent}</p>
+                      <p className="text-xs text-[var(--ds-text-muted)]">{c.channel} Â· {c.audience} Â· {c.sent}</p>
                     </div>
                     <span className={`text-[10px] px-2 py-0.5 rounded-full ${c.status === 'Sent' ? 'text-[var(--ds-success)] bg-[var(--ds-success)]/10' : c.status === 'Scheduled' ? 'text-[var(--ds-warning)] bg-[var(--ds-warning)]/10' : 'text-[var(--ds-text-muted)] bg-[var(--ds-glass)]'}`}>{c.status}</span>
-                    {c.status === 'Sent' && <span className="text-xs text-[var(--ds-text-muted)]">{c.delivered.toLocaleString()} delivered · {c.failed} failed</span>}
+                    {c.status === 'Sent' && <span className="text-xs text-[var(--ds-text-muted)]">{c.delivered.toLocaleString()} delivered Â· {c.failed} failed</span>}
                     <div className="flex gap-2">
                       <Button variant="secondary" className="text-xs px-3 py-1.5">View</Button>
                       {c.status === 'Scheduled' && <Button variant="ghost" className="text-xs px-3 py-1.5">Cancel</Button>}
@@ -180,7 +180,7 @@ export default function AdminCommunications() {
                   <FileTextIcon size={18} className="text-[var(--ds-accent-2)]" />
                   <div className="flex-1">
                     <p className="text-sm font-medium">{t.name}</p>
-                    <p className="text-xs text-[var(--ds-text-muted)]">{t.category} · vars: {t.vars.join(', ')}</p>
+                    <p className="text-xs text-[var(--ds-text-muted)]">{t.category} Â· vars: {t.vars.join(', ')}</p>
                   </div>
                   <div className="flex gap-2">
                     <Button variant="secondary" className="text-xs px-3 py-1.5">Edit</Button>
@@ -198,7 +198,7 @@ export default function AdminCommunications() {
                 <div key={h.id} className="flex items-center gap-3 p-4 rounded-2xl bg-[var(--ds-surface)] border border-[var(--ds-border)]">
                   <div className="flex-1">
                     <p className="text-sm font-medium">{h.name}</p>
-                    <p className="text-xs text-[var(--ds-text-muted)]">{h.type} · {h.audience} · {h.date} · by {h.admin}</p>
+                    <p className="text-xs text-[var(--ds-text-muted)]">{h.type} Â· {h.audience} Â· {h.date} Â· by {h.admin}</p>
                   </div>
                   <span className={`text-[10px] px-2 py-0.5 rounded-full ${h.status === 'Delivered' ? 'text-[var(--ds-success)] bg-[var(--ds-success)]/10' : 'text-[var(--ds-error)] bg-[var(--ds-error)]/10'}`}>{h.status}</span>
                 </div>
@@ -225,7 +225,7 @@ export default function AdminCommunications() {
             <Button variant="secondary" onClick={() => setAnnouncementOpen(false)}>Cancel</Button>
             <Button onClick={() => setAnnouncementOpen(false)}>Save draft</Button>
           </div>
-          <p className="text-[10px] text-[var(--ds-text-muted)] text-center">Demo only — no real announcement is published.</p>
+          <p className="text-[10px] text-[var(--ds-text-muted)] text-center">Demo only â€” no real announcement is published.</p>
         </div>
       </Dialog>
 
@@ -258,9 +258,10 @@ export default function AdminCommunications() {
             <Button variant="secondary" onClick={() => setCampaignOpen(false)}>Cancel</Button>
             <Button onClick={() => setCampaignOpen(false)}>Save draft</Button>
           </div>
-          <p className="text-[10px] text-[var(--ds-text-muted)] text-center">Demo only — no real notification is sent.</p>
+          <p className="text-[10px] text-[var(--ds-text-muted)] text-center">Demo only â€” no real notification is sent.</p>
         </div>
       </Dialog>
     </div>
   )
 }
+

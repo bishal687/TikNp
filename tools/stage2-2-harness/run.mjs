@@ -71,7 +71,7 @@ async function dbQuery(sql, params = []) {
 const fs=require('fs'),path=require('path');
 function readEnv(p){try{const t=fs.readFileSync(p,'utf8');const o={};for(const l of t.split(/\\r?\\n/)){const m=l.match(/^([^#=]+)=(.*)$/);if(m)o[m[1].trim()]=m[2].trim().replace(/^['\\\"]|['\\\"]$/g,'')}return o}catch{return {}}}
 const env={...readEnv(path.join(process.cwd(),'..','.env')),...readEnv(path.join(process.cwd(),'.env'))};
-let db=env.DATABASE_URL||''; try{const u=new URL(db); if(['postgres','db','tiknp-postgres'].includes(u.hostname)) u.hostname='127.0.0.1'; db=u.toString()}catch(e){}
+let db=env.DATABASE_URL||''; try{const u=new URL(db); if(['postgres','db','avyra-postgres'].includes(u.hostname)) u.hostname='127.0.0.1'; db=u.toString()}catch(e){}
 const {Client}=require('pg');
 (async()=>{const c=new Client({connectionString:db,connectionTimeoutMillis:7000});await c.connect();const r=await c.query(${JSON.stringify(sql)}, ${paramsJson});console.log(JSON.stringify(r.rows));await c.end()})().catch(e=>{console.error('ERR:'+e.message);process.exit(2)})
 `
@@ -87,7 +87,7 @@ const fs=require('fs'),path=require('path');const {spawn}=require('child_process
 function readEnv(p){try{const t=fs.readFileSync(p,'utf8');const o={};for(const l of t.split(/\\r?\\n/)){const m=l.match(/^([^#=]+)=(.*)$/);if(m)o[m[1].trim()]=m[2].trim().replace(/^['\\\"]|['\\\"]$/g,'')}return o}catch{return {}}}
 const env={...readEnv(path.join(process.cwd(),'..','.env')),...readEnv(path.join(process.cwd(),'.env'))};
 const pass=env.REDIS_PASSWORD||'';
-function cli(args){return new Promise((res,rej)=>{const a=['exec','tiknp-redis','redis-cli']; if(pass){a.push('-a',pass,'--no-auth-warning')} a.push(...args); const p=spawn('docker',a,{shell:false}); let out='',err=''; p.stdout.on('data',d=>out+=d.toString()); p.stderr.on('data',d=>err+=d.toString()); p.on('close',c=>c===0?res(out.trim()):rej(new Error(err||out)))})}
+function cli(args){return new Promise((res,rej)=>{const a=['exec','avyra-redis','redis-cli']; if(pass){a.push('-a',pass,'--no-auth-warning')} a.push(...args); const p=spawn('docker',a,{shell:false}); let out='',err=''; p.stdout.on('data',d=>out+=d.toString()); p.stderr.on('data',d=>err+=d.toString()); p.on('close',c=>c===0?res(out.trim()):rej(new Error(err||out)))})}
 (async()=>{
   const pat='live:session:${sessionId}*';
   const keysRaw=await cli(['KEYS',pat]).catch(()=>'');
@@ -212,11 +212,11 @@ async function main() {
 
     // Confirm active publisher on correct session path via MediaMTX Control API
     const encPath = encodeURIComponent(streamPath)
-    const pathRes = await runDocker(['exec', 'tiknp-mediamtx', 'wget', '-qO-', '--timeout=5', `http://127.0.0.1:9997/v3/paths/get/${encPath}`])
+    const pathRes = await runDocker(['exec', 'avyra-mediamtx', 'wget', '-qO-', '--timeout=5', `http://127.0.0.1:9997/v3/paths/get/${encPath}`])
     let pathInfo = null; try { pathInfo = JSON.parse((pathRes.out || '').trim()) } catch { pathInfo = { raw: (pathRes.out || pathRes.err || '').trim(), code: pathRes.code } }
     log('mediamtx_path_active_publisher', { name: pathInfo?.name, ready: pathInfo?.ready, source: pathInfo?.source, sourceType: pathInfo?.sourceType, sourceId: pathInfo?.sourceId, readers: pathInfo?.readers })
     evidence.mediamtx.activePath = pathInfo
-    const listRes = await runDocker(['exec', 'tiknp-mediamtx', 'wget', '-qO-', '--timeout=5', 'http://127.0.0.1:9997/v3/paths/list'])
+    const listRes = await runDocker(['exec', 'avyra-mediamtx', 'wget', '-qO-', '--timeout=5', 'http://127.0.0.1:9997/v3/paths/list'])
     let listInfo = null; try { listInfo = JSON.parse((listRes.out || '').trim()) } catch { listInfo = { raw: (listRes.out || '').trim() } }
     evidence.mediamtx.pathsListAfterPublish = listInfo
 
@@ -274,7 +274,7 @@ async function main() {
     evidence.viewer.media = { inPackets: inStats.value.inPackets, inBytes: inStats.value.inBytes, kinds: inStats.value.kinds }
 
     // MediaMTX reader evidence after viewer connects
-    const pathReaders = await runDocker(['exec', 'tiknp-mediamtx', 'wget', '-qO-', '--timeout=5', `http://127.0.0.1:9997/v3/paths/get/${encPath}`])
+    const pathReaders = await runDocker(['exec', 'avyra-mediamtx', 'wget', '-qO-', '--timeout=5', `http://127.0.0.1:9997/v3/paths/get/${encPath}`])
     let pathWithReaders = null; try { pathWithReaders = JSON.parse((pathReaders.out || '').trim()) } catch { pathWithReaders = { raw: (pathReaders.out || '').trim() } }
     log('mediamtx_path_with_reader', { ready: pathWithReaders?.ready, readers: pathWithReaders?.readers, source: pathWithReaders?.source })
     evidence.mediamtx.pathWithReader = pathWithReaders
@@ -301,7 +301,7 @@ async function main() {
     evidence.db.viewersAfterLeave = await dbQuery('select public_id,user_id,state,last_seen_at,left_at from live_viewer_sessions where live_session_id=(select id from live_sessions where public_id=$1) order by id desc limit 5', [sessionId])
     log('post_leave_state', { redis: evidence.redis.afterLeave, viewerStates: (evidence.db.viewersAfterLeave || []).map(v => v.state) })
 
-    const pathAfterLeave = await runDocker(['exec', 'tiknp-mediamtx', 'wget', '-qO-', '--timeout=5', `http://127.0.0.1:9997/v3/paths/get/${encPath}`])
+    const pathAfterLeave = await runDocker(['exec', 'avyra-mediamtx', 'wget', '-qO-', '--timeout=5', `http://127.0.0.1:9997/v3/paths/get/${encPath}`])
     let pathNoReader = null; try { pathNoReader = JSON.parse((pathAfterLeave.out || '').trim()) } catch { pathNoReader = { raw: (pathAfterLeave.out || '').trim() } }
     log('mediamtx_path_after_viewer_leave', { ready: pathNoReader?.ready, readers: pathNoReader?.readers })
     evidence.mediamtx.pathAfterViewerLeave = pathNoReader
@@ -313,7 +313,7 @@ async function main() {
     try { if (publisherProc && !publisherProc.killed) publisherProc.kill() } catch {}
     await sleep(3000)
 
-    const pathAfterEndRes = await runDocker(['exec', 'tiknp-mediamtx', 'wget', '-qO-', '--timeout=5', `http://127.0.0.1:9997/v3/paths/get/${encPath}`])
+    const pathAfterEndRes = await runDocker(['exec', 'avyra-mediamtx', 'wget', '-qO-', '--timeout=5', `http://127.0.0.1:9997/v3/paths/get/${encPath}`])
     let pathAfterEnd = null; try { pathAfterEnd = JSON.parse((pathAfterEndRes.out || '').trim()) } catch { pathAfterEnd = { raw: (pathAfterEndRes.out || pathAfterEndRes.err || '').trim(), code: pathAfterEndRes.code } }
     evidence.mediamtx.pathAfterEnd = pathAfterEnd
     evidence.db.afterEnd = await dbQuery('select id,public_id,status,ended_at,publish_token_revoked_at,failure_reason,peak_viewers,updated_at from live_sessions where public_id=$1', [sessionId])

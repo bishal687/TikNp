@@ -1,12 +1,12 @@
 ﻿apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: tiknp-mediamtx
-  namespace: tiknp
+  name: AVYRA-mediamtx
+  namespace: AVYRA
   labels:
     app.kubernetes.io/name: mediamtx
     app.kubernetes.io/component: streaming-plane
-    app.kubernetes.io/part-of: tiknp-live
+    app.kubernetes.io/part-of: AVYRA-live
 spec:
   replicas: 1
   revisionHistoryLimit: 5
@@ -25,7 +25,7 @@ spec:
         app.kubernetes.io/name: mediamtx
         app.kubernetes.io/component: streaming-plane
     spec:
-      serviceAccountName: tiknp-mediamtx
+      serviceAccountName: AVYRA-mediamtx
       automountServiceAccountToken: false
       terminationGracePeriodSeconds: 60
       securityContext:
@@ -34,13 +34,13 @@ spec:
           type: RuntimeDefault
       containers:
         - name: mediamtx
-          image: tiknp-mediamtx:1.21.3-foundation
+          image: AVYRA-mediamtx:1.21.3-foundation
           imagePullPolicy: IfNotPresent
           env:
             - name: MEDIAMTX_HOOK_SECRET
               valueFrom:
                 secretKeyRef:
-                  name: tiknp-backend-secrets
+                  name: AVYRA-backend-secrets
                   key: MEDIAMTX_HOOK_SECRET
           args: ["/config/mediamtx.yml"]
           ports:
@@ -105,15 +105,15 @@ spec:
           image: node:24-alpine
           imagePullPolicy: IfNotPresent
           command: ["node"]
-          args: ["/etc/tiknp/auth-proxy.cjs"]
+          args: ["/etc/AVYRA/auth-proxy.cjs"]
           env:
             - name: MEDIAMTX_HOOK_SECRET
               valueFrom:
                 secretKeyRef:
-                  name: tiknp-backend-secrets
+                  name: AVYRA-backend-secrets
                   key: MEDIAMTX_HOOK_SECRET
             - name: MEDIAMTX_AUTH_UPSTREAM_URL
-              value: "http://tiknp-backend:3001/api/v1/internal/live/mediamtx/auth"
+              value: "http://AVYRA-backend:3001/api/v1/internal/live/mediamtx/auth"
           ports:
             - name: auth-relay
               containerPort: 3002
@@ -134,16 +134,17 @@ spec:
               drop: ["ALL"]
           volumeMounts:
             - name: auth-proxy
-              mountPath: /etc/tiknp/auth-proxy.cjs
+              mountPath: /etc/AVYRA/auth-proxy.cjs
               subPath: auth-proxy.cjs
               readOnly: true
       volumes:
         - name: config
           configMap:
-            name: tiknp-mediamtx-config
+            name: AVYRA-mediamtx-config
         - name: recordings
           emptyDir: {}
         - name: auth-proxy
           configMap:
-            name: tiknp-mediamtx-auth-proxy
+            name: AVYRA-mediamtx-auth-proxy
+
 

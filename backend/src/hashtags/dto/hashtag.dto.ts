@@ -43,7 +43,10 @@ export class HashtagPostDto {
   likesCount: number
   commentsCount: number
   viewsCount: number
+  sharesCount: number
+  savesCount: number
   isLiked: boolean
+  isSaved: boolean
   isFollowing: boolean
   creator: {
     id: string

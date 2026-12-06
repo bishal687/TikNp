@@ -1,4 +1,4 @@
-import { MusicMood } from './music.types'
+﻿import { MusicMood } from './music.types'
 
 export const COMMONS_API_URL = 'https://commons.wikimedia.org/w/api.php'
 export const COMMONS_MEDIA_HOST = 'upload.wikimedia.org'
@@ -10,7 +10,7 @@ export const MAX_TITLE_LENGTH = 160
 export const MAX_ARTIST_LENGTH = 200
 export const MAX_CACHE_ENTRIES = 100
 export const DEFAULT_API_PREFIX = 'api/v1'
-export const DEFAULT_USER_AGENT = 'TikNP/1.0 (Wikimedia Commons music catalog; self-hosted application)'
+export const DEFAULT_USER_AGENT = 'AVYRA/1.0 (Wikimedia Commons music catalog; self-hosted application)'
 export const EXTMETADATA_FILTER = 'Artist|Credit|LicenseShortName|LicenseUrl|UsageTerms|ImageDescription'
 
 export const MOOD_SEARCH_TERMS: Record<MusicMood, string> = {
@@ -35,3 +35,4 @@ export const AUDIO_EXTENSIONS: Record<string, string> = {
   'audio/flac': 'flac',
   'audio/mp4': 'm4a',
 }
+

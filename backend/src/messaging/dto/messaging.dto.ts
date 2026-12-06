@@ -180,4 +180,4 @@ export class GetMessagesDto extends MessagePaginationDto {}
 export class GetConversationsDto extends ConversationPaginationDto {}
 export class MarkReadDto { lastMessageId?: string }
 export class MessageDto { id:string; conversationId:string; senderId:string; type:string; content:any; sharedPostId:any; deliveryStatus:string; deliveredAt:any; readAt:any; createdAt:Date; editedAt:any; deletedAt:any; attachments:any[] }
-export class ConversationDto { id:string; otherParticipant:any; lastMessage:any; lastMessageAt:any; unreadCount:number; status:string; createdAt:Date }
+export class ConversationDto { id:string; otherParticipant:any; lastMessage:any; lastMessageAt:any; unreadCount:number; isMuted?:boolean; mutedUntil?:any; isArchived?:boolean; status:string; createdAt:Date }

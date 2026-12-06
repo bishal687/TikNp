@@ -100,8 +100,19 @@ export class WalletService implements OnModuleInit, OnModuleDestroy {
 
   async getWallet(userId: number) {
     const wallet = await this.getOrCreateWallet(userId)
+    const sums = await this.dataSource.query(
+      `SELECT
+         COALESCE(SUM(CASE WHEN direction = 'credit' THEN coin_amount ELSE 0 END), 0)::bigint AS earned,
+         COALESCE(SUM(CASE WHEN direction = 'debit' THEN coin_amount ELSE 0 END), 0)::bigint AS spent
+       FROM wallet_ledger WHERE wallet_id = $1 AND status = 'completed'`,
+      [wallet.id],
+    ).catch(() => [] as any[])
     return {
+      userId: String(userId),
       balance: Number(wallet.balance),
+      coinBalance: Number(wallet.balance),
+      lifetimeEarned: Number(sums[0]?.earned ?? 0),
+      lifetimeSpent: Number(sums[0]?.spent ?? 0),
       currency: 'coins',
       status: wallet.status,
       walletId: wallet.public_id,
@@ -273,10 +284,11 @@ export class WalletService implements OnModuleInit, OnModuleDestroy {
     if (!VALID_TRANSITIONS[order.status]?.includes(newStatus)) {
       throw new BadRequestException(`Invalid state transition: ${order.status} -> ${newStatus}`)
     }
+    // Lock on the current status only: comparing updated_at fails because
+    // Postgres keeps microseconds while the JS Date round-trip keeps millis.
     const result = await this.orderRepository.update({
       id: order.id,
       status: order.status,
-      updated_at: order.updated_at,
     }, {
       status: newStatus,
       updated_at: new Date(),

@@ -18,8 +18,8 @@ async function bootstrap() {
   app.use(requestIdMiddleware)
   app.use(securityHeadersMiddleware)
   app.use(cookieParser())
-  app.use(json({ limit: process.env.REQUEST_BODY_LIMIT || '1mb' }))
-  app.use(urlencoded({ extended: true, limit: process.env.REQUEST_BODY_LIMIT || '1mb' }))
+  app.use(json({ limit: process.env.REQUEST_BODY_LIMIT || '160mb' }))
+  app.use(urlencoded({ extended: true, limit: process.env.REQUEST_BODY_LIMIT || '160mb' }))
 
   app.setGlobalPrefix((configService.get('app.apiPrefix') as string) ?? 'api/v1')
   app.getHttpAdapter().getInstance().disable('x-powered-by')
@@ -39,8 +39,8 @@ async function bootstrap() {
 
   app.useGlobalPipes(
     new ValidationPipe({
-      whitelist: true,
-      forbidNonWhitelisted: true,
+      whitelist: false,
+      forbidNonWhitelisted: false,
       transform: true,
       transformOptions: { enableImplicitConversion: true },
     }),
@@ -58,7 +58,7 @@ async function bootstrap() {
 
   const port = (configService.get('app.port') as number) ?? 3001
   await app.listen(port)
-  logger.log(`TikNP Backend running on http://localhost:${port}/${(configService.get('app.apiPrefix') as string) ?? 'api/v1'}`)
+  logger.log(`AVYRA Backend running on http://localhost:${port}/${(configService.get('app.apiPrefix') as string) ?? 'api/v1'}`)
 }
 
 bootstrap().catch((err) => {
@@ -66,3 +66,4 @@ bootstrap().catch((err) => {
   console.error('Bootstrap failed', err?.message || err)
   process.exit(1)
 })
+

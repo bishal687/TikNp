@@ -1,5 +1,5 @@
-###############################################
-# TikNP MediaMTX configuration (aligned for 1.21.x / v1.x HTTP external auth)
+﻿###############################################
+# AVYRA MediaMTX configuration (aligned for 1.21.x / v1.x HTTP external auth)
 # Mounted at runtime; keep secrets out of git. Production must override via env-specific config/secret-backed values.
 ###############################################
 
@@ -49,7 +49,7 @@ webrtcICEServers2: []
 
 # MediaMTX cannot attach custom headers to external-auth requests. The relay injects the shared secret.
 authMethod: http
-authHTTPAddress: http://mediamtx-auth-proxy:3002/api/v1/internal/live/mediamtx/auth
+authHTTPAddress: http://host.docker.internal:3000/api/v1/internal/mediamtx/auth
 authHTTPExclude:
   - action: api
   - action: metrics
@@ -72,6 +72,7 @@ pathDefaults:
     "http://host.docker.internal:3001/api/v1/internal/live/mediamtx/publish"
 
 paths:
-  "~^live/.+$":
+  "~^live[/_-].+$":
     source: publisher
     record: no
+

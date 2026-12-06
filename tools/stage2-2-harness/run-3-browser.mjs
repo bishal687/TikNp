@@ -424,7 +424,7 @@ const fs=require('fs'),path=require('path');
 function readEnv(file){try{const text=fs.readFileSync(file,'utf8');const out={};for(const line of text.split(/\\r?\\n/)){const match=line.match(/^([^#=]+)=(.*)$/);if(match)out[match[1].trim()]=match[2].trim().replace(/^['\\\\"]|['\\\\"]$/g,'')}return out}catch{return {}}}
 const env={...readEnv(path.join(process.cwd(),'..','.env')),...readEnv(path.join(process.cwd(),'.env'))};
 let connection=env.DATABASE_URL||'';
-try{const url=new URL(connection);if(['postgres','db','tiknp-postgres'].includes(url.hostname))url.hostname='127.0.0.1';connection=url.toString()}catch{}
+try{const url=new URL(connection);if(['postgres','db','avyra-postgres'].includes(url.hostname))url.hostname='127.0.0.1';connection=url.toString()}catch{}
 const {Client}=require('pg');
 (async()=>{const client=new Client({connectionString:connection,connectionTimeoutMillis:7000});await client.connect();try{const result=await client.query(${JSON.stringify(sql)},${JSON.stringify(params)});console.log(JSON.stringify(result.rows))}finally{await client.end()}})().catch(()=>{console.error('db_query_failed');process.exit(2)})
 `
@@ -443,7 +443,7 @@ function readEnv(file){try{const text=fs.readFileSync(file,'utf8');const out={};
 const env={...readEnv(path.join(process.cwd(),'..','.env')),...readEnv(path.join(process.cwd(),'.env'))};
 const password=env.REDIS_PASSWORD||'';
 const pattern=${JSON.stringify(pattern)};
-function cli(args){return new Promise((resolve,reject)=>{const command=['exec','tiknp-redis','redis-cli'];if(password)command.push('-a',password,'--no-auth-warning');command.push(...args);const proc=spawn('docker',command,{shell:false});let out='';proc.stdout.on('data',chunk=>out+=chunk.toString());proc.stderr.on('data',()=>{});proc.on('error',()=>reject(new Error('spawn_failed')));proc.on('close',code=>code===0?resolve(out.trim()):reject(new Error('redis_command_failed')))})}
+function cli(args){return new Promise((resolve,reject)=>{const command=['exec','avyra-redis','redis-cli'];if(password)command.push('-a',password,'--no-auth-warning');command.push(...args);const proc=spawn('docker',command,{shell:false});let out='';proc.stdout.on('data',chunk=>out+=chunk.toString());proc.stderr.on('data',()=>{});proc.on('error',()=>reject(new Error('spawn_failed')));proc.on('close',code=>code===0?resolve(out.trim()):reject(new Error('redis_command_failed')))})}
 (async()=>{
   const keysRaw=await cli(['KEYS',pattern]);
   const keys=keysRaw?keysRaw.split(/\\r?\\n/).filter(Boolean):[];
@@ -467,7 +467,7 @@ function cli(args){return new Promise((resolve,reject)=>{const command=['exec','
 }
 
 async function inspectMediaMTX(streamPath) {
-  const result = await runDocker(['exec', 'tiknp-mediamtx', 'wget', '-qO-', '--timeout=5', 'http://127.0.0.1:9997/v3/paths/list'])
+  const result = await runDocker(['exec', 'avyra-mediamtx', 'wget', '-qO-', '--timeout=5', 'http://127.0.0.1:9997/v3/paths/list'])
   if (result.code !== 0) return { checked: false, reason: 'mediamtx_unavailable' }
   try {
     const payload = JSON.parse(result.out.trim())

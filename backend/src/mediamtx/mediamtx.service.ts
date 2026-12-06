@@ -78,6 +78,43 @@ export class MediaMtxService {
     }
   }
 
+  async probeMediaServer(): Promise<{
+    reachable: boolean
+    provider: 'mediamtx'
+    apiUrl: string
+    activePathsCount: number
+    activePathNames: string[]
+    latencyMs: number | null
+    checkedAt: string
+    detail: string
+  }> {
+    const endpoints = this.getEndpointConfiguration()
+    const health = await this.checkHealth()
+    let activePathNames: string[] = []
+    if (health.reachable) {
+      try {
+        const list = await this.client.getPathsList()
+        const items = Array.isArray(list?.items) ? list.items : []
+        activePathNames = items
+          .map((p: any) => String(p?.name ?? ''))
+          .filter((name: string) => name.length > 0)
+          .slice(0, 100)
+      } catch {
+        activePathNames = []
+      }
+    }
+    return {
+      reachable: health.reachable,
+      provider: 'mediamtx',
+      apiUrl: endpoints.internalApiUrl ?? '',
+      activePathsCount: activePathNames.length,
+      activePathNames,
+      latencyMs: health.latencyMs ?? null,
+      checkedAt: health.checkedAt,
+      detail: health.message,
+    }
+  }
+
 async isPathPublishing(path: string): Promise<{ known: boolean; publishing: boolean; detail?: string }> {
     if (!this.config.isEnabled()) return { known: false, publishing: false, detail: 'disabled' }
     try {

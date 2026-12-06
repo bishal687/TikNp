@@ -48,7 +48,7 @@ async function waitForBackendReady(maxMs = 90000) {
   const recoveryStart = Date.now()
   while (Date.now() - recoveryStart < 30000) {
     try {
-      const result = await runDocker(['logs', 'tiknp-backend', '--tail', '5'])
+      const result = await runDocker(['logs', 'avyra-backend', '--tail', '5'])
       if ((result.out + result.err).includes('LIVE recovery:')) {
         log('recovery_complete', { elapsed: Date.now() - start })
         return true
@@ -96,7 +96,7 @@ async function dbQuery(sql, params = []) {
 const fs=require('fs'),path=require('path');
 function readEnv(p){try{const t=fs.readFileSync(p,'utf8');const o={};for(const l of t.split(/\\r?\\n/)){const m=l.match(/^([^#=]+)=(.*)$/);if(m)o[m[1].trim()]=m[2].trim().replace(/^['\\\"]|['\\\"]$/g,'')}return o}catch{return {}}}
 const env={...readEnv(path.join(process.cwd(),'..','.env')),...readEnv(path.join(process.cwd(),'.env'))};
-let db=env.DATABASE_URL||''; try{const u=new URL(db); if(['postgres','db','tiknp-postgres'].includes(u.hostname)) u.hostname='127.0.0.1'; db=u.toString()}catch(e){}
+let db=env.DATABASE_URL||''; try{const u=new URL(db); if(['postgres','db','avyra-postgres'].includes(u.hostname)) u.hostname='127.0.0.1'; db=u.toString()}catch(e){}
 const {Client}=require('pg');
 (async()=>{const c=new Client({connectionString:db,connectionTimeoutMillis:7000});await c.connect();const r=await c.query(${JSON.stringify(sql)}, ${paramsJson});console.log(JSON.stringify(r.rows));await c.end()})().catch(e=>{console.error('ERR:'+e.message);process.exit(2)})
 `
@@ -135,23 +135,23 @@ async function redisKeysAndTtl(sessionId) {
 
 async function getMediaMTXPath(streamPath) {
   const encPath = encodeURIComponent(streamPath)
-  const res = await runDocker(['exec', 'tiknp-mediamtx', 'wget', '-qO-', '--timeout=5', `http://127.0.0.1:9997/v3/paths/get/${encPath}`])
+  const res = await runDocker(['exec', 'avyra-mediamtx', 'wget', '-qO-', '--timeout=5', `http://127.0.0.1:9997/v3/paths/get/${encPath}`])
   try { return JSON.parse((res.out || '').trim()) } catch { return { raw: (res.out || res.err || '').trim(), code: res.code } }
 }
 
 async function getMediaMTXWebRTCSessions() {
-  const res = await runDocker(['exec', 'tiknp-mediamtx', 'wget', '-qO-', '--timeout=5', 'http://127.0.0.1:9997/v3/webrtc/sessions/list'])
+  const res = await runDocker(['exec', 'avyra-mediamtx', 'wget', '-qO-', '--timeout=5', 'http://127.0.0.1:9997/v3/webrtc/sessions/list'])
   try { return JSON.parse((res.out || '').trim()) } catch { return { raw: (res.out || '').trim() } }
 }
 
 async function getMediaMTXPaths() {
-  const res = await runDocker(['exec', 'tiknp-mediamtx', 'wget', '-qO-', '--timeout=5', 'http://127.0.0.1:9997/v3/paths/list'])
+  const res = await runDocker(['exec', 'avyra-mediamtx', 'wget', '-qO-', '--timeout=5', 'http://127.0.0.1:9997/v3/paths/list'])
   try { return JSON.parse((res.out || '').trim()) } catch { return { raw: (res.out || '').trim() } }
 }
 
 async function deleteMediaMTXPath(streamPath) {
   const encPath = encodeURIComponent(streamPath)
-  const res = await runDocker(['exec', 'tiknp-mediamtx', 'wget', '-qO-', '--timeout=5', '--post-data', '', `http://127.0.0.1:9997/v3/paths/delete/${encPath}`])
+  const res = await runDocker(['exec', 'avyra-mediamtx', 'wget', '-qO-', '--timeout=5', '--post-data', '', `http://127.0.0.1:9997/v3/paths/delete/${encPath}`])
   return { code: res.code, out: res.out, err: res.err }
 }
 
@@ -249,11 +249,11 @@ async function preflight() {
   evidence.preflight.versionColumn = versionCol
   log('version_column', versionCol)
 
-  const mtRes = await runDocker(['exec', 'tiknp-backend', 'wget', '-qO-', '--timeout=5', 'http://tiknp-mediamtx:9997/v3/paths/list'])
+  const mtRes = await runDocker(['exec', 'avyra-backend', 'wget', '-qO-', '--timeout=5', 'http://avyra-mediamtx:9997/v3/paths/list'])
   evidence.preflight.mediamtxFromBackend = mtRes.out
   log('mediamtx_from_backend', { code: mtRes.code })
 
-  const redisRes = await runDocker(['exec', 'tiknp-backend', 'wget', '-qO-', '--timeout=3', 'http://tiknp-redis:6379'])
+  const redisRes = await runDocker(['exec', 'avyra-backend', 'wget', '-qO-', '--timeout=3', 'http://avyra-redis:6379'])
   evidence.preflight.redisFromBackend = { code: redisRes.code }
 
   const migrations = await dbQuery("SELECT * FROM migrations ORDER BY timestamp DESC LIMIT 5")
@@ -264,7 +264,7 @@ async function preflight() {
   evidence.preflight.containers = containers.out
   log('containers', containers.out)
 
-  const backendVer = await runDocker(['exec', 'tiknp-backend', 'grep', '-c', 'recoveryInProgress', '/app/dist/live/services/live-sessions.service.js'])
+  const backendVer = await runDocker(['exec', 'avyra-backend', 'grep', '-c', 'recoveryInProgress', '/app/dist/live/services/live-sessions.service.js'])
   evidence.preflight.backendHasNewCode = backendVer.out.trim()
   log('backend_new_code', { count: backendVer.out.trim() })
 
@@ -281,7 +281,7 @@ async function scenarioA(creatorToken, adminToken, testName) {
   }
   log('A_before', beforeState)
 
-  await runDocker(['restart', 'tiknp-backend'])
+  await runDocker(['restart', 'avyra-backend'])
   await waitForBackendReady(90000)
 
   const afterState = {
@@ -304,7 +304,7 @@ async function scenarioB(creatorToken, adminToken, testName) {
   }
   log('B_before', beforeState)
 
-  await runDocker(['restart', 'tiknp-backend'])
+  await runDocker(['restart', 'avyra-backend'])
   await waitForBackendReady(90000)
 
   const afterState = {
@@ -325,7 +325,7 @@ async function scenarioC(creatorToken, adminToken, testName) {
   }
   log('C_before', beforeState)
 
-  await runDocker(['restart', 'tiknp-backend'])
+  await runDocker(['restart', 'avyra-backend'])
   await waitForBackendReady(90000)
 
   const afterState = {
@@ -344,7 +344,7 @@ async function scenarioD(creatorToken, adminToken, testName) {
   }
   log('D_before', beforeState)
 
-  await runDocker(['restart', 'tiknp-backend'])
+  await runDocker(['restart', 'avyra-backend'])
   await waitForBackendReady(90000)
 
   const afterState = {
@@ -364,7 +364,7 @@ async function scenarioE(creatorToken, adminToken, testName) {
   }
   log('E_before', beforeState)
 
-  await runDocker(['restart', 'tiknp-backend'])
+  await runDocker(['restart', 'avyra-backend'])
   await waitForBackendReady(90000)
 
   const afterState = {
@@ -385,7 +385,7 @@ async function scenarioF(creatorToken, adminToken, testName) {
   }
   log('F_before', beforeState)
 
-  await runDocker(['restart', 'tiknp-backend'])
+  await runDocker(['restart', 'avyra-backend'])
   await waitForBackendReady(90000)
 
   const afterState = {
@@ -399,18 +399,18 @@ async function scenarioF(creatorToken, adminToken, testName) {
 
 async function scenarioG(creatorToken, adminToken, testName) {
   const { sessionId, streamPath } = await createAndStartSession(creatorToken, testName)
-  await runDocker(['stop', 'tiknp-mediamtx'])
+  await runDocker(['stop', 'avyra-mediamtx'])
   await sleep(3000)
 
-  const healthBefore = await runDocker(['exec', 'tiknp-backend', 'wget', '-qO-', '--timeout=3', 'http://tiknp-mediamtx:9997/v3/paths/list'])
+  const healthBefore = await runDocker(['exec', 'avyra-backend', 'wget', '-qO-', '--timeout=3', 'http://avyra-mediamtx:9997/v3/paths/list'])
 
-  await runDocker(['restart', 'tiknp-backend'])
+  await runDocker(['restart', 'avyra-backend'])
   await waitForBackendReady(90000)
 
-  await runDocker(['start', 'tiknp-mediamtx'])
+  await runDocker(['start', 'avyra-mediamtx'])
   await sleep(10000)
 
-  const healthAfter = await runDocker(['exec', 'tiknp-backend', 'wget', '-qO-', '--timeout=5', 'http://tiknp-mediamtx:9997/v3/paths/list'])
+  const healthAfter = await runDocker(['exec', 'avyra-backend', 'wget', '-qO-', '--timeout=5', 'http://avyra-mediamtx:9997/v3/paths/list'])
 
   const afterState = {
     db: (await dbQuery('select id,public_id,status,version from live_sessions where public_id=$1', [sessionId]))[0],
@@ -423,13 +423,13 @@ async function scenarioG(creatorToken, adminToken, testName) {
 
 async function scenarioH(creatorToken, adminToken, testName) {
   const { sessionId, streamPath } = await createAndStartSession(creatorToken, testName)
-  await runDocker(['stop', 'tiknp-redis'])
+  await runDocker(['stop', 'avyra-redis'])
   await sleep(3000)
 
-  await runDocker(['restart', 'tiknp-backend'])
+  await runDocker(['restart', 'avyra-backend'])
   await waitForBackendReady(90000)
 
-  await runDocker(['start', 'tiknp-redis'])
+  await runDocker(['start', 'avyra-redis'])
   await sleep(10000)
 
   const afterState = {
@@ -448,7 +448,7 @@ async function scenarioI(creatorToken, adminToken, testName) {
   const beforeCount = await redisQuery(['GET', 'live:session:' + sessionId + ':viewer_count'])
   log('I_before', { viewer_count: beforeCount })
 
-  await runDocker(['restart', 'tiknp-backend'])
+  await runDocker(['restart', 'avyra-backend'])
   const ready = await waitForBackendReady(90000)
   if (!ready) throw new Error('Backend not ready after restart')
 
@@ -461,11 +461,11 @@ async function scenarioI(creatorToken, adminToken, testName) {
 async function scenarioJ(creatorToken, adminToken, testName) {
   const { sessionId, streamPath } = await createAndStartSession(creatorToken, testName)
 
-  await runDocker(['restart', 'tiknp-backend'])
+  await runDocker(['restart', 'avyra-backend'])
   await waitForBackendReady(90000)
   const state1 = (await dbQuery('select id,public_id,status,version from live_sessions where public_id=$1', [sessionId]))[0]
 
-  await runDocker(['restart', 'tiknp-backend'])
+  await runDocker(['restart', 'avyra-backend'])
   await waitForBackendReady(90000)
   const state2 = (await dbQuery('select id,public_id,status,version from live_sessions where public_id=$1', [sessionId]))[0]
 

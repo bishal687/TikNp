@@ -8,7 +8,7 @@ commonLabels:
 patches:
   - target:
       kind: Deployment
-      name: tiknp-backend
+      name: AVYRA-backend
     patch: |-
       - op: replace
         path: /spec/replicas
@@ -24,10 +24,11 @@ patches:
         value: 1Gi
   - target:
       kind: ConfigMap
-      name: tiknp-backend-config
+      name: AVYRA-backend-config
     patch: |-
       - op: replace
         path: /data/CORS_ORIGINS
         value: "https://REPLACE_WITH_PRODUCTION_DOMAIN"
 # Production MUST: external secrets, TLS ingress, UDP-capable LB for WebRTC/TURN, PDBs, HPA/custom metrics,
 # separate node pools, and no dev credentials. Do not apply without environment-specific review.
+

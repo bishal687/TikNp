@@ -2,7 +2,7 @@
 services:
   prometheus:
     image: prom/prometheus:v2.55.1
-    container_name: tiknp-prometheus
+    container_name: AVYRA-prometheus
     restart: unless-stopped
     command:
       - "--config.file=/etc/prometheus/prometheus.yml"
@@ -29,7 +29,7 @@ services:
 
   alertmanager:
     image: prom/alertmanager:v0.27.0
-    container_name: tiknp-alertmanager
+    container_name: AVYRA-alertmanager
     restart: unless-stopped
     command:
       - "--config.file=/etc/alertmanager/alertmanager.yml"
@@ -51,7 +51,7 @@ services:
 
   grafana:
     image: grafana/grafana:11.3.0
-    container_name: tiknp-grafana
+    container_name: AVYRA-grafana
     restart: unless-stopped
     environment:
       GF_SECURITY_ADMIN_USER: ${GRAFANA_ADMIN_USER:-admin}
@@ -80,12 +80,13 @@ services:
 networks:
   live-infra:
     external: true
-    name: tiknp-live-infra
+    name: AVYRA-live-infra
 
 volumes:
   prometheus_data:
-    name: tiknp_prometheus_data
+    name: AVYRA_prometheus_data
   grafana_data:
-    name: tiknp_grafana_data
+    name: AVYRA_grafana_data
   alertmanager_data:
-    name: tiknp_alertmanager_data
+    name: AVYRA_alertmanager_data
+

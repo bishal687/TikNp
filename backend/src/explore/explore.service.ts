@@ -108,10 +108,31 @@ export class ExploreService {
 
     let likedSet = new Set<number>()
     let savedSet = new Set<number>()
-    if (viewerId && postIds.length > 0) {
-      const likes = await this.dataSource.getRepository('likes').find({ where: { user_id: viewerId, post_id: In(postIds) } }).catch(() => [])
-      likedSet = new Set((likes as any[]).map((l) => l.post_id))
+    const shareCountByPost = new Map<number, number>()
+    const saveCountByPost = new Map<number, number>()
+    const hashtagsByPost = new Map<number, string[]>()
+    if (postIds.length > 0) {
+      const [likeRows, saveRowsViewer, shareRows, saveRows, hashtagRows] = await Promise.all([
+        viewerId ? this.dataSource.getRepository('likes').find({ where: { user_id: viewerId, post_id: In(postIds) } }).catch(() => []) : Promise.resolve([]),
+        viewerId ? this.dataSource.getRepository('saves').find({ where: { user_id: viewerId, post_id: In(postIds) } }).catch(() => []) : Promise.resolve([]),
+        this.dataSource.query(`SELECT post_id, count(*)::int AS c FROM shares WHERE post_id = ANY($1) GROUP BY post_id`, [postIds]).catch(() => [] as any[]),
+        this.dataSource.query(`SELECT post_id, count(*)::int AS c FROM saves WHERE post_id = ANY($1) GROUP BY post_id`, [postIds]).catch(() => [] as any[]),
+        this.dataSource.query(`SELECT ph.post_id, h.name FROM post_hashtags ph JOIN hashtags h ON h.id = ph.hashtag_id WHERE ph.post_id = ANY($1)`, [postIds]).catch(() => [] as any[]),
+      ])
+      likedSet = new Set((likeRows as any[]).map((l) => Number(l.post_id)))
+      savedSet = new Set((saveRowsViewer as any[]).map((s) => Number(s.post_id)))
+      for (const r of shareRows as any[]) shareCountByPost.set(Number(r.post_id), Number(r.c))
+      for (const r of saveRows as any[]) saveCountByPost.set(Number(r.post_id), Number(r.c))
+      for (const r of hashtagRows as any[]) {
+        const pid = Number(r.post_id)
+        if (!hashtagsByPost.has(pid)) hashtagsByPost.set(pid, [])
+        hashtagsByPost.get(pid)!.push(String(r.name))
+      }
     }
+
+    const followedIds = viewerId
+      ? (await this.followRepository.find({ where: { follower_id: viewerId, status: 'accepted' } })).map((f) => f.following_id)
+      : []
 
     const feedItems = await Promise.all(items.map(async (p) => {
       const media = mediaByPost.get(p.id) ?? []
@@ -120,11 +141,24 @@ export class ExploreService {
         caption: p.caption,
         createdAt: p.created_at,
         publishedAt: p.published_at,
+        visibility: p.visibility,
         likesCount: p.likes_count,
         commentsCount: p.comments_count,
         viewsCount: p.views_count,
-        creator: { id: p.user.public_id, username: p.user.username, name: p.user.full_name, avatarUrl: p.user.avatar_storage_key, isVerified: p.user.is_verified },
+        sharesCount: shareCountByPost.get(p.id) ?? 0,
+        savesCount: saveCountByPost.get(p.id) ?? 0,
+        creator: {
+          id: p.user.public_id,
+          username: p.user.username,
+          name: p.user.full_name,
+          displayName: p.user.full_name,
+          avatarUrl: p.user.avatar_storage_key ? `/api/v1/media/${p.user.avatar_storage_key}` : null,
+          isVerified: p.user.is_verified,
+        },
         isLiked: likedSet.has(p.id),
+        isSaved: savedSet.has(p.id),
+        isFollowing: followedIds.includes(p.user_id),
+        hashtags: hashtagsByPost.get(p.id) ?? [],
         media: await Promise.all(media.map(async (m: any) => ({
           id: m.public_id,
           type: m.media_type,
@@ -196,14 +230,25 @@ export class ExploreService {
     const hasMore = users.length > take
     const items = hasMore ? users.slice(0, take) : users
 
+    const userIds = items.map((u) => u.id)
+    const followerCountByUser = new Map<number, number>()
+    if (userIds.length > 0) {
+      const rows = await this.dataSource.query(
+        `SELECT following_id, count(*)::int AS c FROM follows WHERE following_id = ANY($1) AND status = 'accepted' GROUP BY following_id`,
+        [userIds],
+      ).catch(() => [] as any[])
+      for (const r of rows as any[]) followerCountByUser.set(Number(r.following_id), Number(r.c))
+    }
+
     return {
       items: items.map((u) => ({
         id: u.public_id,
         username: u.username,
         name: u.full_name,
-        avatarUrl: u.avatar_storage_key,
+        displayName: u.full_name,
+        avatarUrl: u.avatar_storage_key ? `/api/v1/media/${u.avatar_storage_key}` : null,
         isVerified: u.is_verified,
-        followersCount: 0,
+        followersCount: followerCountByUser.get(u.id) ?? 0,
         isFollowing: followedIds.includes(u.id),
       })),
       nextCursor: hasMore && items.length > 0 ? String(items[items.length - 1].id) : null,

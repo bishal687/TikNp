@@ -70,7 +70,7 @@ async function dbQuery(sql, params = []) {
 const fs=require('fs'),path=require('path');
 function readEnv(p){try{const t=fs.readFileSync(p,'utf8');const o={};for(const l of t.split(/\\r?\\n/)){const m=l.match(/^([^#=]+)=(.*)$/);if(m)o[m[1].trim()]=m[2].trim().replace(/^['\\\"]|['\\\"]$/g,'')}return o}catch{return {}}}
 const env={...readEnv(path.join(process.cwd(),'..','.env')),...readEnv(path.join(process.cwd(),'.env'))};
-let db=env.DATABASE_URL||''; try{const u=new URL(db); if(['postgres','db','tiknp-postgres'].includes(u.hostname)) u.hostname='127.0.0.1'; db=u.toString()}catch(e){}
+let db=env.DATABASE_URL||''; try{const u=new URL(db); if(['postgres','db','avyra-postgres'].includes(u.hostname)) u.hostname='127.0.0.1'; db=u.toString()}catch(e){}
 const {Client}=require('pg');
 (async()=>{const c=new Client({connectionString:db,connectionTimeoutMillis:7000});await c.connect();const r=await c.query(${JSON.stringify(sql)}, ${paramsJson});console.log(JSON.stringify(r.rows));await c.end()})().catch(e=>{console.error('ERR:'+e.message);process.exit(2)})
 `
@@ -86,7 +86,7 @@ const fs=require('fs'),path=require('path');const {spawn}=require('child_process
 function readEnv(p){try{const t=fs.readFileSync(p,'utf8');const o={};for(const l of t.split(/\\r?\\n/)){const m=l.match(/^([^#=]+)=(.*)$/);if(m)o[m[1].trim()]=m[2].trim().replace(/^['\\\"]|['\\\"]$/g,'')}return o}catch{return {}}}
 const env={...readEnv(path.join(process.cwd(),'..','.env')),...readEnv(path.join(process.cwd(),'.env'))};
 const pass=env.REDIS_PASSWORD||'';
-function cli(args){return new Promise((res,rej)=>{const a=['exec','tiknp-redis','redis-cli']; if(pass){a.push('-a',pass,'--no-auth-warning')} a.push(...args); const p=spawn('docker',a,{shell:false}); let out='',err=''; p.stdout.on('data',d=>out+=d.toString()); p.stderr.on('data',d=>err+=d.toString()); p.on('close',c=>c===0?res(out.trim()):rej(new Error(err||out)))})}
+function cli(args){return new Promise((res,rej)=>{const a=['exec','avyra-redis','redis-cli']; if(pass){a.push('-a',pass,'--no-auth-warning')} a.push(...args); const p=spawn('docker',a,{shell:false}); let out='',err=''; p.stdout.on('data',d=>out+=d.toString()); p.stderr.on('data',d=>err+=d.toString()); p.on('close',c=>c===0?res(out.trim()):rej(new Error(err||out)))})}
 (async()=>{
   const pat='live:session:${sessionId}*';
   const keysRaw=await cli(['KEYS',pat]).catch(()=>'');
@@ -181,12 +181,12 @@ async function verifyPublisherAndGoLive(sessionId, creatorToken) {
 
 async function getMediaMTXPath(streamPath) {
   const encPath = encodeURIComponent(streamPath)
-  const res = await runDocker(['exec', 'tiknp-mediamtx', 'wget', '-qO-', '--timeout=5', `http://127.0.0.1:9997/v3/paths/get/${encPath}`])
+  const res = await runDocker(['exec', 'avyra-mediamtx', 'wget', '-qO-', '--timeout=5', `http://127.0.0.1:9997/v3/paths/get/${encPath}`])
   try { return JSON.parse((res.out || '').trim()) } catch { return { raw: (res.out || res.err || '').trim(), code: res.code } }
 }
 
 async function getMediaMTXWebRTCSessions() {
-  const res = await runDocker(['exec', 'tiknp-mediamtx', 'wget', '-qO-', '--timeout=5', 'http://127.0.0.1:9997/v3/webrtc/sessions/list'])
+  const res = await runDocker(['exec', 'avyra-mediamtx', 'wget', '-qO-', '--timeout=5', 'http://127.0.0.1:9997/v3/webrtc/sessions/list'])
   try { return JSON.parse((res.out || '').trim()) } catch { return { raw: (res.out || '').trim() } }
 }
 

@@ -75,8 +75,8 @@ export class AuthService implements OnModuleDestroy {
   /* Registration                                                       */
   /* ------------------------------------------------------------------ */
 
-  async register(data: { fullName: string; username: string; email?: string; phoneNumber?: string; password: string; dateOfBirth?: string }) {
-    const username = data.username.trim().toLowerCase()
+  async register(data: { fullName: string; username?: string; email?: string; phoneNumber?: string; password: string; dateOfBirth?: string }) {
+    const username = String(data.username ?? '').trim().toLowerCase()
     if (!/^[a-z0-9_]{3,30}$/.test(username)) {
       throw new BadRequestException('Invalid username. Use 3-30 lowercase letters, numbers, underscores.')
     }
@@ -240,7 +240,8 @@ export class AuthService implements OnModuleDestroy {
 
   async findUserById(userId: number): Promise<User | null> {
     const user = await this.userRepository.findOne({ where: { id: userId, deleted_at: IsNull() } })
-    if (!user || user.account_status !== 'active') return null
+    // Deactivated accounts may still authenticate so they can sign back in and reactivate.
+    if (!user || !['active', 'deactivated'].includes(user.account_status)) return null
     return user
   }
 
@@ -248,6 +249,48 @@ export class AuthService implements OnModuleDestroy {
     const user = await this.findUserById(userId)
     if (!user) throw new NotFoundException('User not found')
     return this.toSafeUser(user)
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Device sessions (refresh-token backed)                            */
+  /* ------------------------------------------------------------------ */
+
+  async listSessions(userId: number) {
+    const rows = await this.refreshTokenRepository.find({
+      where: { user_id: userId, revoked: false },
+      order: { created_at: 'DESC' },
+    })
+    const now = Date.now()
+    const active = rows.filter((r) => r.expires_at.getTime() > now)
+    return {
+      sessions: active.map((r, index) => ({
+        id: r.public_id,
+        device: 'Web session',
+        createdAt: r.created_at,
+        lastActiveAt: r.created_at,
+        current: index === 0,
+      })),
+    }
+  }
+
+  async revokeSession(userId: number, sessionPublicId: string) {
+    const row = await this.refreshTokenRepository.findOne({
+      where: { public_id: sessionPublicId, user_id: userId },
+    })
+    if (!row) throw new NotFoundException('Session not found')
+    if (!row.revoked) {
+      row.revoked = true
+      await this.refreshTokenRepository.save(row)
+    }
+    return { ok: true }
+  }
+
+  async logoutAll(userId: number) {
+    const result = await this.refreshTokenRepository.update(
+      { user_id: userId, revoked: false },
+      { revoked: true },
+    )
+    return { ok: true, revokedCount: result.affected ?? 0 }
   }
 
   /* ------------------------------------------------------------------ */
@@ -290,30 +333,38 @@ export class AuthService implements OnModuleDestroy {
   /* Email verification                                                */
   /* ------------------------------------------------------------------ */
 
-  async sendEmailVerification(userId: number) {
-    const user = await this.userRepository.findOne({ where: { id: userId, deleted_at: IsNull() } })
-    if (!user || !user.email) throw new BadRequestException('No email to verify')
+  async sendEmailVerification(email: string) {
+    const user = await this.userRepository.findOne({
+      where: { email: String(email ?? '').trim().toLowerCase(), deleted_at: IsNull() },
+    })
+    if (!user || !user.email) {
+      return { success: true, message: 'If the account exists, a verification code was sent.' }
+    }
     // Throttle: max 3 per 10 minutes
-    const throttleKey = `auth:emailverify:throttle:${userId}`
+    const throttleKey = `auth:emailverify:throttle:${user.id}`
     const count = await this.redis.incr(throttleKey)
     if (count === 1) await this.redis.expire(throttleKey, 600)
     if (count > 3) throw new BadRequestException('Too many verification requests. Try again later.')
     const code = String(Math.floor(100000 + Math.random() * 900000))
-    await this.redis.set(`auth:emailverify:${userId}`, code, 'EX', 600)
+    await this.redis.set(`auth:emailverify:${user.id}`, code, 'EX', 600)
     const dev = process.env.NODE_ENV === 'development' && process.env.ALLOW_DEV_OTP === 'true'
     return { success: true, message: 'Verification code sent.', ...(dev ? { code } : {}) }
   }
 
-  async verifyEmail(userId: number, code: string) {
-    const attemptKey = `auth:emailverify:attempts:${userId}`
+  async verifyEmail(email: string, code: string) {
+    const user = await this.userRepository.findOne({
+      where: { email: String(email ?? '').trim().toLowerCase(), deleted_at: IsNull() },
+    })
+    if (!user) throw new BadRequestException('Invalid or expired code')
+    const attemptKey = `auth:emailverify:attempts:${user.id}`
     const attempts = await this.redis.incr(attemptKey)
     if (attempts === 1) await this.redis.expire(attemptKey, 600)
     if (attempts > 5) throw new BadRequestException('Too many attempts. Try again later.')
-    const stored = await this.redis.get(`auth:emailverify:${userId}`)
+    const stored = await this.redis.get(`auth:emailverify:${user.id}`)
     if (!stored || stored !== code) throw new BadRequestException('Invalid or expired code')
-    await this.redis.del(`auth:emailverify:${userId}`)
+    await this.redis.del(`auth:emailverify:${user.id}`)
     await this.redis.del(attemptKey)
-    await this.userRepository.update({ id: userId }, { email_verified_at: new Date(), is_verified: true })
+    await this.userRepository.update({ id: user.id }, { email_verified_at: new Date(), is_verified: true })
     return { success: true, message: 'Email verified.' }
   }
 
@@ -480,7 +531,7 @@ export class AuthService implements OnModuleDestroy {
   }
 
   private assertActiveAccount(user: User): void {
-    if (user.deleted_at || user.account_status !== 'active') {
+    if (user.deleted_at || !['active', 'deactivated'].includes(user.account_status)) {
       throw new UnauthorizedException('Account is not active')
     }
   }

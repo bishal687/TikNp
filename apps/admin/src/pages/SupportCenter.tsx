@@ -1,4 +1,4 @@
-import { useState } from 'react'
+﻿import { useState } from 'react'
 import { HeadphonesIcon, FormWarningIcon, FormInfoIcon, FormChevronRightIcon, TicketIcon } from '../components/icons'
 
 const tabs = [
@@ -50,10 +50,10 @@ export default function SupportCenter() {
       <div className="rounded-2xl border border-[var(--ds-border)] bg-[var(--ds-surface)] p-6 space-y-4">
         <div className="flex items-center gap-2 text-[var(--ds-warning)]">
           <FormWarningIcon size={18} />
-          <h2 className="font-semibold">{active} — Backend capability required</h2>
+          <h2 className="font-semibold">{active} â€” Backend capability required</h2>
         </div>
         <p className="text-sm text-[var(--ds-text-muted)]">
-          TikNP currently runs as a frontend prototype without a connected customer support backend.
+          AVYRA currently runs as a frontend prototype without a connected customer support backend.
           This page intentionally does not simulate tickets, conversations, or support metrics.
         </p>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -68,7 +68,7 @@ export default function SupportCenter() {
                 <div>
                   <p className="font-medium text-sm">{item.label}</p>
                   <p className="text-xs text-[var(--ds-text-muted)] mt-0.5">{item.desc}</p>
-                  <p className="text-xs text-[var(--ds-error)] mt-1">Unavailable — requires backend API</p>
+                  <p className="text-xs text-[var(--ds-error)] mt-1">Unavailable â€” requires backend API</p>
                 </div>
               </div>
             )

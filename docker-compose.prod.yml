@@ -1,11 +1,11 @@
-# Production configuration — secrets via env_file/CI, no dev bind mounts.
+﻿# Production configuration â€” secrets via env_file/CI, no dev bind mounts.
 services:
   backend:
     build:
       context: ./backend
       dockerfile: Dockerfile.prod
-    container_name: tiknp-prod-backend
-    # No host port — reachable only via frontend nginx /api proxy on the private network.
+    container_name: avyra-prod-backend
+    # No host port â€” reachable only via frontend nginx /api proxy on the private network.
     env_file:
       - .env.production
     environment:
@@ -40,7 +40,7 @@ services:
     depends_on:
       postgres: { condition: service_healthy }
       redis: { condition: service_healthy }
-    networks: [tiknp-network]
+    networks: [avyra-network]
     restart: unless-stopped
     healthcheck:
       test: ["CMD", "node", "-e", "require('http').get('http://localhost:3001/api/v1/health',r=>process.exit(r.statusCode===200?0:1)).on('error',()=>process.exit(1))"]
@@ -55,49 +55,50 @@ services:
       dockerfile: Dockerfile
       args:
         VITE_API_URL: ${VITE_API_URL:-/api/v1}
-    container_name: tiknp-prod-user-app
+    container_name: avyra-prod-user-app
     ports: ["8080:80"]
-    networks: [tiknp-network]
+    networks: [avyra-network]
     restart: unless-stopped
 
   admin-app:
     build:
-      context: ./apps/admin
-      dockerfile: Dockerfile
+      context: .
+      dockerfile: apps/admin/Dockerfile
       args:
         VITE_API_URL: ${VITE_API_URL:-/api/v1}
-    container_name: tiknp-prod-admin-app
+        VITE_API_BASE_URL: ${VITE_API_BASE_URL:-/api/v1}
+    container_name: avyra-prod-admin-app
     ports: ["8081:80"]
-    networks: [tiknp-network]
+    networks: [avyra-network]
     restart: unless-stopped
 
   postgres:
     image: postgres:16-alpine
-    container_name: tiknp-prod-postgres
+    container_name: avyra-prod-postgres
     env_file: [.env.production]
     environment:
       POSTGRES_DB: ${POSTGRES_DB:?required}
       POSTGRES_USER: ${POSTGRES_USER:?required}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?required}
       PGDATA: /var/lib/postgresql/data/pgdata
-    volumes: [tiknp_postgres_data:/var/lib/postgresql/data]
-    networks: [tiknp-network]
+    volumes: [AVYRA_postgres_data:/var/lib/postgresql/data]
+    networks: [avyra-network]
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
       interval: 10s
       timeout: 5s
       retries: 5
     restart: unless-stopped
-    # NOTE: no host port published in prod — internal network only.
+    # NOTE: no host port published in prod â€” internal network only.
 
   redis:
     image: redis:7-alpine
-    container_name: tiknp-prod-redis
+    container_name: avyra-prod-redis
     command: redis-server --appendonly yes --requirepass ${REDIS_PASSWORD:?required}
     environment:
       - REDIS_PASSWORD=${REDIS_PASSWORD:?required}
-    volumes: [tiknp_redis_data:/data]
-    networks: [tiknp-network]
+    volumes: [AVYRA_redis_data:/data]
+    networks: [avyra-network]
     healthcheck:
       test: ["CMD-SHELL", "redis-cli -a \"$${REDIS_PASSWORD}\" ping | grep PONG"]
       interval: 10s
@@ -110,8 +111,8 @@ services:
     build:
       context: ./infrastructure/docker/mediamtx
       dockerfile: Dockerfile
-    image: tiknp-mediamtx:1.21.3-foundation
-    container_name: tiknp-prod-mediamtx
+    image: avyra-mediamtx:1.21.3-foundation
+    container_name: avyra-prod-mediamtx
     init: true
     restart: unless-stopped
     environment:
@@ -128,7 +129,7 @@ services:
       # API/metrics: localhost-only, never public.
       - "127.0.0.1:${MEDIAMTX_API_PORT:-9997}:9997/tcp"
       - "127.0.0.1:${MEDIAMTX_METRICS_PORT:-9998}:9998/tcp"
-    networks: [tiknp-network]
+    networks: [avyra-network]
     depends_on:
       backend: { condition: service_healthy }
       mediamtx-auth-proxy: { condition: service_started }
@@ -141,24 +142,25 @@ services:
   mediamtx-auth-proxy:
     # Required: MediaMTX auth hooks are proxied here -> backend on the private network.
     image: node:24-alpine
-    container_name: tiknp-prod-mediamtx-auth-proxy
+    container_name: avyra-prod-mediamtx-auth-proxy
     init: true
     restart: unless-stopped
-    command: ["node", "/etc/tiknp/auth-proxy.cjs"]
+    command: ["node", "/etc/avyra/auth-proxy.cjs"]
     environment:
       - MEDIAMTX_HOOK_SECRET=${MEDIAMTX_HOOK_SECRET:?required}
       - MEDIAMTX_AUTH_UPSTREAM_URL=http://backend:3001/api/v1/internal/live/mediamtx/auth
     volumes:
-      - ./infrastructure/docker/mediamtx/auth-proxy.cjs:/etc/tiknp/auth-proxy.cjs:ro
-    networks: [tiknp-network]
+      - ./infrastructure/docker/mediamtx/auth-proxy.cjs:/etc/avyra/auth-proxy.cjs:ro
+    networks: [avyra-network]
     depends_on:
       backend: { condition: service_healthy }
 
 networks:
-  tiknp-network:
+  avyra-network:
     driver: bridge
 
 volumes:
-  tiknp_postgres_data:
-  tiknp_redis_data:
+  AVYRA_postgres_data:
+  AVYRA_redis_data:
   mediamtx_recordings:
+

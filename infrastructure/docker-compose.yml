@@ -1,15 +1,15 @@
-﻿# TikNP LIVE infrastructure foundation (local/dev). Additive; does NOT replace root docker-compose.yml.
+﻿# AVYRA LIVE infrastructure foundation (local/dev). Additive; does NOT replace root docker-compose.yml.
 # Does not duplicate existing Postgres/Redis/MinIO services. See docs/live-mediamtx/19_LOCAL_STREAMING_SETUP.md.
 
-name: tiknp-live-infra
+name: AVYRA-live-infra
 
 services:
   backend:
     build:
       context: ..
       dockerfile: infrastructure/docker/backend/Dockerfile
-    image: tiknp-backend:infra-foundation
-    container_name: tiknp-live-backend
+    image: AVYRA-backend:infra-foundation
+    container_name: AVYRA-live-backend
     init: true
     restart: unless-stopped
     env_file:
@@ -19,14 +19,14 @@ services:
       PORT: 3001
       API_PREFIX: api/v1
       # Internal service URLs for integration when attached to existing data services/network.
-      DATABASE_URL: ${DATABASE_URL:-postgresql://tiknp:change-me@postgres:5432/tiknp}
+      DATABASE_URL: ${DATABASE_URL:-postgresql://AVYRA:change-me@postgres:5432/AVYRA}
       REDIS_HOST: ${REDIS_HOST:-redis}
       REDIS_PORT: ${REDIS_PORT:-6379}
       REDIS_PASSWORD: ${REDIS_PASSWORD:-change-me}
       CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:5173}
       STORAGE_ENDPOINT: ${STORAGE_ENDPOINT:-http://minio:9000}
       STORAGE_PUBLIC_ENDPOINT: ${STORAGE_PUBLIC_ENDPOINT:-http://localhost:9000}
-      STORAGE_BUCKET: ${STORAGE_BUCKET:-tiknp}
+      STORAGE_BUCKET: ${STORAGE_BUCKET:-AVYRA}
       STORAGE_ACCESS_KEY: ${STORAGE_ACCESS_KEY:-change-me}
       STORAGE_SECRET_KEY: ${STORAGE_SECRET_KEY:-change-me}
       STORAGE_REGION: ${STORAGE_REGION:-us-east-1}
@@ -68,8 +68,8 @@ services:
     build:
       context: ./docker/mediamtx
       dockerfile: Dockerfile
-    image: tiknp-mediamtx:1.21.3-foundation
-    container_name: tiknp-mediamtx
+    image: AVYRA-mediamtx:1.21.3-foundation
+    container_name: AVYRA-mediamtx
     init: true
     restart: unless-stopped
     environment:
@@ -107,15 +107,15 @@ services:
 
   mediamtx-auth-proxy:
     image: node:24-alpine
-    container_name: tiknp-live-mediamtx-auth-proxy
+    container_name: AVYRA-live-mediamtx-auth-proxy
     init: true
     restart: unless-stopped
-    command: ["node", "/etc/tiknp/auth-proxy.cjs"]
+    command: ["node", "/etc/AVYRA/auth-proxy.cjs"]
     environment:
       MEDIAMTX_HOOK_SECRET: ${MEDIAMTX_HOOK_SECRET:-}
       MEDIAMTX_AUTH_UPSTREAM_URL: http://backend:3001/api/v1/internal/live/mediamtx/auth
     volumes:
-      - ./docker/mediamtx/auth-proxy.cjs:/etc/tiknp/auth-proxy.cjs:ro
+      - ./docker/mediamtx/auth-proxy.cjs:/etc/AVYRA/auth-proxy.cjs:ro
     networks:
       - live-infra
     depends_on:
@@ -136,7 +136,7 @@ services:
   # Optional local coturn placeholder (profile). Requires correct networking/certs/credentials for real WebRTC.
   coturn:
     image: coturn/coturn:4.6.3-alpine
-    container_name: tiknp-coturn
+    container_name: AVYRA-coturn
     profiles: ["turn"]
     restart: unless-stopped
     command:
@@ -145,7 +145,7 @@ services:
       - "--listening-port=3478"
       - "--fingerprint"
       - "--lt-cred-mech"
-      - "--realm=${TURN_REALM:-tiknp.local}"
+      - "--realm=${TURN_REALM:-AVYRA.local}"
       - "--user=${TURN_USERNAME:-change-me}:${TURN_PASSWORD:-change-me}"
       - "--no-cli"
     ports:
@@ -159,8 +159,9 @@ services:
 networks:
   live-infra:
     driver: bridge
-    name: tiknp-live-infra
+    name: AVYRA-live-infra
 
 volumes:
   mediamtx_recordings:
-    name: tiknp_mediamtx_recordings
+    name: AVYRA_mediamtx_recordings
+

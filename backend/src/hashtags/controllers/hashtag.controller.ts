@@ -30,6 +30,12 @@ export class HashtagController {
    * Normalize a hashtag input (validate format).
    * Public endpoint to allow client-side validation before submission.
    */
+  @Get('trending')
+  async getTrending(@Query('limit') limit?: string) {
+    const data = await this.hashtagService.getTrending(limit ? parseInt(limit, 10) : 20)
+    return { success: true, message: 'Trending hashtags retrieved', data }
+  }
+
   @Get('normalize')
   async normalizeHashtag(
     @Query() dto: NormalizeHashtagDto,

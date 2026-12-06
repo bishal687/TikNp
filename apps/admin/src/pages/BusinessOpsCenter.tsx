@@ -1,4 +1,4 @@
-import { useState } from 'react'
+﻿import { useState } from 'react'
 import { BuildingIcon, FormWarningIcon, FormInfoIcon, FormChevronRightIcon, FormUsersIcon } from '../components/icons'
 
 const tabs = [
@@ -49,10 +49,10 @@ export default function BusinessOpsCenter() {
       <div className="rounded-2xl border border-[var(--ds-border)] bg-[var(--ds-surface)] p-6 space-y-4">
         <div className="flex items-center gap-2 text-[var(--ds-warning)]">
           <FormWarningIcon size={18} />
-          <h2 className="font-semibold">{active} — Backend capability required</h2>
+          <h2 className="font-semibold">{active} â€” Backend capability required</h2>
         </div>
         <p className="text-sm text-[var(--ds-text-muted)]">
-          TikNP currently runs as a frontend prototype without a connected business operations backend.
+          AVYRA currently runs as a frontend prototype without a connected business operations backend.
           This page intentionally does not simulate organizations, departments, or business records.
         </p>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -67,7 +67,7 @@ export default function BusinessOpsCenter() {
                 <div>
                   <p className="font-medium text-sm">{item.label}</p>
                   <p className="text-xs text-[var(--ds-text-muted)] mt-0.5">{item.desc}</p>
-                  <p className="text-xs text-[var(--ds-error)] mt-1">Unavailable — requires backend API</p>
+                  <p className="text-xs text-[var(--ds-error)] mt-1">Unavailable â€” requires backend API</p>
                 </div>
               </div>
             )

@@ -1,12 +1,57 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>TikNP Admin</title>
+    <title>AVYRA Admin</title>
+    <meta name="theme-color" content="#090612" />
+    <meta name="description" content="AVYRA operations console — creators, commerce, safety, and platform control." />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/logo-192x192.png" />
+    <style>
+      #avyra-admin-splash {
+        position: fixed;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 16px;
+        background: radial-gradient(circle at 50% 40%, #151827 0%, #0b0c10 65%);
+        z-index: 2147483647;
+        font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+        user-select: none;
+      }
+      #avyra-admin-splash img {
+        width: 88px;
+        height: 88px;
+        border-radius: 26%;
+        box-shadow: 0 0 42px rgba(242, 56, 104, 0.5), 0 0 80px rgba(139, 124, 255, 0.3);
+        animation: avyraAdminPulse 1.6s ease-in-out infinite;
+      }
+      #avyra-admin-splash .avyra-word { font-size: 26px; font-weight: 800; letter-spacing: 0.14em; color: #fff; }
+      #avyra-admin-splash .avyra-sub {
+        font-size: 10px;
+        font-weight: 600;
+        letter-spacing: 0.4em;
+        text-transform: uppercase;
+        color: rgba(255, 255, 255, 0.5);
+      }
+      @keyframes avyraAdminPulse {
+        0%, 100% { transform: scale(1); opacity: 1; }
+        50% { transform: scale(1.05); opacity: 0.88; }
+      }
+    </style>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <div id="avyra-admin-splash" role="status" aria-label="Loading AVYRA Admin">
+        <img src="/logo-192x192.png" alt="AVYRA" />
+        <div class="avyra-word">AVYRA</div>
+        <div class="avyra-sub">Admin Console</div>
+      </div>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
+

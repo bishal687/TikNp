@@ -31,6 +31,6 @@ export class BattleGiftDto {
   battleId?: string
 
   @IsOptional()
-  @IsIn(['a', 'b'])
-  battleSide?: 'a' | 'b'
+  @IsIn(['a', 'b', 'host', 'opponent'])
+  battleSide?: 'a' | 'b' | 'host' | 'opponent'
 }

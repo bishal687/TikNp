@@ -1,8 +1,8 @@
 ﻿apiVersion: v1
 kind: ConfigMap
 metadata:
-  name: tiknp-backend-config
-  namespace: tiknp
+  name: AVYRA-backend-config
+  namespace: AVYRA
   labels:
     app.kubernetes.io/name: backend
 data:
@@ -12,10 +12,10 @@ data:
   CORS_ORIGINS: "https://app.example.invalid"
   STORAGE_REGION: "us-east-1"
   MEDIAMTX_ENABLED: "true"
-  MEDIAMTX_API_URL: "http://tiknp-mediamtx-internal:9997"
-  MEDIAMTX_METRICS_URL: "http://tiknp-mediamtx-internal:9998/metrics"
+  MEDIAMTX_API_URL: "http://AVYRA-mediamtx-internal:9997"
+  MEDIAMTX_METRICS_URL: "http://AVYRA-mediamtx-internal:9998/metrics"
   MEDIAMTX_EXTERNAL_AUTH_ENABLED: "true"
-  MEDIAMTX_EXTERNAL_AUTH_URL: "http://tiknp-backend:3001/api/v1/internal/live/mediamtx/auth"
+  MEDIAMTX_EXTERNAL_AUTH_URL: "http://AVYRA-backend:3001/api/v1/internal/live/mediamtx/auth"
   MEDIAMTX_PUBLIC_WEBRTC_BASE_URL: "https://webrtc.example.invalid"
   MEDIAMTX_PUBLIC_HLS_BASE_URL: "https://hls.example.invalid"
   MEDIAMTX_PUBLISH_BASE_URL: "https://webrtc.example.invalid"
@@ -25,8 +25,8 @@ data:
 apiVersion: v1
 kind: ConfigMap
 metadata:
-  name: tiknp-mediamtx-config
-  namespace: tiknp
+  name: AVYRA-mediamtx-config
+  namespace: AVYRA
   labels:
     app.kubernetes.io/name: mediamtx
 data:
@@ -87,13 +87,13 @@ data:
         --header "Content-Type: application/x-www-form-urlencoded"
         --header "x-mediamtx-hook-secret: $MEDIAMTX_HOOK_SECRET"
         --data "action=online" --data-urlencode "path=$MTX_PATH"
-        "http://tiknp-backend:3001/api/v1/internal/live/mediamtx/publish"
+        "http://AVYRA-backend:3001/api/v1/internal/live/mediamtx/publish"
       runOnOffline: >-
         curl --fail --silent --show-error --max-time 5 --request POST
         --header "Content-Type: application/x-www-form-urlencoded"
         --header "x-mediamtx-hook-secret: $MEDIAMTX_HOOK_SECRET"
         --data "action=offline" --data-urlencode "path=$MTX_PATH"
-        "http://tiknp-backend:3001/api/v1/internal/live/mediamtx/publish"
+        "http://AVYRA-backend:3001/api/v1/internal/live/mediamtx/publish"
 
     paths:
       "~^live/.+$":
@@ -103,8 +103,8 @@ data:
 apiVersion: v1
 kind: ConfigMap
 metadata:
-  name: tiknp-mediamtx-auth-proxy
-  namespace: tiknp
+  name: AVYRA-mediamtx-auth-proxy
+  namespace: AVYRA
   labels:
     app.kubernetes.io/name: mediamtx
 data:
@@ -226,3 +226,4 @@ data:
     server.listen(3002, '127.0.0.1', () => {
       console.log('MediaMTX auth relay listening on loopback')
     })
+

@@ -1,5 +1,5 @@
 {
-  "name": "tiknp",
+  "name": "avyra",
   "private": true,
   "version": "0.0.0",
   "workspaces": [
@@ -8,6 +8,8 @@
   ],
   "scripts": {
     "dev:user": "npm run dev --workspace apps/user",
+    "dev:user:api": "npm run server:dev --workspace apps/user",
+    "dev:user:all": "concurrently \"npm run dev:user\" \"npm run dev:user:api\"",
     "dev:admin": "npm run dev --workspace apps/admin",
     "dev": "concurrently \"npm run dev:user\" \"npm run dev:admin\"",
     "build:user": "npm run build --workspace apps/user",
@@ -19,3 +21,4 @@
     "concurrently": "^9.2.5"
   }
 }
+

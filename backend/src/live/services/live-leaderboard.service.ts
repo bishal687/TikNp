@@ -81,10 +81,33 @@ export class LiveLeaderboardService {
 
   async sessionSummary(sessionPublicId: string) {
     const session = await this.sessionOr404(sessionPublicId)
-    const row = await this.sends.createQueryBuilder('gs')
-      .select('COUNT(gs.id)', 'totalSends').addSelect('COALESCE(SUM(gs.coin_amount),0)', 'totalCoins').addSelect('COUNT(DISTINCT gs.sender_id)', 'uniqueGifters')
-      .where('gs.session_id = :sid', { sid: Number(session.id) }).getRawOne()
-    return { sessionId: session.public_id, totalSends: Number(row?.totalSends ?? 0), totalCoins: Number(row?.totalCoins ?? 0), uniqueGifters: Number(row?.uniqueGifters ?? 0) }
+    const [row, topRows] = await Promise.all([
+      this.sends.createQueryBuilder('gs')
+        .select('COUNT(gs.id)', 'totalSends').addSelect('COALESCE(SUM(gs.coin_amount),0)', 'totalCoins').addSelect('COUNT(DISTINCT gs.sender_id)', 'uniqueGifters')
+        .where('gs.session_id = :sid', { sid: Number(session.id) }).getRawOne(),
+      this.base(Number(session.id)).limit(10).getRawMany(),
+    ])
+    const items = topRows.map((r: any, i: number) => ({
+      rank: i + 1,
+      senderId: r.senderPublicId,
+      username: r.username ?? 'user',
+      displayName: r.username ?? 'user',
+      avatarUrl: r.avatarKey ?? null,
+      giftCount: Number(r.giftCount),
+      totalCoins: Number(r.totalCoins),
+      coinsContributed: Number(r.totalCoins),
+      lastGiftAt: r.lastGiftAt,
+    }))
+    return {
+      sessionId: session.public_id,
+      totalSends: Number(row?.totalSends ?? 0),
+      totalCoins: Number(row?.totalCoins ?? 0),
+      uniqueGifters: Number(row?.uniqueGifters ?? 0),
+      // Frontend supporter panels read items/topSupporters from this endpoint.
+      items,
+      topSupporters: items,
+      leaderboard: { items, page: 1, limit: 10, total: items.length },
+    }
   }
 
   /** Lightweight invalidation signal after committed gift — clients refetch. */

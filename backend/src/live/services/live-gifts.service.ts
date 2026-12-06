@@ -36,7 +36,7 @@ export class LiveGiftsService {
     @Optional() private readonly giftGoals?: LiveGiftGoalsService,
   ) {}
 
-  async sendGift(sessionPublicId: string, senderUserId: number, giftPublicId: string, idempotencyKey?: string, battle?: { battleId?: string; battleSide?: 'a' | 'b' }) {
+  async sendGift(sessionPublicId: string, senderUserId: number, giftPublicId: string, idempotencyKey?: string, battle?: { battleId?: string; battleSide?: 'a' | 'b' | 'host' | 'opponent' }) {
     const session = await this.sessionRepo.findOne({ where: { public_id: sessionPublicId } })
     if (!session) throw new NotFoundException('Live session not found')
     if (!GIFTABLE_STATUSES.includes(session.status as LiveSessionStatus)) {

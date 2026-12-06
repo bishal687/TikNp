@@ -33,7 +33,10 @@ export class FollowsService {
     @Optional() private readonly interestService?: InterestService,
   ) {}
 
-  async follow(followerId: number, targetPublicId: string): Promise<{ status: string }> {
+  async follow(
+    followerId: number,
+    targetPublicId: string,
+  ): Promise<{ status: string; followersCount: number }> {
     const targetUser = await this.userRepository.findOne({
       where: { public_id: targetPublicId, deleted_at: IsNull() },
     })
@@ -62,7 +65,7 @@ export class FollowsService {
     })
     if (existingFollow) {
       if (existingFollow.status === FollowStatus.ACCEPTED || existingFollow.status === FollowStatus.PENDING) {
-        return { status: existingFollow.status }
+        return { status: existingFollow.status, followersCount: await this.countFollowers(targetUser.id) }
       }
       throw new ForbiddenException('Cannot follow this user')
     }
@@ -95,10 +98,10 @@ export class FollowsService {
         where: { follower_id: followerId, following_id: targetUser.id },
       })
       if (!concurrent) throw err
-      return { status: concurrent.status }
+      return { status: concurrent.status, followersCount: await this.countFollowers(targetUser.id) }
     }
 
-    if (!created) return { status: follow.status }
+    if (!created) return { status: follow.status, followersCount: await this.countFollowers(targetUser.id) }
 
     const notificationType = follow.status === FollowStatus.PENDING
       ? NotificationType.FOLLOW_REQUEST
@@ -120,7 +123,13 @@ export class FollowsService {
     this.logger.log(
       `User ${followerId} followed ${targetUser.id} (status: ${follow.status})`,
     )
-    return { status: follow.status }
+    return { status: follow.status, followersCount: await this.countFollowers(targetUser.id) }
+  }
+
+  private countFollowers(userId: number): Promise<number> {
+    return this.followRepository.count({
+      where: { following_id: userId, status: FollowStatus.ACCEPTED },
+    })
   }
 
   async unfollow(followerId: number, targetPublicId: string): Promise<{ status: string }> {

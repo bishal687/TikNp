@@ -1,8 +1,8 @@
-async function runTest(runNumber) {
+﻿async function runTest(runNumber) {
   console.log(`=== TEST RUN ${runNumber} ===`);
   const { spawn } = require('child_process');
   return new Promise((resolve) => {
-    const proc = spawn('node', ['run-stage3.mjs'], { cwd: 'C:\\Users\\Bishal\\OneDrive\\Desktop\\Projects\\TikNP\\tools\\stage2-2-harness' });
+    const proc = spawn('node', ['run-stage3.mjs'], { cwd: 'C:\\Users\\Bishal\\OneDrive\\Desktop\\Projects\\AVYRA\\tools\\stage2-2-harness' });
     let output = '';
     proc.stdout.on('data', d => { output += d.toString(); });
     proc.stderr.on('data', d => { output += d.toString(); });

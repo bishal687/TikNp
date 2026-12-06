@@ -1,4 +1,4 @@
-import { Injectable, BadRequestException, ServiceUnavailableException } from '@nestjs/common'
+﻿import { Injectable, BadRequestException, ServiceUnavailableException } from '@nestjs/common'
 import { ConfigService } from '@nestjs/config'
 
 @Injectable()
@@ -26,8 +26,8 @@ export class KhaltiService {
       purchase_order_id: params.purchaseOrderId,
       purchase_order_name: params.orderName,
       customer_info: {
-        name: params.customerName ?? 'TikNP User',
-        email: params.customerEmail ?? 'user@tiknp.com',
+        name: params.customerName ?? 'AVYRA User',
+        email: params.customerEmail ?? 'user@AVYRA.com',
         phone: params.customerPhone ?? '9800000000',
       },
     }
@@ -94,3 +94,4 @@ export class KhaltiService {
     return { ok: true, transactionId: data.transaction_id, pidx: data.pidx }
   }
 }
+
