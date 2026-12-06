@@ -1,4 +1,4 @@
-﻿import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Bookmark,
   ChevronDown,
@@ -65,6 +65,7 @@ import {
   WhySeeingThisModal,
 } from '../components/SafetyWellbeingAndEconomySuite';
 import { ShortFeedPkBattleCard } from '../components/ShortFeedPkBattleCard';
+import { recordVideoWatch } from '../services/watchHistory';
 
 export const FeedScreen: React.FC<{
   onNavigate: (route: AppRoute) => void;
@@ -229,6 +230,12 @@ export const FeedScreen: React.FC<{
     () => feedSlides.findIndex((sl) => sl.kind === 'pk'),
     [feedSlides]
   );
+
+  useEffect(() => {
+    if (currentSlide?.kind === 'video') {
+      recordVideoWatch(currentSlide.post);
+    }
+  }, [currentSlide]);
 
   const liveActiveCount = useMemo(
     () => state.liveSessions.filter((s) => !s.isScheduled).length,
@@ -507,7 +514,7 @@ export const FeedScreen: React.FC<{
               <div className="h-8 w-32 rounded-full skeleton-3d" />
             </div>
             <div className="my-auto mx-auto w-56 h-56 rounded-3xl skeleton-3d flex items-center justify-center">
-              <AVYRAPlayLogo size={72} className="animate-pulse" />
+              <AVYRAPlayLogo size={72} />
             </div>
             <div className="flex items-end justify-between pb-4 gap-4">
               <div className="flex-1 space-y-2.5">
@@ -683,7 +690,7 @@ export const FeedScreen: React.FC<{
                   )}
                   {duetMeta && (
                     <div className="absolute top-[64px] right-3 z-[var(--z-fx)] px-2.5 py-1 rounded-full feed-glass-pill border-[#B388FF]/55 text-[#E9D5FF] text-[10px] font-bold feed-text-shadow">
-                      {t.duetModeLabel} Â· @{duetMeta.sourceCreatorUsername}
+                      {t.duetModeLabel} · @{duetMeta.sourceCreatorUsername}
                     </div>
                   )}
 
@@ -897,7 +904,7 @@ export const FeedScreen: React.FC<{
                       >
                         <Music size={13} className="text-[#25F4EE] shrink-0" />
                         <span className="truncate">
-                          {post.soundTitle} â€” {post.soundArtist}
+                          {post.soundTitle} — {post.soundArtist}
                         </span>
                       </button>
 
@@ -925,7 +932,7 @@ export const FeedScreen: React.FC<{
                             className="shrink-0 inline-flex items-center gap-1 min-h-[40px] px-3.5 py-1.5 rounded-full feed-glass-pill-gold text-xs font-bold text-[#FFD166] feed-text-shadow active:scale-95 transition-all cursor-pointer"
                           >
                             <span>{quickGift.emoji}</span>
-                            <span className="font-mono-num">{quickGift.coinCost}ðŸª™</span>
+                            <span className="font-mono-num">{quickGift.coinCost}🪙</span>
                           </button>
                         );
                       })()}
@@ -1045,7 +1052,7 @@ export const FeedScreen: React.FC<{
                       {nextPost.caption}
                     </div>
                     <div className="text-[11px] text-[var(--text-secondary)] truncate">
-                      @{nextPost.creatorUsername} Â· {nextPost.soundTitle}
+                      @{nextPost.creatorUsername} · {nextPost.soundTitle}
                     </div>
                   </div>
                   <span className="w-8 h-8 rounded-full bg-[var(--bg-primary)] border border-[var(--border-color)] group-hover:border-[#25F4EE] flex items-center justify-center text-[#25F4EE] shrink-0">
@@ -1128,7 +1135,7 @@ export const FeedScreen: React.FC<{
             className="w-full sm:max-w-sm rounded-t-3xl sm:rounded-3xl lg-frosted p-4 space-y-2 gift-pop-3d"
           >
             <div className="text-xs font-extrabold text-[var(--text-secondary)] px-2 pb-1 truncate">
-              @{actionsPost.creatorUsername} Â· {actionsPost.caption}
+              @{actionsPost.creatorUsername} · {actionsPost.caption}
             </div>
 
             <button

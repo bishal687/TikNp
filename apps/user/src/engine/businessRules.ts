@@ -1,4 +1,4 @@
-﻿/**
+/**
  * Centralized, pure, deterministic business rules & policy helpers for AVYRA.
  * Never invents unapproved fees, taxes, or payout deductions.
  */
@@ -6,9 +6,10 @@
 import { PK_RULES } from './AVYRAAlgorithms';
 
 export const COIN_PURCHASE_PLATFORM_FEE_RATIO = 0.1;
-export const SHORT_FEED_DEFAULT_MAX_COINS = 99;
-export const SHORT_FEED_EXTENDED_FOLLOWER_THRESHOLD = 100_000; // Must strictly exceed (> 100,000)
-export const SHORT_FEED_EXTENDED_MAX_COINS = 500;
+export const SHORT_FEED_DEFAULT_MAX_COINS = 99; // Strictly under 100 coins (< 100) for all creators
+export const SHORT_FEED_MAX_COINS_EXCLUSIVE_BOUND = 100;
+export const SHORT_FEED_EXTENDED_FOLLOWER_THRESHOLD = 100_000;
+export const SHORT_FEED_EXTENDED_MAX_COINS = 99;
 export const LIVE_ACCESS_FOLLOWER_THRESHOLD = 1_000; // Must strictly exceed (> 1,000)
 export const CREATOR_MIN_WITHDRAWAL_COINS = 2_000;
 
@@ -112,10 +113,9 @@ export interface ShortFeedGiftEligibility {
 }
 
 /**
- * Approved Short Feed Gift Rule:
- * - Default Short Feed gift range: 1 to 99 coins.
- * - Creators with MORE than 100,000 followers (> 100,000, i.e., >= 100,001) unlock up to 500 coins on Short Feed.
- * - Gifts > 500 coins remain LIVE-exclusive.
+ * Short Feed Gift Rule:
+ * - Short Feed allows ONLY gifts strictly under 100 coins (1–99 coins) for ALL creators.
+ * - All gifts 100 coins and above are unlocked exclusively in LIVE rooms (where ALL gifts are available).
  */
 export function getShortFeedGiftEligibility(
   recipientFollowersCount: number
@@ -124,21 +124,15 @@ export function getShortFeedGiftEligibility(
     Number.isFinite(recipientFollowersCount) && recipientFollowersCount > 0
       ? Math.floor(recipientFollowersCount)
       : 0;
-  const extendedUnlocked = safeFollowers > SHORT_FEED_EXTENDED_FOLLOWER_THRESHOLD;
-  const maxAllowedCoins = extendedUnlocked
-    ? SHORT_FEED_EXTENDED_MAX_COINS
-    : SHORT_FEED_DEFAULT_MAX_COINS;
 
   return {
     recipientFollowersCount: safeFollowers,
     defaultMaxCoins: SHORT_FEED_DEFAULT_MAX_COINS,
-    extendedUnlocked,
-    maxAllowedCoins,
-    liveExclusiveMinCoins: SHORT_FEED_EXTENDED_MAX_COINS + 1,
-    requiredFollowersForExtended: SHORT_FEED_EXTENDED_FOLLOWER_THRESHOLD + 1,
-    followersRemaining: extendedUnlocked
-      ? 0
-      : SHORT_FEED_EXTENDED_FOLLOWER_THRESHOLD + 1 - safeFollowers,
+    extendedUnlocked: false,
+    maxAllowedCoins: SHORT_FEED_DEFAULT_MAX_COINS,
+    liveExclusiveMinCoins: SHORT_FEED_MAX_COINS_EXCLUSIVE_BOUND,
+    requiredFollowersForExtended: 0,
+    followersRemaining: 0,
   };
 }
 
@@ -150,13 +144,13 @@ export interface GiftSurfaceCheckResult {
 
 /**
  * Evaluates whether a specific gift coin value can be sent on Short Feed vs LIVE.
- * - LIVE: all enabled gifts (>= 1 coin) allowed without Short Feed 500-coin cap.
- * - Short Feed: 1â€“99 always allowed; 100â€“500 allowed ONLY if recipientFollowersCount > 100,000; > 500 never allowed.
+ * - LIVE: ALL enabled gifts (>= 1 coin, both <100 and 100+ luxury animations) are unlocked.
+ * - Short Feed: ONLY gifts strictly under 100 coins (1–99 coins) are allowed for all creators.
  */
 export function isGiftEligibleForSurface(
   giftCoinCost: number,
   surface: 'short_feed' | 'live',
-  recipientFollowersCount: number
+  _recipientFollowersCount = 0
 ): GiftSurfaceCheckResult {
   if (!Number.isFinite(giftCoinCost) || giftCoinCost < 1) {
     return { allowed: false, reason: 'Invalid gift cost.' };
@@ -166,21 +160,11 @@ export function isGiftEligibleForSurface(
     return { allowed: true };
   }
 
-  const eligibility = getShortFeedGiftEligibility(recipientFollowersCount);
-
-  if (giftCoinCost > SHORT_FEED_EXTENDED_MAX_COINS) {
+  if (giftCoinCost >= SHORT_FEED_MAX_COINS_EXCLUSIVE_BOUND) {
     return {
       allowed: false,
       badgeText: 'LIVE Only',
-      reason: `Gifts above ${SHORT_FEED_EXTENDED_MAX_COINS} coins are exclusive to LIVE rooms.`,
-    };
-  }
-
-  if (giftCoinCost > eligibility.maxAllowedCoins) {
-    return {
-      allowed: false,
-      badgeText: '>100K Unlock',
-      reason: `Gifts between 100â€“500 coins unlock on Short Feed when creator exceeds 100,000 followers.`,
+      reason: 'Short Feed only shows gifts under 100 coins. Send 100+ coin stage gifts inside LIVE rooms!',
     };
   }
 
@@ -263,16 +247,16 @@ const MILESTONE_BANDS: Array<{
   {
     id: 'new_creator',
     name: 'New Creator',
-    rangeLabel: '0 â€“ 999',
+    rangeLabel: '0 – 999',
     min: 0,
     max: 999,
     accentHex: '#94A3B8',
-    perksSummary: 'Short Feed publishing, AI Studio tools & 1â€“99 coin gifts',
+    perksSummary: 'Short Feed publishing, AI Studio tools & 1–99 coin gifts',
   },
   {
     id: 'rising_creator',
     name: 'Rising Creator',
-    rangeLabel: '1,000 â€“ 9,999',
+    rangeLabel: '1,000 – 9,999',
     min: 1_000,
     max: 9_999,
     accentHex: '#25F4EE',
@@ -281,7 +265,7 @@ const MILESTONE_BANDS: Array<{
   {
     id: 'rising_star',
     name: 'Rising Star',
-    rangeLabel: '10,000 â€“ 49,999',
+    rangeLabel: '10,000 – 49,999',
     min: 10_000,
     max: 49_999,
     accentHex: '#B388FF',
@@ -290,7 +274,7 @@ const MILESTONE_BANDS: Array<{
   {
     id: 'elite_creator',
     name: 'Elite Creator',
-    rangeLabel: '50,000 â€“ 100,000',
+    rangeLabel: '50,000 – 100,000',
     min: 50_000,
     max: 100_000,
     accentHex: '#FFD166',
@@ -303,7 +287,7 @@ const MILESTONE_BANDS: Array<{
     min: 100_001,
     max: null,
     accentHex: '#F23868',
-    perksSummary: 'Unlocks Short Feed extended gifts up to 500 coins (>100K followers)',
+    perksSummary: 'Priority LIVE discovery, brand partnerships & custom PK arena showcase',
   },
 ];
 
@@ -345,7 +329,7 @@ export interface PolicyDisclosureSummary {
   coinPurchaseFeeRule: string;
   giftSplitBackendRule: string;
   withdrawalThresholdCoins: number;
-  twentyPercentRuleStatus: 'UNRESOLVED â€” PRODUCT DECISION REQUIRED';
+  twentyPercentRuleStatus: 'UNRESOLVED — PRODUCT DECISION REQUIRED';
   twentyPercentRuleNote: string;
 }
 
@@ -361,7 +345,7 @@ export function getCommissionAndWithdrawalPolicyDisclosure(): PolicyDisclosureSu
       'Coin purchases apply a transparent 10% platform service fee (e.g., NPR 1,000 = NPR 100 fee + NPR 900 coin value). Payment processor fees and taxes are shown separately.',
     giftSplitBackendRule: `Implemented backend gift settlement credits ${creatorPct}% to creators (${platformPct}% platform split for gifts >1 coin; 1-coin gifts credit 1 coin).`,
     withdrawalThresholdCoins: CREATOR_MIN_WITHDRAWAL_COINS,
-    twentyPercentRuleStatus: 'UNRESOLVED â€” PRODUCT DECISION REQUIRED',
+    twentyPercentRuleStatus: 'UNRESOLVED — PRODUCT DECISION REQUIRED',
     twentyPercentRuleNote:
       'No 20% withdrawal commission, fee, or tax rule is active or approved in this build. Only approved rates are applied; payout request submission remains gated until final finance confirmation.',
   };

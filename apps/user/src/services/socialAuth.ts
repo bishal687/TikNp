@@ -32,7 +32,7 @@ function loadScript(id: string, src: string): Promise<void> {
 
 async function googleIdToken(): Promise<string> {
   if (!GOOGLE_CLIENT_ID) {
-    throw new Error('Google sign-in is not configured. Set VITE_GOOGLE_CLIENT_ID for the web app.');
+    throw new Error('Google sign-in is unavailable without OAuth configuration. Please sign in with email and password above.');
   }
   await loadScript('google-gsi', 'https://accounts.google.com/gsi/client');
   const google = window.google;
@@ -66,7 +66,7 @@ async function googleIdToken(): Promise<string> {
 
 async function facebookAccessToken(): Promise<string> {
   if (!FACEBOOK_APP_ID) {
-    throw new Error('Facebook sign-in is not configured. Set VITE_FACEBOOK_APP_ID for the web app.');
+    throw new Error('Facebook sign-in is unavailable without OAuth configuration. Please sign in with email and password above.');
   }
   await loadScript('facebook-jssdk', 'https://connect.facebook.net/en_US/sdk.js');
   const FB = window.FB;

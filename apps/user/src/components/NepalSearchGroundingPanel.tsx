@@ -1,4 +1,4 @@
-﻿import React from 'react';
+import React from 'react';
 import {
   AlertCircle,
   CalendarDays,
@@ -52,8 +52,8 @@ function FormattedGroundingText({ text }: { text: string }) {
           );
         }
 
-        if (line.startsWith('- ') || line.startsWith('* ') || line.startsWith('â€¢ ')) {
-          const content = line.replace(/^[-*â€¢]\s+/, '');
+        if (line.startsWith('- ') || line.startsWith('* ') || line.startsWith('• ')) {
+          const content = line.replace(/^[-*•]\s+/, '');
           return (
             <div key={idx} className="flex items-start gap-2 pl-1">
               <span className="mt-1.5 w-1.5 h-1.5 rounded-full bg-[#25F4EE] shrink-0" />
@@ -133,7 +133,7 @@ export const VoiceSearchListeningBar: React.FC<{
           <div
             className={`w-10 h-10 rounded-2xl flex items-center justify-center shrink-0 ${
               status === 'listening'
-                ? 'bg-[#F23868] text-white shadow-[0_0_16px_rgba(242,56,104,0.55)] animate-pulse'
+                ? 'bg-[#F23868] text-white shadow-[0_0_16px_rgba(242,56,104,0.55)] ring-4 ring-[#F23868]/30'
                 : status === 'transcribing'
                   ? 'bg-[#25F4EE]/20 text-[#25F4EE] border border-[#25F4EE]/40'
                   : 'bg-[#EF4444]/15 text-[#EF4444] border border-[#EF4444]/40'
@@ -213,7 +213,7 @@ export const VoiceSearchListeningBar: React.FC<{
           {(
             [
               { id: 'auto', label: t.discoverVoiceLangAuto },
-              { id: 'ne-NP', label: 'à¤¨à¥‡à¤ªà¤¾à¤²à¥€' },
+              { id: 'ne-NP', label: 'नेपाली' },
               { id: 'en-NP', label: 'English' },
             ] as const
           ).map((opt) => (

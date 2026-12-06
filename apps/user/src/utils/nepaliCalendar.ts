@@ -1,4 +1,4 @@
-﻿import type { I18nLocale } from '../i18n/I18nContext';
+import type { I18nLocale } from '../i18n/I18nContext';
 import type { NepaliFolkBeatId } from '../services/AVYRAEffects';
 import type { VideoPost } from '../types/AVYRA';
 
@@ -29,18 +29,18 @@ const BS_MONTHS_EN = [
 ] as const;
 
 const BS_MONTHS_NE = [
-  'à¤µà¥ˆà¤¶à¤¾à¤–',
-  'à¤œà¥‡à¤ ',
-  'à¤…à¤¸à¤¾à¤°',
-  'à¤¸à¤¾à¤‰à¤¨',
-  'à¤­à¤¦à¥Œ',
-  'à¤…à¤¸à¥‹à¤œ',
-  'à¤•à¤¾à¤¤à¥à¤¤à¤¿à¤•',
-  'à¤®à¤‚à¤¸à¤¿à¤°',
-  'à¤ªà¥à¤¸',
-  'à¤®à¤¾à¤˜',
-  'à¤«à¤¾à¤—à¥à¤¨',
-  'à¤šà¥ˆà¤¤',
+  'वैशाख',
+  'जेठ',
+  'असार',
+  'साउन',
+  'भदौ',
+  'असोज',
+  'कात्तिक',
+  'मंसिर',
+  'पुस',
+  'माघ',
+  'फागुन',
+  'चैत',
 ] as const;
 
 const WEEKDAYS_EN = [
@@ -54,13 +54,13 @@ const WEEKDAYS_EN = [
 ] as const;
 
 const WEEKDAYS_NE = [
-  'à¤†à¤‡à¤¤à¤¬à¤¾à¤°',
-  'à¤¸à¥‹à¤®à¤¬à¤¾à¤°',
-  'à¤®à¤™à¥à¤—à¤²à¤¬à¤¾à¤°',
-  'à¤¬à¥à¤§à¤¬à¤¾à¤°',
-  'à¤¬à¤¿à¤¹à¥€à¤¬à¤¾à¤°',
-  'à¤¶à¥à¤•à¥à¤°à¤¬à¤¾à¤°',
-  'à¤¶à¤¨à¤¿à¤¬à¤¾à¤°',
+  'आइतबार',
+  'सोमबार',
+  'मङ्गलबार',
+  'बुधबार',
+  'बिहीबार',
+  'शुक्रबार',
+  'शनिबार',
 ] as const;
 
 // Accurate Bikram Sambat month lengths (2075 BS - 2092 BS), anchored at 2075 Baisakh 1 = 2018-04-14
@@ -85,7 +85,7 @@ const BS_MONTH_DAYS: Record<number, readonly number[]> = {
   2092: [31, 32, 31, 32, 31, 30, 30, 30, 29, 30, 29, 31],
 };
 
-const NEPALI_DIGITS = ['à¥¦', 'à¥§', 'à¥¨', 'à¥©', 'à¥ª', 'à¥«', 'à¥¬', 'à¥­', 'à¥®', 'à¥¯'] as const;
+const NEPALI_DIGITS = ['०', '१', '२', '३', '४', '५', '६', '७', '८', '९'] as const;
 
 export function toNepaliDigits(value: string | number): string {
   return String(value).replace(/\d/g, (digit) => NEPALI_DIGITS[Number(digit)] ?? digit);
@@ -132,9 +132,9 @@ export function convertAdToBs(date: Date = new Date()): BikramSambatDate {
     day: bsDay,
     weekdayIndex,
     monthNameEn: BS_MONTHS_EN[bsMonth] ?? 'Baisakh',
-    monthNameNe: BS_MONTHS_NE[bsMonth] ?? 'à¤µà¥ˆà¤¶à¤¾à¤–',
+    monthNameNe: BS_MONTHS_NE[bsMonth] ?? 'वैशाख',
     weekdayEn: WEEKDAYS_EN[weekdayIndex] ?? 'Aitabar',
-    weekdayNe: WEEKDAYS_NE[weekdayIndex] ?? 'à¤†à¤‡à¤¤à¤¬à¤¾à¤°',
+    weekdayNe: WEEKDAYS_NE[weekdayIndex] ?? 'आइतबार',
   };
 }
 
@@ -144,9 +144,9 @@ export function formatBikramSambatDate(
 ): string {
   const bs = convertAdToBs(date);
   if (locale === 'en') {
-    return `${bs.day} ${bs.monthNameEn} ${bs.year} BS Â· ${bs.weekdayEn}`;
+    return `${bs.day} ${bs.monthNameEn} ${bs.year} BS · ${bs.weekdayEn}`;
   }
-  return `${toNepaliDigits(bs.day)} ${bs.monthNameNe} ${toNepaliDigits(bs.year)} à¤µà¤¿.à¤¸à¤‚. Â· ${bs.weekdayNe}`;
+  return `${toNepaliDigits(bs.day)} ${bs.monthNameNe} ${toNepaliDigits(bs.year)} वि.सं. · ${bs.weekdayNe}`;
 }
 
 export interface NepaliTimeContext {
@@ -165,35 +165,35 @@ export function getNepaliTimeContext(
   if (hour >= 5 && hour < 11) {
     return {
       slot: 'morning',
-      greeting: isNepaliFamily ? 'à¤¶à¥à¤­ à¤ªà¥à¤°à¤­à¤¾à¤¤' : 'Shubha Prabhat',
-      moodLabel: isNepaliFamily ? 'à¤¬à¤¿à¤¹à¤¾à¤¨à¥€ à¤¤à¤¾à¤œà¤¾ à¤°à¤¿à¤²à¥à¤¸' : 'Morning Himal Reels',
+      greeting: isNepaliFamily ? 'शुभ प्रभात' : 'Shubha Prabhat',
+      moodLabel: isNepaliFamily ? 'बिहानी ताजा रिल्स' : 'Morning Himal Reels',
     };
   }
   if (hour >= 11 && hour < 15) {
     return {
       slot: 'afternoon',
-      greeting: isNepaliFamily ? 'à¤¨à¤®à¤¸à¥à¤¤à¥‡ à¤¨à¥‡à¤ªà¤¾à¤²' : 'Namaste Nepal',
-      moodLabel: isNepaliFamily ? 'à¤¦à¤¿à¤‰à¤à¤¸à¥‹à¤•à¥‹ à¤Ÿà¥à¤°à¥‡à¤¨à¥à¤¡à¤¿à¤™' : 'Midday Trending',
+      greeting: isNepaliFamily ? 'नमस्ते नेपाल' : 'Namaste Nepal',
+      moodLabel: isNepaliFamily ? 'दिउँसोको ट्रेन्डिङ' : 'Midday Trending',
     };
   }
   if (hour >= 15 && hour < 18) {
     return {
       slot: 'chiya',
-      greeting: isNepaliFamily ? 'à¤šà¤¿à¤¯à¤¾ à¤—à¤« à¤¸à¤®à¤¯' : 'Chiya Time',
-      moodLabel: isNepaliFamily ? 'à¤–à¤¾à¤œà¤¾ à¤° à¤šà¤¿à¤¯à¤¾ à¤¬à¥à¤°à¥‡à¤•' : 'Afternoon Chiya Break',
+      greeting: isNepaliFamily ? 'चिया गफ समय' : 'Chiya Time',
+      moodLabel: isNepaliFamily ? 'खाजा र चिया ब्रेक' : 'Afternoon Chiya Break',
     };
   }
   if (hour >= 18 && hour < 22) {
     return {
       slot: 'evening',
-      greeting: isNepaliFamily ? 'à¤¶à¥à¤­ à¤¸à¤¾à¤à¤' : 'Shubha Sanjh',
-      moodLabel: isNepaliFamily ? 'à¤¸à¤¾à¤à¤à¤•à¥‹ à¤®à¤¹à¤«à¤¿à¤²' : 'Evening Mehfil',
+      greeting: isNepaliFamily ? 'शुभ साँझ' : 'Shubha Sanjh',
+      moodLabel: isNepaliFamily ? 'साँझको महफिल' : 'Evening Mehfil',
     };
   }
   return {
     slot: 'night',
-    greeting: isNepaliFamily ? 'à¤¶à¥à¤­ à¤°à¤¾à¤¤à¥à¤°à¤¿' : 'Shubha Ratri',
-    moodLabel: isNepaliFamily ? 'à¤°à¤¾à¤¤à¥à¤°à¤¿ à¤²à¥‹-à¤«à¤¾à¤ˆ à¤°à¤¿à¤²à¥à¤¸' : 'Late-Night Acoustic',
+    greeting: isNepaliFamily ? 'शुभ रात्रि' : 'Shubha Ratri',
+    moodLabel: isNepaliFamily ? 'रात्रि लो-फाई रिल्स' : 'Late-Night Acoustic',
   };
 }
 
@@ -215,47 +215,47 @@ export interface FeedRegionOption {
 }
 
 export const NEPAL_FEED_REGIONS: FeedRegionOption[] = [
-  { id: 'all', labelEn: 'All Nepal', labelNe: 'à¤¸à¤¾à¤°à¤¾ à¤¨à¥‡à¤ªà¤¾à¤²', keywords: [] },
+  { id: 'all', labelEn: 'All Nepal', labelNe: 'सारा नेपाल', keywords: [] },
   {
     id: 'bagmati',
-    labelEn: 'Bagmati Â· KTM',
-    labelNe: 'à¤¬à¤¾à¤—à¤®à¤¤à¥€ Â· à¤•à¤¾à¤ à¤®à¤¾à¤¡à¥Œà¤',
+    labelEn: 'Bagmati · KTM',
+    labelNe: 'बागमती · काठमाडौँ',
     keywords: ['kathmandu', 'ktm', 'patan', 'lalitpur', 'bhaktapur', 'thamel', 'chitwan', 'newari', 'momo', 'chiya'],
   },
   {
     id: 'gandaki',
-    labelEn: 'Gandaki Â· Pokhara',
-    labelNe: 'à¤—à¤£à¥à¤¡à¤•à¥€ Â· à¤ªà¥‹à¤–à¤°à¤¾',
+    labelEn: 'Gandaki · Pokhara',
+    labelNe: 'गण्डकी · पोखरा',
     keywords: ['pokhara', 'phewa', 'mustang', 'sarangkot', 'gandaki', 'manang', 'annapurna', 'gorkha', 'gurung', 'thakali'],
   },
   {
     id: 'koshi',
-    labelEn: 'Koshi Â· Ilam',
-    labelNe: 'à¤•à¥‹à¤¶à¥€ Â· à¤‡à¤²à¤¾à¤®',
+    labelEn: 'Koshi · Ilam',
+    labelNe: 'कोशी · इलाम',
     keywords: ['ilam', 'dharan', 'biratnagar', 'solukhumbu', 'everest', 'koshi', 'kirat', 'rai', 'limbu'],
   },
   {
     id: 'madhesh',
-    labelEn: 'Madhesh Â· Janakpur',
-    labelNe: 'à¤®à¤§à¥‡à¤¶ Â· à¤œà¤¨à¤•à¤ªà¥à¤°',
+    labelEn: 'Madhesh · Janakpur',
+    labelNe: 'मधेश · जनकपुर',
     keywords: ['janakpur', 'maithili', 'madhesh', 'birgunj', 'bhojpuri', 'mithila', 'chhath'],
   },
   {
     id: 'lumbini',
-    labelEn: 'Lumbini Â· Butwal',
-    labelNe: 'à¤²à¥à¤®à¥à¤¬à¤¿à¤¨à¥€ Â· à¤¬à¥à¤Ÿà¤µà¤²',
+    labelEn: 'Lumbini · Butwal',
+    labelNe: 'लुम्बिनी · बुटवल',
     keywords: ['lumbini', 'butwal', 'palpa', 'nepalgunj', 'tharu', 'bardiya', 'magar'],
   },
   {
     id: 'karnali',
-    labelEn: 'Karnali Â· Rara',
-    labelNe: 'à¤•à¤°à¥à¤£à¤¾à¤²à¥€ Â· à¤°à¤¾à¤°à¤¾',
+    labelEn: 'Karnali · Rara',
+    labelNe: 'कर्णाली · रारा',
     keywords: ['rara', 'karnali', 'jumla', 'dolpa', 'surkhet', 'trek', 'himal'],
   },
   {
     id: 'sudur',
     labelEn: 'Sudurpashchim',
-    labelNe: 'à¤¸à¥à¤¦à¥‚à¤°à¤ªà¤¶à¥à¤šà¤¿à¤®',
+    labelNe: 'सुदूरपश्चिम',
     keywords: ['dhangadhi', 'sudur', 'khaptad', 'baitadi', 'deuda', 'doteli'],
   },
 ];
@@ -280,10 +280,10 @@ export interface NepaliQuickReaction {
 }
 
 export const NEPALI_QUICK_REACTIONS: NepaliQuickReaction[] = [
-  { id: 'namaste', emoji: 'ðŸ™', labelEn: 'Namaste', labelNe: 'à¤¨à¤®à¤¸à¥à¤¤à¥‡' },
-  { id: 'kadak', emoji: 'ðŸ”¥', labelEn: 'Kadak', labelNe: 'à¤•à¤¡à¤•' },
-  { id: 'dammi', emoji: 'ðŸ”ï¸', labelEn: 'Dammi', labelNe: 'à¤¦à¤¾à¤®à¥€' },
-  { id: 'momo', emoji: 'ðŸ¥Ÿ', labelEn: 'Momo', labelNe: 'à¤®à¤ƒà¤®' },
+  { id: 'namaste', emoji: '🙏', labelEn: 'Namaste', labelNe: 'नमस्ते' },
+  { id: 'kadak', emoji: '🔥', labelEn: 'Kadak', labelNe: 'कडक' },
+  { id: 'dammi', emoji: '🏔️', labelEn: 'Dammi', labelNe: 'दामी' },
+  { id: 'momo', emoji: '🥟', labelEn: 'Momo', labelNe: 'मःम' },
 ];
 
 export interface NepaliFestiveEvent {
@@ -321,11 +321,11 @@ export const NEPALI_FESTIVE_EVENTS: NepaliFestiveEvent[] = [
     bsMonthIndex: 5, // Ashwin
     bsDay: 24,
     nameEn: 'Bada Dashain (Vijaya Dashami)',
-    nameNe: 'à¤¬à¤¡à¤¾à¤¦à¤¶à¥ˆà¤ (à¤µà¤¿à¤œà¤¯à¤¾à¤¦à¤¶à¤®à¥€)',
-    greetingEn: 'Shubha Dashain Â· Tika & Jamara',
-    greetingNe: 'à¤¶à¥à¤­ à¤µà¤¿à¤œà¤¯à¤¾à¤¦à¤¶à¤®à¥€ Â· à¤Ÿà¥€à¤•à¤¾ à¤° à¤œà¤®à¤°à¤¾',
+    nameNe: 'बडादशैँ (विजयादशमी)',
+    greetingEn: 'Shubha Dashain · Tika & Jamara',
+    greetingNe: 'शुभ विजयादशमी · टीका र जमरा',
     traditionEn: 'Elders bless families with red Tika & golden Jamara, bamboo Linge Ping swings, and Malashree tunes across Nepal.',
-    traditionNe: 'à¤®à¤¾à¤¨à¥à¤¯à¤œà¤¨à¤¬à¤¾à¤Ÿ à¤°à¤¾à¤¤à¥‹ à¤Ÿà¥€à¤•à¤¾ à¤° à¤œà¤®à¤°à¤¾à¤•à¥‹ à¤†à¤¶à¥€à¤°à¥à¤µà¤¾à¤¦, à¤²à¤¿à¤™à¥à¤—à¥‡ à¤ªà¤¿à¤™ à¤° à¤®à¤¾à¤²à¤¾à¤¶à¥à¤°à¥€ à¤§à¥à¤¨à¤•à¥‹ à¤ªà¤¾à¤µà¤¨ à¤‰à¤¤à¥à¤¸à¤µà¥¤',
+    traditionNe: 'मान्यजनबाट रातो टीका र जमराको आशीर्वाद, लिङ्गे पिङ र मालाश्री धुनको पावन उत्सव।',
     hashtag: '#DashainVibes',
     folkBeatId: 'panche_baja',
     recommendedGiftId: 'g_tika_jamara',
@@ -337,11 +337,11 @@ export const NEPALI_FESTIVE_EVENTS: NepaliFestiveEvent[] = [
     bsMonthIndex: 6, // Kartik
     bsDay: 14,
     nameEn: 'Tihar (Deepawali & Bhai Tika)',
-    nameNe: 'à¤¤à¤¿à¤¹à¤¾à¤° (à¤¦à¥€à¤ªà¤¾à¤µà¤²à¥€ à¤° à¤­à¤¾à¤‡à¤Ÿà¥€à¤•à¤¾)',
-    greetingEn: 'Shubha Tihar Â· Lights & Deusi-Bhailo',
-    greetingNe: 'à¤¶à¥à¤­ à¤¤à¤¿à¤¹à¤¾à¤° Â· à¤à¤¿à¤²à¤¿à¤®à¤¿à¤²à¥€ à¤° à¤¦à¥‡à¤‰à¤¸à¥€-à¤­à¥ˆà¤²à¥‹',
+    nameNe: 'तिहार (दीपावली र भाइटीका)',
+    greetingEn: 'Shubha Tihar · Lights & Deusi-Bhailo',
+    greetingNe: 'शुभ तिहार · झिलिमिली र देउसी-भैलो',
     traditionEn: 'Sayapatri & Makhamali garlands, clay diyo lamps, Sel Roti, and rhythmic Deusi-Bhailo groups lighting up every courtyard.',
-    traditionNe: 'à¤¸à¤¯à¤ªà¤¤à¥à¤°à¥€ à¤° à¤®à¤–à¤®à¤²à¥€ à¤®à¤¾à¤²à¤¾, à¤¦à¤¿à¤¯à¥‹ à¤¬à¤¤à¥à¤¤à¥€, à¤¸à¥‡à¤²à¤°à¥‹à¤Ÿà¥€ à¤° à¤¦à¥‡à¤‰à¤¸à¥€-à¤­à¥ˆà¤²à¥‹à¤•à¥‹ à¤°à¤®à¤¾à¤‡à¤²à¥‹ à¤ªà¤°à¥à¤µà¥¤',
+    traditionNe: 'सयपत्री र मखमली माला, दियो बत्ती, सेलरोटी र देउसी-भैलोको रमाइलो पर्व।',
     hashtag: '#TiharLights',
     folkBeatId: 'madal_jhyaure',
     recommendedGiftId: 'g_tihar_diyo',
@@ -353,11 +353,11 @@ export const NEPALI_FESTIVE_EVENTS: NepaliFestiveEvent[] = [
     bsMonthIndex: 9, // Magh
     bsDay: 1,
     nameEn: 'Maghe Sankranti / Maghi',
-    nameNe: 'à¤®à¤¾à¤˜à¥‡ à¤¸à¤‚à¤•à¥à¤°à¤¾à¤¨à¥à¤¤à¤¿ / à¤®à¤¾à¤˜à¥€',
+    nameNe: 'माघे संक्रान्ति / माघी',
     greetingEn: 'Happy Maghi & Winter Harvest',
-    greetingNe: 'à¤®à¤¾à¤˜à¥‡ à¤¸à¤‚à¤•à¥à¤°à¤¾à¤¨à¥à¤¤à¤¿ à¤¤à¤¥à¤¾ à¤®à¤¾à¤˜à¥€à¤•à¥‹ à¤¶à¥à¤­à¤•à¤¾à¤®à¤¨à¤¾',
+    greetingNe: 'माघे संक्रान्ति तथा माघीको शुभकामना',
     traditionEn: 'Ghee, chaku, sesame laddus, boiled tarul, and vibrant Tharu Maghi cultural dances celebrating the sun moving northward.',
-    traditionNe: 'à¤˜à¥à¤¯à¥‚-à¤šà¤¾à¤•à¥, à¤¤à¤¿à¤²à¤•à¥‹ à¤²à¤¡à¥à¤¡à¥, à¤¤à¤°à¥à¤² à¤° à¤¥à¤¾à¤°à¥‚ à¤¸à¤®à¥à¤¦à¤¾à¤¯à¤•à¥‹ à¤µà¤¿à¤¶à¥‡à¤· à¤®à¤¾à¤˜à¥€ à¤®à¤¹à¥‹à¤¤à¥à¤¸à¤µà¥¤',
+    traditionNe: 'घ्यू-चाकु, तिलको लड्डु, तरुल र थारू समुदायको विशेष माघी महोत्सव।',
     hashtag: '#MaghiNepal',
     folkBeatId: 'madal_khyali',
     recommendedGiftId: 'g_chiya',
@@ -369,11 +369,11 @@ export const NEPALI_FESTIVE_EVENTS: NepaliFestiveEvent[] = [
     bsMonthIndex: 10, // Falgun
     bsDay: 5,
     nameEn: 'Maha Shivaratri',
-    nameNe: 'à¤®à¤¹à¤¾à¤¶à¤¿à¤µà¤°à¤¾à¤¤à¥à¤°à¤¿',
-    greetingEn: 'Om Namah Shivaya Â· Pashupatinath',
-    greetingNe: 'à¥ à¤¨à¤®à¤ƒ à¤¶à¤¿à¤µà¤¾à¤¯ Â· à¤ªà¤¶à¥à¤ªà¤¤à¤¿à¤¨à¤¾à¤¥ à¤†à¤°à¤¾à¤§à¤¨à¤¾',
+    nameNe: 'महाशिवरात्रि',
+    greetingEn: 'Om Namah Shivaya · Pashupatinath',
+    greetingNe: 'ॐ नमः शिवाय · पशुपतिनाथ आराधना',
     traditionEn: 'Devotees gather at Pashupatinath temple with sacred bells, evening aarti by the Bagmati, and bonfires under the winter sky.',
-    traditionNe: 'à¤ªà¤¶à¥à¤ªà¤¤à¤¿à¤¨à¤¾à¤¥ à¤ªà¤°à¤¿à¤¸à¤°à¤®à¤¾ à¤¸à¤¨à¥à¤§à¥à¤¯à¤¾à¤•à¤¾à¤²à¥€à¤¨ à¤†à¤°à¤¤à¥€, à¤­à¤œà¤¨-à¤•à¥€à¤°à¥à¤¤à¤¨ à¤° à¤§à¥‚à¤¨à¥€à¤•à¥‹ à¤­à¤•à¥à¤¤à¤¿à¤®à¤¯ à¤‰à¤¤à¥à¤¸à¤µà¥¤',
+    traditionNe: 'पशुपतिनाथ परिसरमा सन्ध्याकालीन आरती, भजन-कीर्तन र धूनीको भक्तिमय उत्सव।',
     hashtag: '#PashupatiAarti',
     folkBeatId: 'dhime_newari',
     recommendedGiftId: 'g_damaru_trishul',
@@ -385,11 +385,11 @@ export const NEPALI_FESTIVE_EVENTS: NepaliFestiveEvent[] = [
     bsMonthIndex: 10, // Falgun
     bsDay: 20,
     nameEn: 'Fagu Purnima (Holi)',
-    nameNe: 'à¤«à¤¾à¤—à¥ à¤ªà¥‚à¤°à¥à¤£à¤¿à¤®à¤¾ (à¤¹à¥‹à¤²à¥€)',
-    greetingEn: 'Happy Holi Â· Colors of Basantapur',
-    greetingNe: 'à¤«à¤¾à¤—à¥ à¤ªà¥‚à¤°à¥à¤£à¤¿à¤®à¤¾ (à¤¹à¥‹à¤²à¥€) à¤•à¥‹ à¤°à¤™à¥à¤—à¥€à¤¨ à¤¶à¥à¤­à¤•à¤¾à¤®à¤¨à¤¾',
+    nameNe: 'फागु पूर्णिमा (होली)',
+    greetingEn: 'Happy Holi · Colors of Basantapur',
+    greetingNe: 'फागु पूर्णिमा (होली) को रङ्गीन शुभकामना',
     traditionEn: 'Vibrant abir colors, Chir pole ceremony at Basantapur Durbar Square, and joyful folk melodies across hills and Terai.',
-    traditionNe: 'à¤¬à¤¸à¤¨à¥à¤¤à¤ªà¥à¤°à¤•à¥‹ à¤šà¥€à¤° à¤‰à¤¤à¥à¤¸à¤µ, à¤…à¤¬à¤¿à¤° à¤° à¤¸à¤ªà¥à¤¤à¤°à¤™à¥à¤—à¥€ à¤–à¥à¤¸à¥€à¤•à¥‹ à¤µà¤¸à¤¨à¥à¤¤ à¤ªà¤°à¥à¤µà¥¤',
+    traditionNe: 'बसन्तपुरको चीर उत्सव, अबिर र सप्तरङ्गी खुसीको वसन्त पर्व।',
     hashtag: '#HoliKathmandu',
     folkBeatId: 'damphu_tamang',
     recommendedGiftId: 'g_holi_abir',
@@ -401,11 +401,11 @@ export const NEPALI_FESTIVE_EVENTS: NepaliFestiveEvent[] = [
     bsMonthIndex: 0, // Baisakh
     bsDay: 1,
     nameEn: 'Nepali New Year & Biska Jatra',
-    nameNe: 'à¤¨à¤¯à¤¾à¤ à¤µà¤°à¥à¤· à¤° à¤¬à¤¿à¤¸à¥à¤•à¤¾à¤ƒ à¤œà¤¾à¤¤à¥à¤°à¤¾',
+    nameNe: 'नयाँ वर्ष र बिस्काः जात्रा',
     greetingEn: 'Naya Barsha ko Shubhakamana',
-    greetingNe: 'à¤¨à¤¯à¤¾à¤ à¤µà¤°à¥à¤·à¤•à¥‹ à¤¹à¤¾à¤°à¥à¤¦à¤¿à¤• à¤®à¤™à¥à¤—à¤²à¤®à¤¯ à¤¶à¥à¤­à¤•à¤¾à¤®à¤¨à¤¾',
+    greetingNe: 'नयाँ वर्षको हार्दिक मङ्गलमय शुभकामना',
     traditionEn: 'Bisket Jatra chariots in Bhaktapur, Sindoor Jatra in Thimi, and fresh Bikram Sambat resolutions nationwide.',
-    traditionNe: 'à¤­à¤•à¥à¤¤à¤ªà¥à¤°à¤•à¥‹ à¤¬à¤¿à¤¸à¥à¤•à¤¾à¤ƒ à¤° à¤¥à¤¿à¤®à¥€à¤•à¥‹ à¤¸à¤¿à¤¨à¥à¤¦à¥‚à¤° à¤œà¤¾à¤¤à¥à¤°à¤¾à¤¸à¤¹à¤¿à¤¤ à¤µà¤¿à¤•à¥à¤°à¤® à¤¸à¤‚à¤µà¤¤à¥ à¤¨à¤µà¤µà¤°à¥à¤·à¤•à¥‹ à¤¸à¥à¤µà¤¾à¤—à¤¤à¥¤',
+    traditionNe: 'भक्तपुरको बिस्काः र थिमीको सिन्दूर जात्रासहित विक्रम संवत् नववर्षको स्वागत।',
     hashtag: '#NepaliNewYear',
     folkBeatId: 'dhime_newari',
     recommendedGiftId: 'g_palace',
@@ -417,11 +417,11 @@ export const NEPALI_FESTIVE_EVENTS: NepaliFestiveEvent[] = [
     bsMonthIndex: 4, // Bhadra
     bsDay: 18,
     nameEn: 'Haritalika Teej',
-    nameNe: 'à¤¹à¤°à¤¿à¤¤à¤¾à¤²à¤¿à¤•à¤¾ à¤¤à¥€à¤œ',
-    greetingEn: 'Shubha Teej Â· Red Sarees & Folk Song',
-    greetingNe: 'à¤¹à¤°à¤¿à¤¤à¤¾à¤²à¤¿à¤•à¤¾ à¤¤à¥€à¤œà¤•à¥‹ à¤¶à¥à¤­à¤•à¤¾à¤®à¤¨à¤¾',
+    nameNe: 'हरितालिका तीज',
+    greetingEn: 'Shubha Teej · Red Sarees & Folk Song',
+    greetingNe: 'हरितालिका तीजको शुभकामना',
     traditionEn: 'Dar feast gatherings, crimson and emerald sarees, and rhythmic Madal folk singing celebrating sisterhood and devotion.',
-    traditionNe: 'à¤¦à¤° à¤–à¤¾à¤¨à¥‡ à¤°à¤®à¤¾à¤‡à¤²à¥‹, à¤°à¤¾à¤¤à¥‹ à¤° à¤¹à¤°à¤¿à¤¯à¥‹ à¤ªà¤¹à¤¿à¤°à¤¨ à¤…à¤¨à¤¿ à¤¤à¥€à¤œà¤•à¤¾ à¤²à¥‹à¤• à¤­à¤¾à¤•à¤¾à¤®à¤¾ à¤¨à¤¾à¤šà¤—à¤¾à¤¨à¥¤',
+    traditionNe: 'दर खाने रमाइलो, रातो र हरियो पहिरन अनि तीजका लोक भाकामा नाचगान।',
     hashtag: '#TeejNepal',
     folkBeatId: 'madal_jhyaure',
     recommendedGiftId: 'g_teej_madal',
@@ -433,11 +433,11 @@ export const NEPALI_FESTIVE_EVENTS: NepaliFestiveEvent[] = [
     bsMonthIndex: 6, // Kartik
     bsDay: 20,
     nameEn: 'Chhath Parva',
-    nameNe: 'à¤›à¤  à¤ªà¤°à¥à¤µ',
-    greetingEn: 'Shubha Chhath Â· Surya Arghya',
-    greetingNe: 'à¤›à¤  à¤ªà¤°à¥à¤µà¤•à¥‹ à¤ªà¤¾à¤µà¤¨ à¤¶à¥à¤­à¤•à¤¾à¤®à¤¨à¤¾',
+    nameNe: 'छठ पर्व',
+    greetingEn: 'Shubha Chhath · Surya Arghya',
+    greetingNe: 'छठ पर्वको पावन शुभकामना',
     traditionEn: 'Devotees offer Arghya to the setting and rising sun along Janakpur Ganga Sagar and river ghats with Thekuwa & folk songs.',
-    traditionNe: 'à¤œà¤¨à¤•à¤ªà¥à¤°à¤•à¥‹ à¤—à¤™à¥à¤—à¤¾à¤¸à¤¾à¤—à¤° à¤° à¤¨à¤¦à¥€ à¤•à¤¿à¤¨à¤¾à¤°à¤®à¤¾ à¤ à¥‡à¤•à¥à¤µà¤¾, à¤•à¥‡à¤°à¤¾ à¤° à¤…à¤¸à¥à¤¤à¤¾à¤‰à¤à¤¦à¥‹-à¤‰à¤¦à¤¾à¤‰à¤à¤¦à¥‹ à¤¸à¥‚à¤°à¥à¤¯à¤²à¤¾à¤ˆ à¤…à¤°à¥à¤˜à¥à¤¯à¥¤',
+    traditionNe: 'जनकपुरको गङ्गासागर र नदी किनारमा ठेकुवा, केरा र अस्ताउँदो-उदाउँदो सूर्यलाई अर्घ्य।',
     hashtag: '#ChhathJanakpur',
     folkBeatId: 'madal_khyali',
     recommendedGiftId: 'g_chhath_arghya',
@@ -449,11 +449,11 @@ export const NEPALI_FESTIVE_EVENTS: NepaliFestiveEvent[] = [
     bsMonthIndex: 7, // Mangsir
     bsDay: 29,
     nameEn: 'Yomari Punhi & Udhauli',
-    nameNe: 'à¤¯à¥‹à¤®à¤°à¥€ à¤ªà¥à¤¨à¥à¤¹à¤¿ à¤° à¤‰à¤§à¥Œà¤²à¥€ à¤ªà¤°à¥à¤µ',
-    greetingEn: 'Shubha Yomari Punhi Â· Udhauli',
-    greetingNe: 'à¤¯à¥‹à¤®à¤°à¥€ à¤ªà¥à¤¨à¥à¤¹à¤¿ à¤¤à¤¥à¤¾ à¤‰à¤§à¥Œà¤²à¥€ à¤ªà¤°à¥à¤µà¤•à¥‹ à¤¶à¥à¤­à¤•à¤¾à¤®à¤¨à¤¾',
+    nameNe: 'योमरी पुन्हि र उधौली पर्व',
+    greetingEn: 'Shubha Yomari Punhi · Udhauli',
+    greetingNe: 'योमरी पुन्हि तथा उधौली पर्वको शुभकामना',
     traditionEn: 'Steamed rice-flour Yomari filled with chaku & sesame in Newa homes alongside Sakela Sili harvest dances by Kirat communities.',
-    traditionNe: 'à¤¨à¥‡à¤µà¤¾à¤ƒ à¤¬à¤¸à¥à¤¤à¥€à¤®à¤¾ à¤šà¤¾à¤•à¥ à¤° à¤¤à¤¿à¤²à¤•à¥‹ à¤¯à¥‹à¤®à¤°à¥€ à¤…à¤¨à¤¿ à¤•à¤¿à¤°à¤¾à¤¤ à¤¸à¤®à¥à¤¦à¤¾à¤¯à¤®à¤¾ à¤¸à¤¾à¤•à¥‡à¤²à¤¾ à¤¸à¤¿à¤²à¥€ à¤° à¤‰à¤§à¥Œà¤²à¥€ à¤ªà¤°à¥à¤µà¤•à¥‹ à¤°à¤®à¤¾à¤‡à¤²à¥‹à¥¤',
+    traditionNe: 'नेवाः बस्तीमा चाकु र तिलको योमरी अनि किरात समुदायमा साकेला सिली र उधौली पर्वको रमाइलो।',
     hashtag: '#YomariPunhi',
     folkBeatId: 'dhime_newari',
     recommendedGiftId: 'g_yomari',
@@ -490,14 +490,14 @@ export function getUpcomingNepaliFestivals(date: Date = new Date()): UpcomingNep
     const targetOrd = computeBsDayOrdinal(targetYear, ev.bsMonthIndex, ev.bsDay);
     const daysUntil = Math.max(0, targetOrd - todayOrd);
     const monthNameEn = BS_MONTHS_EN[ev.bsMonthIndex] ?? 'Baisakh';
-    const monthNameNe = BS_MONTHS_NE[ev.bsMonthIndex] ?? 'à¤µà¥ˆà¤¶à¤¾à¤–';
+    const monthNameNe = BS_MONTHS_NE[ev.bsMonthIndex] ?? 'वैशाख';
 
     return {
       ...ev,
       nextBsYear: targetYear,
       daysUntil,
       bsDateFormattedEn: `${ev.bsDay} ${monthNameEn} ${targetYear} BS`,
-      bsDateFormattedNe: `${toNepaliDigits(ev.bsDay)} ${monthNameNe} ${toNepaliDigits(targetYear)} à¤µà¤¿.à¤¸à¤‚.`,
+      bsDateFormattedNe: `${toNepaliDigits(ev.bsDay)} ${monthNameNe} ${toNepaliDigits(targetYear)} वि.सं.`,
     };
   }).sort((a, b) => a.daysUntil - b.daysUntil);
 }
@@ -518,15 +518,15 @@ export function getDynamicFestiveGreeting(
   const upcoming = getUpcomingNepaliFestivals(date);
   const next = upcoming[0];
   const shortNameEn = next.nameEn.split(' (')[0].split(' &')[0];
-  const shortNameNe = next.nameNe.split(' (')[0].split(' à¤°')[0];
+  const shortNameNe = next.nameNe.split(' (')[0].split(' र')[0];
   const bsFormatted = formatBikramSambatDate(locale, date);
 
   if (next.daysUntil === 0) {
     return {
       headline: isNepaliFamily
-        ? `à¤¨à¤®à¤¸à¥à¤¤à¥‡! à¤¶à¥à¤­ ${shortNameNe}!`
+        ? `नमस्ते! शुभ ${shortNameNe}!`
         : `Namaste! Happy ${shortNameEn}!`,
-      subline: `${bsFormatted} Â· ${isNepaliFamily ? next.greetingNe : next.greetingEn}`,
+      subline: `${bsFormatted} · ${isNepaliFamily ? next.greetingNe : next.greetingEn}`,
       festival: next,
       isExactFestivalDay: true,
       isFestiveWindow: true,
@@ -536,11 +536,11 @@ export function getDynamicFestiveGreeting(
   if (next.daysUntil <= 15) {
     return {
       headline: isNepaliFamily
-        ? `à¤¨à¤®à¤¸à¥à¤¤à¥‡! à¤¶à¥à¤­ ${shortNameNe}à¤•à¥‹ à¤‰à¤¤à¥à¤¸à¤µ!`
+        ? `नमस्ते! शुभ ${shortNameNe}को उत्सव!`
         : `Namaste! Happy ${shortNameEn} Season!`,
       subline: isNepaliFamily
-        ? `${bsFormatted} Â· ${shortNameNe} à¤†à¤‰à¤¨ ${toNepaliDigits(next.daysUntil)} à¤¦à¤¿à¤¨ à¤¬à¤¾à¤à¤•à¥€`
-        : `${bsFormatted} Â· ${shortNameEn} in ${next.daysUntil} ${next.daysUntil === 1 ? 'day' : 'days'}`,
+        ? `${bsFormatted} · ${shortNameNe} आउन ${toNepaliDigits(next.daysUntil)} दिन बाँकी`
+        : `${bsFormatted} · ${shortNameEn} in ${next.daysUntil} ${next.daysUntil === 1 ? 'day' : 'days'}`,
       festival: next,
       isExactFestivalDay: false,
       isFestiveWindow: true,
@@ -550,11 +550,11 @@ export function getDynamicFestiveGreeting(
   const timeCtx = getNepaliTimeContext(locale, date);
   return {
     headline: isNepaliFamily
-      ? `à¤¨à¤®à¤¸à¥à¤¤à¥‡! ${timeCtx.greeting} â€” ${shortNameNe} à¤¨à¤œà¤¿à¤•à¤¿à¤à¤¦à¥ˆ!`
-      : `Namaste! ${timeCtx.greeting} â€” ${shortNameEn} Ahead!`,
+      ? `नमस्ते! ${timeCtx.greeting} — ${shortNameNe} नजिकिँदै!`
+      : `Namaste! ${timeCtx.greeting} — ${shortNameEn} Ahead!`,
     subline: isNepaliFamily
-      ? `${bsFormatted} Â· ${next.bsDateFormattedNe} (${toNepaliDigits(next.daysUntil)} à¤¦à¤¿à¤¨)`
-      : `${bsFormatted} Â· ${next.bsDateFormattedEn} (In ${next.daysUntil} days)`,
+      ? `${bsFormatted} · ${next.bsDateFormattedNe} (${toNepaliDigits(next.daysUntil)} दिन)`
+      : `${bsFormatted} · ${next.bsDateFormattedEn} (In ${next.daysUntil} days)`,
     festival: next,
     isExactFestivalDay: false,
     isFestiveWindow: false,

@@ -1,12 +1,14 @@
-﻿import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import {
   Award,
   Clapperboard,
   Coins,
   Flag,
+  Gift,
   Heart,
-  Lock,
+  HelpCircle,
+  History,
   Minus,
   Play,
   Plus,
@@ -14,7 +16,9 @@ import {
   Reply,
   Send,
   Settings,
+  Shield,
   ShieldCheck,
+  Sparkles,
   TrendingUp,
   UserPlus,
   Users,
@@ -39,11 +43,12 @@ import {
   resolveCreatorGender,
 } from '../data/seedData';
 import { useAVYRA } from '../context/AVYRAContext';
-import { giftAnimationEngine } from '../engine/GiftAnimationEngine';
+import { giftAnimationEngine, resolveGiftAnimationSpec } from '../engine/GiftAnimationEngine';
 import { triggerHaptic, triggerNepaliFolkHaptic } from '../services/AVYRAEffects';
 import { coreApi, hasCoreToken, type CoreUser } from '../services/coreApi';
 import { formatT, translateCategory, useAVYRAI18n } from '../i18n/translations';
 import { GiftAnimationStage } from './GiftAnimationStage';
+import { GiftVectorEmblem, getGiftAnimationMeta } from './GiftVisualDesigns';
 import {
   Coin3DBadge,
   CreatorAvatar,
@@ -304,7 +309,7 @@ export const SendCoinsBottomSheet: React.FC<{
   const giftSurface: 'short_feed' | 'live' =
     liveSessionId || defaultTier === 'live_premium' ? 'live' : 'short_feed';
   const initialTab: GiftSheetTab =
-    defaultTier ?? (liveSessionId ? 'live_premium' : 'short_feed');
+    giftSurface === 'live' ? 'all' : 'short_feed';
 
   const [tierTab, setTierTab] = useState<GiftSheetTab>(initialTab);
   const [categoryFilter, setCategoryFilter] = useState<'All' | GiftCategory>('All');
@@ -337,39 +342,45 @@ export const SendCoinsBottomSheet: React.FC<{
     return resolveCreatorGender(targetUsername, state.creators);
   }, [matchedCreator, recipientGender, selectedSide, state.creators, targetUsername]);
 
+  const surfacePackages = useMemo(
+    () =>
+      giftSurface === 'short_feed'
+        ? EXPENSE_GIFT_PACKAGES.filter((p) => p.totalCoins < 100)
+        : EXPENSE_GIFT_PACKAGES,
+    [giftSurface]
+  );
+
   useEffect(() => {
     const resolvedTab: GiftSheetTab =
-      defaultTier ?? (liveSessionId ? 'live_premium' : 'short_feed');
+      giftSurface === 'live' ? (defaultTier ?? 'all') : 'short_feed';
     setTierTab(resolvedTab);
     setCategoryFilter('All');
     const firstMatch =
       GIFT_CATALOG.find(
         (g) =>
-          g.tier === resolvedTab &&
+          (resolvedTab === 'all' || g.tier === resolvedTab) &&
           isGiftEligibleForSurface(g.coinCost, giftSurface, recipientFollowersCount).allowed
       ) ??
       GIFT_CATALOG.find((g) => isGiftEligibleForSurface(g.coinCost, giftSurface, recipientFollowersCount).allowed) ??
       GIFT_CATALOG[0];
     setSelectedGift(firstMatch);
-    setSelectedPackage(EXPENSE_GIFT_PACKAGES[0]);
+    setSelectedPackage(surfacePackages[0] ?? EXPENSE_GIFT_PACKAGES[0]);
     setQuantity(1);
     if (pkSide) setSelectedSide(pkSide);
     else setSelectedSide('host');
-  }, [pkSide, open, defaultTier, liveSessionId, giftSurface, recipientFollowersCount]);
+  }, [pkSide, open, defaultTier, liveSessionId, giftSurface, recipientFollowersCount, surfacePackages]);
 
   const visibleGifts = useMemo(() => {
     return GIFT_CATALOG.filter((g) => {
-      if (tierTab !== 'all' && tierTab !== 'packages') {
-        if (giftSurface === 'short_feed' && tierTab === 'short_feed') {
-          if (g.coinCost > 500) return false;
-        } else if (g.tier !== tierTab) {
-          return false;
-        }
+      if (!isGiftEligibleForSurface(g.coinCost, giftSurface, recipientFollowersCount).allowed) {
+        return false;
       }
+      if (tierTab === 'short_feed' && g.coinCost >= 100) return false;
+      if (tierTab === 'live_premium' && g.coinCost < 100) return false;
       if (categoryFilter !== 'All' && g.category !== categoryFilter) return false;
       return true;
     });
-  }, [tierTab, categoryFilter, giftSurface]);
+  }, [tierTab, categoryFilter, giftSurface, recipientFollowersCount]);
 
   const isPackageMode = tierTab === 'packages';
   const totalCost = isPackageMode
@@ -440,7 +451,7 @@ export const SendCoinsBottomSheet: React.FC<{
     [selectedPackage]
   );
 
-  // Sticky Footer â€” Guarantees Send Gift / Send Package CTA is ALWAYS visible above the fold
+  // Sticky Footer — Guarantees Send Gift / Send Package CTA is ALWAYS visible above the fold
   const pinnedFooter = (
     <div className="space-y-2.5">
       {isPackageMode ? (
@@ -458,7 +469,7 @@ export const SendCoinsBottomSheet: React.FC<{
                 {selectedPackage.name}
               </div>
               <div className="text-[11px] font-mono-num text-[#FFD166] truncate">
-                {selectedPackage.totalCoins.toLocaleString()} {t.coins} Â· â‰ˆ NPR{' '}
+                {selectedPackage.totalCoins.toLocaleString()} {t.coins} · ≈ NPR{' '}
                 {selectedPackage.priceNprEst.toLocaleString()}
               </div>
             </div>
@@ -470,16 +481,18 @@ export const SendCoinsBottomSheet: React.FC<{
       ) : (
         <>
           <div className="flex items-center justify-between gap-2">
-            <div className="flex items-center gap-2 min-w-0">
-              <span className="text-2xl shrink-0">{selectedGift.emoji}</span>
+            <div className="flex items-center gap-2.5 min-w-0">
+              <div className="w-10 h-10 rounded-xl bg-[var(--bg-primary)] border border-[var(--border-color)] flex items-center justify-center shrink-0">
+                <GiftVectorEmblem giftId={selectedGift.id} emoji={selectedGift.emoji} size={30} />
+              </div>
               <div className="min-w-0">
                 <div className="text-xs font-bold text-[var(--text-primary)] truncate">
                   {selectedGift.name}
                 </div>
                 <div className="text-[11px] font-mono-num text-[#FFD166] truncate">
-                  {selectedGift.coinCost} {t.coins} â€¢{' '}
-                  <span className="text-[var(--text-secondary)]">
-                    {translateCategory(selectedGift.category, t)}
+                  {selectedGift.coinCost} {t.coins} •{' '}
+                  <span className="text-[#25F4EE]">
+                    {getGiftAnimationMeta(selectedGift.id).choreographyTitle}
                   </span>
                 </div>
               </div>
@@ -550,12 +563,12 @@ export const SendCoinsBottomSheet: React.FC<{
                       : 'bg-[var(--bg-primary)] border border-[var(--border-color)] text-[var(--text-secondary)]'
                   }`}
                 >
-                  Ã—{q}
+                  ×{q}
                 </button>
               ))}
             </div>
             <span className="text-[11px] font-mono-num text-[var(--text-secondary)]">
-              â‰ˆ NPR {Math.max(1, Math.round(totalCost * 0.9)).toLocaleString()}
+              ≈ NPR {Math.max(1, Math.round(totalCost * 0.9)).toLocaleString()}
             </span>
           </div>
         </>
@@ -618,7 +631,7 @@ export const SendCoinsBottomSheet: React.FC<{
                   : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
               }`}
             >
-              ðŸ”´ {recipientName}
+              🔴 {recipientName}
             </button>
             <button
               type="button"
@@ -629,7 +642,7 @@ export const SendCoinsBottomSheet: React.FC<{
                   : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
               }`}
             >
-              âš¡ {pkOpponentName}
+              ⚡ {pkOpponentName}
             </button>
           </div>
         )}
@@ -665,15 +678,23 @@ export const SendCoinsBottomSheet: React.FC<{
           </button>
         </div>
 
-        {/* Tier Tabs: Short Feed | LIVE Premium | Packages | All Gifts */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-1 p-1 rounded-2xl lg-primary">
-          {(
-            [
-              { id: 'short_feed', label: t.sendGiftTabShort },
-              { id: 'live_premium', label: t.sendGiftTabLive },
-              { id: 'packages', label: `${t.sendGiftTabPackages} (${EXPENSE_GIFT_PACKAGES.length})` },
-              { id: 'all', label: t.sendGiftTabAll },
-            ] as const
+        {/* Tier Tabs: Short Feed (<100) only vs LIVE (All Gifts + Short + Stage 100+ + Packages) */}
+        <div
+          className={`grid gap-1 p-1 rounded-2xl lg-primary ${
+            giftSurface === 'short_feed' ? 'grid-cols-2' : 'grid-cols-2 sm:grid-cols-4'
+          }`}
+        >
+          {(giftSurface === 'short_feed'
+            ? ([
+                { id: 'short_feed', label: `${t.sendGiftTabShort} (<100)` },
+                { id: 'packages', label: `${t.sendGiftTabPackages} (${surfacePackages.length})` },
+              ] as const)
+            : ([
+                { id: 'all', label: t.sendGiftTabAll },
+                { id: 'short_feed', label: `${t.sendGiftTabShort} (<100)` },
+                { id: 'live_premium', label: `${t.sendGiftTabLive} (100+)` },
+                { id: 'packages', label: `${t.sendGiftTabPackages} (${surfacePackages.length})` },
+              ] as const)
           ).map((tabItem) => (
             <button
               key={tabItem.id}
@@ -683,12 +704,10 @@ export const SendCoinsBottomSheet: React.FC<{
                 if (tabItem.id !== 'packages') {
                   const first = GIFT_CATALOG.find(
                     (g) =>
+                      isGiftEligibleForSurface(g.coinCost, giftSurface, recipientFollowersCount).allowed &&
                       (tabItem.id === 'all' ||
-                        (giftSurface === 'short_feed' && tabItem.id === 'short_feed'
-                          ? g.coinCost <= 500
-                          : g.tier === tabItem.id)) &&
-                      (categoryFilter === 'All' || g.category === categoryFilter) &&
-                      isGiftEligibleForSurface(g.coinCost, giftSurface, recipientFollowersCount).allowed
+                        (tabItem.id === 'short_feed' ? g.coinCost < 100 : g.coinCost >= 100)) &&
+                      (categoryFilter === 'All' || g.category === categoryFilter)
                   );
                   if (first) setSelectedGift(first);
                 }
@@ -710,7 +729,7 @@ export const SendCoinsBottomSheet: React.FC<{
               {t.sendGiftPkgSelectPrompt}
             </div>
             <div className="grid grid-cols-1 gap-2.5">
-              {EXPENSE_GIFT_PACKAGES.map((pkg) => {
+              {surfacePackages.map((pkg) => {
                 const active = selectedPackage.id === pkg.id;
                 const pkgItems = pkg.giftIds
                   .map((id) => GIFT_CATALOG.find((g) => g.id === id))
@@ -754,10 +773,10 @@ export const SendCoinsBottomSheet: React.FC<{
                       </div>
                       <div className="text-right shrink-0">
                         <div className="font-mono-num text-sm font-extrabold text-[#FFD166]">
-                          {pkg.totalCoins.toLocaleString()} ðŸª™
+                          {pkg.totalCoins.toLocaleString()} 🪙
                         </div>
                         <div className="font-mono-num text-[10px] text-[var(--text-secondary)]">
-                          â‰ˆ NPR {pkg.priceNprEst.toLocaleString()}
+                          ≈ NPR {pkg.priceNprEst.toLocaleString()}
                         </div>
                       </div>
                     </div>
@@ -813,12 +832,10 @@ export const SendCoinsBottomSheet: React.FC<{
                     setCategoryFilter(cat);
                     const first = GIFT_CATALOG.find(
                       (g) =>
+                        isGiftEligibleForSurface(g.coinCost, giftSurface, recipientFollowersCount).allowed &&
                         (tierTab === 'all' ||
-                          (giftSurface === 'short_feed' && tierTab === 'short_feed'
-                            ? g.coinCost <= 500
-                            : g.tier === tierTab)) &&
-                        (cat === 'All' || g.category === cat) &&
-                        isGiftEligibleForSurface(g.coinCost, giftSurface, recipientFollowersCount).allowed
+                          (tierTab === 'short_feed' ? g.coinCost < 100 : g.coinCost >= 100)) &&
+                        (cat === 'All' || g.category === cat)
                     );
                     if (first) setSelectedGift(first);
                   }}
@@ -841,41 +858,34 @@ export const SendCoinsBottomSheet: React.FC<{
               <div className="grid grid-cols-3 sm:grid-cols-4 gap-2">
                 {visibleGifts.map((gift) => {
                   const selected = selectedGift.id === gift.id;
-                  const eligibility = isGiftEligibleForSurface(
-                    gift.coinCost,
-                    giftSurface,
-                    recipientFollowersCount
-                  );
+                  const meta = getGiftAnimationMeta(gift.id);
                   return (
                     <button
                       key={gift.id}
                       type="button"
-                      onClick={() => {
-                        if (!eligibility.allowed) {
-                          showMessage(eligibility.reason ?? 'Gift locked on Short Feed.');
-                          return;
-                        }
-                        setSelectedGift(gift);
-                      }}
+                      onClick={() => setSelectedGift(gift)}
                       className={`relative p-2.5 rounded-2xl border text-center cursor-pointer flex flex-col items-center transition-all ${
-                        !eligibility.allowed
-                          ? 'opacity-55 lg-primary border-[var(--border-color)]'
-                          : selected
-                            ? 'border-[#F23868] lg-crystal shadow-[0_0_18px_rgba(242,56,104,0.3)] scale-[1.02]'
-                            : 'lg-primary hover:border-[#F23868]/45'
+                        selected
+                          ? 'border-[#F23868] lg-crystal shadow-[0_0_18px_rgba(242,56,104,0.3)] scale-[1.02]'
+                          : 'lg-primary hover:border-[#F23868]/45'
                       }`}
                     >
-                      {!eligibility.allowed && (
-                        <span className="absolute top-1.5 right-1.5 inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-md bg-black/55 text-[8px] font-extrabold text-[#FFD166]">
-                          <Lock size={9} /> {eligibility.badgeText}
+                      {gift.coinCost >= 100 && (
+                        <span className="absolute top-1.5 right-1.5 px-1.5 py-0.5 rounded-md bg-black/60 text-[8px] font-extrabold text-[#25F4EE]">
+                          3D FX
                         </span>
                       )}
-                      <span className="text-3xl drop-shadow">{gift.emoji}</span>
-                      <div className="mt-1.5 font-semibold text-[11px] text-[var(--text-primary)] truncate w-full">
+                      <div className="w-10 h-10 flex items-center justify-center">
+                        <GiftVectorEmblem giftId={gift.id} emoji={gift.emoji} size={36} />
+                      </div>
+                      <div className="mt-1 font-semibold text-[11px] text-[var(--text-primary)] truncate w-full">
                         {gift.name}
                       </div>
+                      <div className="text-[9px] text-[var(--text-secondary)] truncate w-full">
+                        {meta.fxTags[0] ?? '3D FX'}
+                      </div>
                       <div className="mt-0.5 font-mono-num text-[11px] font-extrabold text-[#FFD166] inline-flex items-center gap-0.5">
-                        <span>ðŸª™</span>
+                        <span>🪙</span>
                         <span>{gift.coinCost.toLocaleString()}</span>
                       </div>
                     </button>
@@ -899,6 +909,8 @@ export const GiftCelebrationOverlay: React.FC<{
 
   if (!celebration || typeof document === 'undefined') return null;
   const comboCount = celebration.comboCount ?? 1;
+  const spec = resolveGiftAnimationSpec(celebration);
+  const animMeta = getGiftAnimationMeta(celebration.giftId);
   const matchedCatalogGift =
     !celebration.isPreview && !celebration.isPackage && celebration.giftId
       ? GIFT_CATALOG.find((g) => g.id === celebration.giftId)
@@ -910,31 +922,37 @@ export const GiftCelebrationOverlay: React.FC<{
   return createPortal(
     <div
       onClick={onDismiss}
-      className="fixed inset-0 z-[var(--z-modal-top)] flex items-center justify-center bg-black/25 p-3 sm:p-6 cursor-pointer"
+      className="fixed inset-0 z-[var(--z-modal-top)] flex items-center justify-center bg-black/35 backdrop-blur-[2px] p-3 sm:p-6 cursor-pointer"
     >
       <div
         onClick={(e) => e.stopPropagation()}
         className="relative w-full max-w-xs sm:max-w-md lg:max-w-lg max-h-[94dvh] overflow-y-auto no-scrollbar p-2 sm:p-4 text-center text-white gift-pop-3d space-y-2.5 bg-transparent"
       >
-        {/* Transparent Bespoke Three.js 3D Gift Choreography Stage */}
+        {/* Transparent Bespoke Three.js 3D + Motion Choreography Stage */}
         <GiftAnimationStage celebration={celebration} />
 
+        {/* Screen Choreography Type Tag */}
+        <div className="relative z-[var(--z-stage)] inline-flex items-center gap-1.5 rounded-full bg-black/55 border border-white/15 px-3 py-1 text-[10px] font-bold text-[#25F4EE] mx-auto">
+          <Sparkles size={11} className="shrink-0" />
+          <span>{spec.stageEffectLabel || animMeta.choreographyTitle}</span>
+        </div>
+
         {/* Sleek TikTok-style Floating Gift Banner */}
-        <div className="relative z-[var(--z-stage)] inline-flex items-center justify-center gap-2 rounded-full bg-black/65 border border-white/15 px-4 py-1.5 mx-auto">
-          <span className="text-lg">{celebration.giftEmoji}</span>
+        <div className="relative z-[var(--z-stage)] inline-flex items-center justify-center gap-2 rounded-full bg-black/70 border border-white/15 px-4 py-1.5 mx-auto">
+          <GiftVectorEmblem giftId={celebration.giftId} emoji={celebration.giftEmoji} size={24} />
           <span className="font-display font-bold text-xs sm:text-sm text-white">
             {celebration.isPreview
-              ? celebration.giftName
+              ? `${celebration.giftName} · ${animMeta.choreographyTitle}`
               : `${formatT(t.giftSentLine, {
                   sender: celebration.senderUsername,
                   gift: `${celebration.giftName}${
-                    celebration.quantity > 1 ? ` Ã—${celebration.quantity}` : ''
+                    celebration.quantity > 1 ? ` ×${celebration.quantity}` : ''
                   }`,
-                })} â†’ ${celebration.recipientName}`}
+                })} → ${celebration.recipientName}`}
           </span>
           {comboCount >= 2 && (
             <span className="font-mono-num text-xs font-extrabold text-[#FFD166]">
-              Ã—{comboCount}
+              ×{comboCount}
             </span>
           )}
         </div>
@@ -953,7 +971,7 @@ export const GiftCelebrationOverlay: React.FC<{
               }}
               className="flex-1 min-h-[44px] py-2.5 px-4 rounded-full bg-black/70 border border-[#FFD166]/70 text-[#FFD166] font-display font-extrabold text-xs hover:bg-black/85 shadow-[0_6px_22px_rgba(0,0,0,0.55)] cursor-pointer whitespace-nowrap"
             >
-              ðŸ”¥ {formatT(t.giftComboAgain, { cost: matchedCatalogGift.coinCost.toLocaleString() })}
+              🔥 {formatT(t.giftComboAgain, { cost: matchedCatalogGift.coinCost.toLocaleString() })}
             </button>
           )}
           <button
@@ -1042,6 +1060,10 @@ export const MoreMenuBottomSheet: React.FC<{
     { label: t.quickCoinWallet, route: { name: 'Wallet' }, icon: <Wallet size={18} className="text-[#FFD166]" /> },
     { label: t.quickCreatorStudio, route: { name: 'Studio' }, icon: <Clapperboard size={18} className="text-[#25F4EE]" /> },
     { label: t.quickEarnings, route: { name: 'Earnings' }, icon: <TrendingUp size={18} className="text-[#22C55E]" /> },
+    { label: 'Gift Catalog', route: { name: 'GiftCatalog' }, icon: <Gift size={18} className="text-[#F23868]" /> },
+    { label: 'Watch History', route: { name: 'WatchHistory' }, icon: <History size={18} className="text-[#25F4EE]" /> },
+    { label: 'Terms & Privacy', route: { name: 'LegalDocuments', initialTab: 'terms' }, icon: <Shield size={18} className="text-[#22C55E]" /> },
+    { label: 'Help & Support', route: { name: 'HelpSupport' }, icon: <HelpCircle size={18} className="text-[#FFD166]" /> },
     { label: t.settings, route: { name: 'Settings' }, icon: <Settings size={18} /> },
   ];
 
@@ -1050,14 +1072,14 @@ export const MoreMenuBottomSheet: React.FC<{
       open={open}
       onClose={onClose}
       title={t.quickMenuTitle}
-      subtitle={`@${preferences.myUsername} â€¢ ${preferences.isGuest ? t.guestPreview : t.signedIn}`}
+      subtitle={`@${preferences.myUsername} • ${preferences.isGuest ? t.guestPreview : t.signedIn}`}
     >
       <div className="p-5 space-y-5">
         <div className="flex items-center justify-between gap-2 flex-wrap">
           <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#FFD166]/15 border border-[#FFD166]/35 text-xs font-bold text-[#FFD166]">
             <Coins size={14} />
             <span className="font-mono-num">
-              {preferences.hideBalance ? 'â€¢â€¢â€¢â€¢â€¢â€¢' : `${preferences.coinBalance.toLocaleString()} ${t.coins}`}
+              {preferences.hideBalance ? '••••••' : `${preferences.coinBalance.toLocaleString()} ${t.coins}`}
             </span>
           </div>
         </div>

@@ -1,4 +1,4 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
@@ -40,8 +40,8 @@
         width: 104px;
         height: 104px;
         border-radius: 28%;
-        box-shadow: 0 0 48px rgba(242, 56, 104, 0.55), 0 0 96px rgba(155, 93, 229, 0.35);
-        animation: avyraPulse 1.6s ease-in-out infinite;
+        box-shadow: 0 0 42px rgba(242, 56, 104, 0.48), 0 0 84px rgba(155, 93, 229, 0.28);
+        animation: avyraEnter 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
       }
       #avyra-splash .avyra-word {
         font-size: 30px;
@@ -60,11 +60,11 @@
         font-weight: 600;
         letter-spacing: 0.32em;
         text-transform: uppercase;
-        color: rgba(255, 255, 255, 0.55);
+        color: rgba(255, 255, 255, 0.62);
       }
-      @keyframes avyraPulse {
-        0%, 100% { transform: scale(1); opacity: 1; }
-        50% { transform: scale(1.05); opacity: 0.88; }
+      @keyframes avyraEnter {
+        from { transform: scale(0.94); opacity: 0; }
+        to { transform: scale(1); opacity: 1; }
       }
     </style>
   </head>

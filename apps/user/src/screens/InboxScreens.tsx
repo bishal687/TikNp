@@ -1,4 +1,4 @@
-﻿import React, { useMemo, useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import {
   ArrowLeft,
@@ -159,20 +159,20 @@ export const InboxScreen: React.FC<{ onNavigate: (route: AppRoute) => void }> = 
                   <button
                     type="button"
                     onClick={() => {
-                      void coreApi.declineConversation(req.id.slice(9)).then(() => syncInbox());
+                      void coreApi.declineConversation(req.id.replace(/^srv_conv_/, '')).then(() => syncInbox());
                       showMessage(`${t.inboxDeclineRequest}: @${req.peerUsername}`);
                     }}
-                    className="min-h-[40px] px-4 py-1.5 rounded-full lg-floating text-xs font-bold text-[var(--text-secondary)] cursor-pointer"
+                    className="min-h-[44px] px-4 py-1.5 rounded-full lg-floating text-xs font-bold text-[var(--text-secondary)] cursor-pointer"
                   >
                     {t.inboxDeclineRequest}
                   </button>
                   <button
                     type="button"
                     onClick={() => {
-                      void coreApi.acceptConversation(req.id.slice(9)).then(() => syncInbox());
-                      showMessage(`Message request accepted â€” chat with @${req.peerUsername}`);
+                      void coreApi.acceptConversation(req.id.replace(/^srv_conv_/, '')).then(() => syncInbox());
+                      showMessage(`Message request accepted — chat with @${req.peerUsername}`);
                     }}
-                    className="min-h-[40px] px-4 py-1.5 rounded-full bg-[#22C55E] text-[#0B0C10] text-xs font-extrabold cursor-pointer"
+                    className="min-h-[44px] px-4 py-1.5 rounded-full bg-[#22C55E] text-[#0B0C10] text-xs font-extrabold cursor-pointer"
                   >
                     {t.inboxAcceptRequest}
                   </button>
@@ -373,7 +373,7 @@ export const ChatThreadScreen: React.FC<{
       setIsRecordingVoice(false);
       addChatAttachment(conv.id, {
         kind: 'voice',
-        label: 'Voice note Â· 0:08',
+        label: 'Voice note · 0:08',
         durationSec: 8,
       });
       showMessage(t.inboxVoiceNoteBtn);
@@ -398,7 +398,7 @@ export const ChatThreadScreen: React.FC<{
                 {conv.peerName}
               </div>
               <div className="text-[11px] text-[var(--text-secondary)]">
-                @{conv.peerUsername} {conv.isOnline ? `Â· ${t.online}` : ''}
+                @{conv.peerUsername} {conv.isOnline ? `· ${t.online}` : ''}
               </div>
             </div>
           </button>
@@ -493,7 +493,7 @@ export const ChatThreadScreen: React.FC<{
                       onClick={() => onNavigate({ name: 'VideoDetail', postId: att.postId! })}
                       className="text-[11px] font-bold text-[#25F4EE] hover:underline cursor-pointer"
                     >
-                      Open shared short â†’
+                      Open shared short →
                     </button>
                   )}
                 </div>
@@ -530,7 +530,7 @@ export const ChatThreadScreen: React.FC<{
                 }}
                 className="px-3 py-1.5 rounded-xl lg-floating hover:border-[#25F4EE] text-[11px] font-semibold whitespace-nowrap shrink-0 cursor-pointer"
               >
-                ðŸŽ¬ {post.caption.slice(0, 24)}...
+                🎬 {post.caption.slice(0, 24)}...
               </button>
             ))}
             {CURATED_PHOTO_PRESETS.slice(0, 2).map((p) => (
@@ -546,7 +546,7 @@ export const ChatThreadScreen: React.FC<{
                 }}
                 className="px-3 py-1.5 rounded-xl lg-floating hover:border-[#F23868] text-[11px] font-semibold whitespace-nowrap shrink-0 cursor-pointer"
               >
-                ðŸ–¼ï¸ {p.title}
+                🖼️ {p.title}
               </button>
             ))}
           </div>
@@ -561,7 +561,8 @@ export const ChatThreadScreen: React.FC<{
           type="button"
           onClick={() => setShowMediaPicker((s) => !s)}
           title={t.inboxAttachMediaBtn}
-          className="w-10 h-10 rounded-full lg-floating text-[var(--text-secondary)] hover:text-[#25F4EE] flex items-center justify-center cursor-pointer shrink-0"
+          aria-label={t.inboxAttachMediaBtn}
+          className="w-11 h-11 rounded-full lg-floating text-[var(--text-secondary)] hover:text-[#25F4EE] flex items-center justify-center cursor-pointer shrink-0"
         >
           <Paperclip size={16} />
         </button>
@@ -569,9 +570,10 @@ export const ChatThreadScreen: React.FC<{
           type="button"
           onClick={handleToggleVoiceNote}
           title={t.inboxVoiceNoteBtn}
-          className={`w-10 h-10 rounded-full flex items-center justify-center cursor-pointer shrink-0 ${
+          aria-label={t.inboxVoiceNoteBtn}
+          className={`w-11 h-11 rounded-full flex items-center justify-center cursor-pointer shrink-0 ${
             isRecordingVoice
-              ? 'bg-[#EF4444] border border-[#EF4444] text-white animate-pulse'
+              ? 'bg-[#EF4444] border border-[#EF4444] text-white ring-4 ring-[#EF4444]/30'
               : 'lg-floating text-[var(--text-secondary)] hover:text-[#F23868]'
           }`}
         >
@@ -582,12 +584,13 @@ export const ChatThreadScreen: React.FC<{
           value={text}
           onChange={(e) => setText(e.target.value)}
           placeholder={formatT(t.chatMessageTo, { username: conv.peerUsername })}
-          className="flex-1 min-w-0 px-4 py-2.5 rounded-full lg-primary text-sm text-[var(--text-primary)] focus:outline-none focus:border-[var(--accent)]"
+          className="flex-1 min-w-0 min-h-[44px] px-4 py-2.5 rounded-full lg-primary text-sm text-[var(--text-primary)] focus:outline-none focus:border-[var(--accent)]"
         />
         <button
           type="submit"
           disabled={!text.trim()}
-          className="w-10 h-10 rounded-full bg-[var(--accent)] text-white flex items-center justify-center disabled:opacity-40 cursor-pointer shrink-0"
+          aria-label="Send message"
+          className="w-11 h-11 rounded-full bg-[var(--accent)] text-white flex items-center justify-center disabled:opacity-40 cursor-pointer shrink-0"
         >
           <Send size={16} />
         </button>
@@ -617,7 +620,7 @@ export const NotificationsScreen: React.FC<{
     if (filterMode === NotificationCategory.ALL) return state.notifications;
     if (filterMode === 'gifts') {
       return state.notifications.filter((n) =>
-        `${n.message} ${n.previewText ?? ''}`.toLowerCase().match(/gift|coin|momo|chiya|rose|ðŸª™/)
+        `${n.message} ${n.previewText ?? ''}`.toLowerCase().match(/gift|coin|momo|chiya|rose|🪙/)
       );
     }
     if (filterMode === 'live_invites') {
@@ -735,7 +738,7 @@ export const NotificationsScreen: React.FC<{
                       </p>
                     )}
                     <div className="text-[11px] text-[var(--text-secondary)] mt-0.5">
-                      {item.timeLabel} Â· {translateNotificationCategory(item.category, t)}
+                      {item.timeLabel} · {translateNotificationCategory(item.category, t)}
                     </div>
                   </div>
                 </div>

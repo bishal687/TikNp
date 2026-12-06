@@ -1,4 +1,4 @@
-﻿import React from 'react';
+import React from 'react';
 import { createPortal } from 'react-dom';
 import {
   AlertTriangle,
@@ -150,7 +150,7 @@ export const AVYRACard: React.FC<{
         ? 'lg-crystal'
         : level === 2
           ? 'lg-primary'
-          : 'lg-primary';
+          : 'AVYRA-surface-1';
   return (
     <div
       onClick={onClick}
@@ -257,7 +257,7 @@ export const AVYRAPageHeader: React.FC<{
           {(subtitle || metaText) && (
             <div className="flex flex-wrap items-center gap-1.5 text-xs text-[var(--text-secondary)] mt-0.5">
               {subtitle && <span className="truncate">{subtitle}</span>}
-              {subtitle && metaText && <span aria-hidden="true">Â·</span>}
+              {subtitle && metaText && <span aria-hidden="true">·</span>}
               {metaText && (
                 <span className="font-medium text-[#25F4EE] whitespace-nowrap">{metaText}</span>
               )}
@@ -333,7 +333,7 @@ export const AVYRASectionHeader: React.FC<{
           {title}
         </h2>
         {metaText && (
-          <span className="text-xs font-semibold text-[#25F4EE]">Â· {metaText}</span>
+          <span className="text-xs font-semibold text-[#25F4EE]">· {metaText}</span>
         )}
       </div>
       {subtitle && (

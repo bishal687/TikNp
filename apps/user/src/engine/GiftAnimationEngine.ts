@@ -1,4 +1,4 @@
-﻿import { useSyncExternalStore } from 'react';
+import { useSyncExternalStore } from 'react';
 import { GiftCelebrationEvent, GiftRarity } from '../types/AVYRA';
 import {
   crossFadeFestivalSoundscape,
@@ -29,6 +29,136 @@ export interface GiftAnimationSpec {
 }
 
 export const GIFT_ANIMATION_SPECS: Record<string, GiftAnimationSpec> = {
+  g_superbike: {
+    id: 'g_superbike',
+    primaryClass: 'gift-supercar-drift',
+    secondaryClass: 'gift-laser-streak',
+    ringClass: 'gift-shockwave-ring',
+    baseDurationMs: 4600,
+    priority: 4,
+    stageEffectLabel: '3D Cyber Sport Bike Wheelie & Xenon Beam',
+    audioTriggers: [
+      { delayMs: 0, cue: 'supercar_rev' },
+      { delayMs: 420, cue: 'supercar_drift' },
+      { delayMs: 980, cue: 'supercar_laser' },
+    ],
+  },
+  g_scooter: {
+    id: 'g_scooter',
+    primaryClass: 'gift-supercar-drift',
+    secondaryClass: 'gift-laser-streak',
+    baseDurationMs: 3700,
+    priority: 2,
+    stageEffectLabel: '3D Street Moto Neon Cruise',
+    audioTriggers: [
+      { delayMs: 0, cue: 'supercar_rev' },
+      { delayMs: 540, cue: 'chiya_chime' },
+    ],
+  },
+  g_helicopter: {
+    id: 'g_helicopter',
+    primaryClass: 'gift-palace-rise',
+    secondaryClass: 'gift-laser-streak',
+    ringClass: 'gift-shockwave-ring',
+    baseDurationMs: 4900,
+    priority: 4,
+    stageEffectLabel: '3D Everest Heli Flyover & Searchlight',
+    audioTriggers: [
+      { delayMs: 0, cue: 'everest_wind' },
+      { delayMs: 480, cue: 'wings_flutter' },
+      { delayMs: 1200, cue: 'everest_crown' },
+    ],
+  },
+  g_phoenix: {
+    id: 'g_phoenix',
+    primaryClass: 'gift-wings-soar',
+    secondaryClass: 'gift-firework-burst',
+    ringClass: 'gift-shockwave-ring',
+    baseDurationMs: 5200,
+    priority: 5,
+    stageEffectLabel: '3D Golden Phoenix Solar Ascent',
+    audioTriggers: [
+      { delayMs: 0, cue: 'wings_flutter' },
+      { delayMs: 550, cue: 'palace_firework' },
+      { delayMs: 1300, cue: 'wings_flutter' },
+    ],
+  },
+  g_dj_booth: {
+    id: 'g_dj_booth',
+    primaryClass: 'gift-crown-drop',
+    secondaryClass: 'gift-sarangi-wave',
+    ringClass: 'gift-shockwave-ring',
+    baseDurationMs: 4300,
+    priority: 3,
+    stageEffectLabel: '3D Neon DJ Turntables & 14-Bar EQ Drop',
+    audioTriggers: [
+      { delayMs: 0, cue: 'madal_dha' },
+      { delayMs: 500, cue: 'combo_surge' },
+      { delayMs: 1080, cue: 'supercar_laser' },
+    ],
+  },
+  g_trophy: {
+    id: 'g_trophy',
+    primaryClass: 'gift-crown-drop',
+    secondaryClass: 'gift-firework-burst',
+    ringClass: 'gift-shockwave-ring',
+    baseDurationMs: 4000,
+    priority: 3,
+    stageEffectLabel: '3D MVP Championship Trophy Spotlight',
+    audioTriggers: [
+      { delayMs: 40, cue: 'dhaka_crown' },
+      { delayMs: 650, cue: 'ring_sparkle' },
+    ],
+  },
+  g_shooting_star: {
+    id: 'g_shooting_star',
+    primaryClass: 'gift-lantern-ascent',
+    secondaryClass: 'gift-galaxy-orbit',
+    baseDurationMs: 3800,
+    priority: 2,
+    stageEffectLabel: '3D Himalayan Shooting Star Arc',
+    audioTriggers: [
+      { delayMs: 40, cue: 'galaxy_chime' },
+      { delayMs: 620, cue: 'ring_sparkle' },
+    ],
+  },
+  g_paper_plane: {
+    id: 'g_paper_plane',
+    primaryClass: 'gift-yacht-cruise',
+    secondaryClass: 'gift-steam-rise',
+    baseDurationMs: 3400,
+    priority: 1,
+    stageEffectLabel: '3D Origami Jet Figure-8 Contrail',
+    audioTriggers: [
+      { delayMs: 20, cue: 'khukuri_whoosh' },
+      { delayMs: 520, cue: 'chiya_chime' },
+    ],
+  },
+  g_bouquet: {
+    id: 'g_bouquet',
+    primaryClass: 'gift-rose-bloom',
+    secondaryClass: 'gift-petal-fall',
+    baseDurationMs: 4100,
+    priority: 3,
+    stageEffectLabel: '3D Velvet Rose Bouquet Unfurl',
+    audioTriggers: [
+      { delayMs: 40, cue: 'rose_bloom_1' },
+      { delayMs: 460, cue: 'rose_bloom_2' },
+      { delayMs: 920, cue: 'rose_bloom_3' },
+    ],
+  },
+  g_boba: {
+    id: 'g_boba',
+    primaryClass: 'gift-momo-bounce',
+    secondaryClass: 'gift-steam-rise',
+    baseDurationMs: 3500,
+    priority: 1,
+    stageEffectLabel: '3D Matcha Boba Pearl Pop',
+    audioTriggers: [
+      { delayMs: 0, cue: 'chiya_clink' },
+      { delayMs: 480, cue: 'kiss_pop' },
+    ],
+  },
   g_love_heart: {
     id: 'g_love_heart',
     primaryClass: 'gift-heart-pulse',
@@ -589,7 +719,7 @@ export function resolveGiftAnimationSpec(celebration: GiftCelebrationEvent): Gif
     festiveAuraClass: 'festive-gift-aura',
     baseDurationMs: baseSpec.baseDurationMs + festive.durationBonusMs,
     priority: baseSpec.priority + festive.priorityBoost,
-    stageEffectLabel: `${baseSpec.stageEffectLabel} Â· ${festive.stageSuffix}`,
+    stageEffectLabel: `${baseSpec.stageEffectLabel} · ${festive.stageSuffix}`,
     audioTriggers: [
       ...baseSpec.audioTriggers,
       { delayMs: 260, cue: 'palace_firework' },
@@ -670,7 +800,7 @@ class GiftAnimationEngine {
   }
 
   private getComboKey(event: GiftCelebrationEvent): string {
-    const giftKey = (event.giftId ?? event.giftName.replace(/\s*Ã—\d+$/, '')).trim().toLowerCase();
+    const giftKey = (event.giftId ?? event.giftName.replace(/\s*×\d+$/, '')).trim().toLowerCase();
     return event.isPackage ? `pkg:${giftKey}` : giftKey;
   }
 

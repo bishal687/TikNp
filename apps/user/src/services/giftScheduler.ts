@@ -1,4 +1,4 @@
-﻿import { useSyncExternalStore } from 'react';
+import { useSyncExternalStore } from 'react';
 import { GIFT_CATALOG } from '../data/seedData';
 import {
   FestiveAnimationTriggerProfile,
@@ -326,82 +326,82 @@ const FESTIVAL_GIFT_CURATIONS: Record<string, FestivalGiftCuration> = {
     festivalId: 'dashain',
     giftIds: ['g_tika_jamara', 'g_dhaka', 'g_marigold', 'g_khukuri', 'g_palace'],
     badgeEn: 'Dashain Tika & Jamara',
-    badgeNe: 'à¤¦à¤¶à¥ˆà¤ à¤Ÿà¥€à¤•à¤¾ à¤° à¤œà¤®à¤°à¤¾ à¤µà¤¿à¤¶à¥‡à¤·',
+    badgeNe: 'दशैँ टीका र जमरा विशेष',
     cronExpression: '15 8 * * *',
-    dispatchWindowLabelEn: '08:15 NPT Â· Tika Morning Cron',
-    dispatchWindowLabelNe: 'à¥¦à¥®:à¥§à¥« NPT Â· à¤Ÿà¥€à¤•à¤¾ à¤¬à¤¿à¤¹à¤¾à¤¨à¥€ à¤¤à¤¾à¤²à¤¿à¤•à¤¾',
+    dispatchWindowLabelEn: '08:15 NPT · Tika Morning Cron',
+    dispatchWindowLabelNe: '०८:१५ NPT · टीका बिहानी तालिका',
   },
   tihar: {
     festivalId: 'tihar',
     giftIds: ['g_tihar_diyo', 'g_marigold', 'g_lantern', 'g_selroti', 'g_sarangi'],
     badgeEn: 'Tihar Diyo & Rangoli Lights',
-    badgeNe: 'à¤¤à¤¿à¤¹à¤¾à¤° à¤¦à¤¿à¤¯à¥‹ à¤° à¤°à¤™à¥à¤—à¥‹à¤²à¥€ à¤¸à¤‚à¤•à¤²à¤¨',
+    badgeNe: 'तिहार दियो र रङ्गोली संकलन',
     cronExpression: '30 18 * * *',
-    dispatchWindowLabelEn: '18:30 NPT Â· Evening Diyo Cron',
-    dispatchWindowLabelNe: 'à¥§à¥®:à¥©à¥¦ NPT Â· à¤¸à¤¾à¤à¤ à¤¦à¤¿à¤¯à¥‹ à¤¤à¤¾à¤²à¤¿à¤•à¤¾',
+    dispatchWindowLabelEn: '18:30 NPT · Evening Diyo Cron',
+    dispatchWindowLabelNe: '१८:३० NPT · साँझ दियो तालिका',
   },
   maghe_sankranti: {
     festivalId: 'maghe_sankranti',
     giftIds: ['g_yomari', 'g_selroti', 'g_chiya', 'g_momo'],
     badgeEn: 'Maghi Harvest Warmth',
-    badgeNe: 'à¤®à¤¾à¤˜à¥€ à¤¨à¥à¤¯à¤¾à¤¨à¥‹ à¤¸à¤‚à¤•à¤²à¤¨',
+    badgeNe: 'माघी न्यानो संकलन',
     cronExpression: '0 7 * * *',
-    dispatchWindowLabelEn: '07:00 NPT Â· Maghi Dawn Cron',
-    dispatchWindowLabelNe: 'à¥¦à¥­:à¥¦à¥¦ NPT Â· à¤®à¤¾à¤˜à¥€ à¤¬à¤¿à¤¹à¤¾à¤¨à¥€ à¤¤à¤¾à¤²à¤¿à¤•à¤¾',
+    dispatchWindowLabelEn: '07:00 NPT · Maghi Dawn Cron',
+    dispatchWindowLabelNe: '०७:०० NPT · माघी बिहानी तालिका',
   },
   maha_shivaratri: {
     festivalId: 'maha_shivaratri',
     giftIds: ['g_damaru_trishul', 'g_lantern', 'g_sarangi', 'g_everest'],
     badgeEn: 'Shivaratri Aarti & Damaru',
-    badgeNe: 'à¤¶à¤¿à¤µà¤°à¤¾à¤¤à¥à¤°à¤¿ à¤¡à¤®à¤°à¥ à¤° à¤†à¤°à¤¤à¥€ à¤¸à¤‚à¤•à¤²à¤¨',
+    badgeNe: 'शिवरात्रि डमरु र आरती संकलन',
     cronExpression: '0 19 * * *',
-    dispatchWindowLabelEn: '19:00 NPT Â· Bagmati Aarti Cron',
-    dispatchWindowLabelNe: 'à¥§à¥¯:à¥¦à¥¦ NPT Â· à¤¸à¤¨à¥à¤§à¥à¤¯à¤¾ à¤†à¤°à¤¤à¥€ à¤¤à¤¾à¤²à¤¿à¤•à¤¾',
+    dispatchWindowLabelEn: '19:00 NPT · Bagmati Aarti Cron',
+    dispatchWindowLabelNe: '१९:०० NPT · सन्ध्या आरती तालिका',
   },
   fagu_purnima: {
     festivalId: 'fagu_purnima',
     giftIds: ['g_holi_abir', 'g_rose', 'g_laphing', 'g_dhaka', 'g_galaxy'],
     badgeEn: 'Holi Pichkari & Abir Burst',
-    badgeNe: 'à¤«à¤¾à¤—à¥ à¤ªà¤¿à¤šà¤•à¤¾à¤°à¥€ à¤° à¤…à¤¬à¤¿à¤° à¤‰à¤¤à¥à¤¸à¤µ',
+    badgeNe: 'फागु पिचकारी र अबिर उत्सव',
     cronExpression: '0 10 * * *',
-    dispatchWindowLabelEn: '10:00 NPT Â· Basantapur Color Cron',
-    dispatchWindowLabelNe: 'à¥§à¥¦:à¥¦à¥¦ NPT Â· à¤¹à¥‹à¤²à¥€ à¤‰à¤¤à¥à¤¸à¤µ à¤¤à¤¾à¤²à¤¿à¤•à¤¾',
+    dispatchWindowLabelEn: '10:00 NPT · Basantapur Color Cron',
+    dispatchWindowLabelNe: '१०:०० NPT · होली उत्सव तालिका',
   },
   nepali_new_year: {
     festivalId: 'nepali_new_year',
     giftIds: ['g_palace', 'g_everest', 'g_dhaka', 'g_galaxy', 'g_yacht'],
     badgeEn: 'Naya Barsha Royal Drop',
-    badgeNe: 'à¤¨à¤¯à¤¾à¤ à¤µà¤°à¥à¤· à¤µà¤¿à¤¶à¥‡à¤· à¤¸à¤‚à¤—à¥à¤°à¤¹',
+    badgeNe: 'नयाँ वर्ष विशेष संग्रह',
     cronExpression: '0 0 * * *',
-    dispatchWindowLabelEn: '00:00 NPT Â· New Year Midnight Cron',
-    dispatchWindowLabelNe: 'à¥¦à¥¦:à¥¦à¥¦ NPT Â· à¤®à¤§à¥à¤¯à¤°à¤¾à¤¤ à¤¨à¤µà¤µà¤°à¥à¤· à¤¤à¤¾à¤²à¤¿à¤•à¤¾',
+    dispatchWindowLabelEn: '00:00 NPT · New Year Midnight Cron',
+    dispatchWindowLabelNe: '००:०० NPT · मध्यरात नववर्ष तालिका',
   },
   teej: {
     festivalId: 'teej',
     giftIds: ['g_teej_madal', 'g_marigold', 'g_rose', 'g_dhaka', 'g_sarangi'],
     badgeEn: 'Teej Crimson Madal',
-    badgeNe: 'à¤¤à¥€à¤œ à¤°à¤¾à¤¤à¥‹ à¤®à¤¾à¤¦à¤² à¤¸à¤‚à¤•à¤²à¤¨',
+    badgeNe: 'तीज रातो मादल संकलन',
     cronExpression: '30 9 * * *',
-    dispatchWindowLabelEn: '09:30 NPT Â· Teej Dar Cron',
-    dispatchWindowLabelNe: 'à¥¦à¥¯:à¥©à¥¦ NPT Â· à¤¤à¥€à¤œ à¤µà¤¿à¤¶à¥‡à¤· à¤¤à¤¾à¤²à¤¿à¤•à¤¾',
+    dispatchWindowLabelEn: '09:30 NPT · Teej Dar Cron',
+    dispatchWindowLabelNe: '०९:३० NPT · तीज विशेष तालिका',
   },
   chhath: {
     festivalId: 'chhath',
     giftIds: ['g_chhath_arghya', 'g_selroti', 'g_lantern', 'g_marigold'],
     badgeEn: 'Chhath Surya Arghya',
-    badgeNe: 'à¤›à¤  à¤¸à¥‚à¤°à¥à¤¯ à¤…à¤°à¥à¤˜à¥à¤¯ à¤¸à¤‚à¤•à¤²à¤¨',
+    badgeNe: 'छठ सूर्य अर्घ्य संकलन',
     cronExpression: '45 17 * * *',
-    dispatchWindowLabelEn: '17:45 NPT Â· Sunset Arghya Cron',
-    dispatchWindowLabelNe: 'à¥§à¥­:à¥ªà¥« NPT Â· à¤¸à¥‚à¤°à¥à¤¯à¤¾à¤¸à¥à¤¤ à¤…à¤°à¥à¤˜à¥à¤¯ à¤¤à¤¾à¤²à¤¿à¤•à¤¾',
+    dispatchWindowLabelEn: '17:45 NPT · Sunset Arghya Cron',
+    dispatchWindowLabelNe: '१७:४५ NPT · सूर्यास्त अर्घ्य तालिका',
   },
   yomari_punhi: {
     festivalId: 'yomari_punhi',
     giftIds: ['g_yomari', 'g_momo', 'g_chiya', 'g_selroti', 'g_dhaka'],
     badgeEn: 'Yomari & Sakela Harvest',
-    badgeNe: 'à¤¯à¥‹à¤®à¤°à¥€ à¤° à¤¸à¤¾à¤•à¥‡à¤²à¤¾ à¤µà¤¿à¤¶à¥‡à¤·',
+    badgeNe: 'योमरी र साकेला विशेष',
     cronExpression: '0 12 * * *',
-    dispatchWindowLabelEn: '12:00 NPT Â· Harvest Feast Cron',
-    dispatchWindowLabelNe: 'à¥§à¥¨:à¥¦à¥¦ NPT Â· à¤¯à¥‹à¤®à¤°à¥€ à¤­à¥‹à¤œ à¤¤à¤¾à¤²à¤¿à¤•à¤¾',
+    dispatchWindowLabelEn: '12:00 NPT · Harvest Feast Cron',
+    dispatchWindowLabelNe: '१२:०० NPT · योमरी भोज तालिका',
   },
 };
 
@@ -409,7 +409,7 @@ const BS_SEASONS: BsSeasonProfile[] = [
   {
     id: 'basanta',
     nameEn: 'Basanta (Spring Colors & New Year)',
-    nameNe: 'à¤µà¤¸à¤¨à¥à¤¤ à¤‹à¤¤à¥ (à¤¹à¥‹à¤²à¥€ à¤° à¤¨à¤µà¤µà¤°à¥à¤·)',
+    nameNe: 'वसन्त ऋतु (होली र नववर्ष)',
     months: [11, 0],
     giftIds: ['g_holi_abir', 'g_palace', 'g_rose', 'g_dhaka'],
     accentHex: '#F23868',
@@ -417,7 +417,7 @@ const BS_SEASONS: BsSeasonProfile[] = [
   {
     id: 'grishma',
     nameEn: 'Grishma (Himalayan Lake Season)',
-    nameNe: 'à¤—à¥à¤°à¥€à¤·à¥à¤® à¤‹à¤¤à¥ (à¤«à¥‡à¤µà¤¾ à¤° à¤¯à¤¾à¤¤à¥à¤°à¤¾)',
+    nameNe: 'ग्रीष्म ऋतु (फेवा र यात्रा)',
     months: [1, 2],
     giftIds: ['g_yacht', 'g_chiya', 'g_laphing', 'g_everest'],
     accentHex: '#25F4EE',
@@ -425,7 +425,7 @@ const BS_SEASONS: BsSeasonProfile[] = [
   {
     id: 'barkha',
     nameEn: 'Barkha (Monsoon & Teej Rhythm)',
-    nameNe: 'à¤µà¤°à¥à¤·à¤¾ à¤‹à¤¤à¥ (à¤¤à¥€à¤œ à¤° à¤¸à¤‚à¤—à¥€à¤¤)',
+    nameNe: 'वर्षा ऋतु (तीज र संगीत)',
     months: [3, 4],
     giftIds: ['g_teej_madal', 'g_chiya', 'g_sarangi', 'g_marigold'],
     accentHex: '#A78BFA',
@@ -433,7 +433,7 @@ const BS_SEASONS: BsSeasonProfile[] = [
   {
     id: 'sharad',
     nameEn: 'Sharad (Dashain, Tihar & Chhath Peak)',
-    nameNe: 'à¤¶à¤°à¤¦ à¤‹à¤¤à¥ (à¤¦à¤¶à¥ˆà¤, à¤¤à¤¿à¤¹à¤¾à¤° à¤° à¤›à¤ )',
+    nameNe: 'शरद ऋतु (दशैँ, तिहार र छठ)',
     months: [5, 6],
     giftIds: ['g_tika_jamara', 'g_tihar_diyo', 'g_chhath_arghya', 'g_dhaka', 'g_marigold', 'g_selroti'],
     accentHex: '#FFD166',
@@ -441,7 +441,7 @@ const BS_SEASONS: BsSeasonProfile[] = [
   {
     id: 'hemanta',
     nameEn: 'Hemanta (Yomari Harvest & Peaks)',
-    nameNe: 'à¤¹à¥‡à¤®à¤¨à¥à¤¤ à¤‹à¤¤à¥ (à¤¯à¥‹à¤®à¤°à¥€ à¤° à¤¹à¤¿à¤®à¤¾à¤²)',
+    nameNe: 'हेमन्त ऋतु (योमरी र हिमाल)',
     months: [7, 8],
     giftIds: ['g_yomari', 'g_momo', 'g_selroti', 'g_dhaka', 'g_everest'],
     accentHex: '#25F4EE',
@@ -449,7 +449,7 @@ const BS_SEASONS: BsSeasonProfile[] = [
   {
     id: 'shishir',
     nameEn: 'Shishir (Shivaratri & Maghi Warmth)',
-    nameNe: 'à¤¶à¤¿à¤¶à¤¿à¤° à¤‹à¤¤à¥ (à¤¶à¤¿à¤µà¤°à¤¾à¤¤à¥à¤°à¤¿ à¤° à¤®à¤¾à¤˜à¥€)',
+    nameNe: 'शिशिर ऋतु (शिवरात्रि र माघी)',
     months: [9, 10],
     giftIds: ['g_damaru_trishul', 'g_holi_abir', 'g_chiya', 'g_lantern', 'g_everest'],
     accentHex: '#38BDF8',
@@ -643,8 +643,8 @@ export class GiftScheduler {
         ? `Daily responsible gifting quota (${status.dailyLimitCoins.toLocaleString()} coins) reached for today.`
         : `This gift (${safeCoins.toLocaleString()} coins) exceeds your remaining daily quota (${status.remainingCoins.toLocaleString()} coins left of ${status.dailyLimitCoins.toLocaleString()}).`;
       const reasonNe = status.isLimitReached
-        ? `à¤†à¤œà¤•à¥‹ à¤œà¤¿à¤®à¥à¤®à¥‡à¤µà¤¾à¤° à¤‰à¤ªà¤¹à¤¾à¤° à¤¸à¥€à¤®à¤¾ (${status.dailyLimitCoins.toLocaleString()} à¤¸à¤¿à¤•à¥à¤•à¤¾) à¤ªà¥‚à¤°à¤¾ à¤­à¤‡à¤¸à¤•à¥‡à¤•à¥‹ à¤›à¥¤`
-        : `à¤¯à¥‹ à¤‰à¤ªà¤¹à¤¾à¤° (${safeCoins.toLocaleString()} à¤¸à¤¿à¤•à¥à¤•à¤¾) à¤†à¤œ à¤¬à¤¾à¤à¤•à¥€ à¤°à¤¹à¥‡à¤•à¥‹ à¤¸à¥€à¤®à¤¾ (${status.remainingCoins.toLocaleString()} à¤¸à¤¿à¤•à¥à¤•à¤¾) à¤­à¤¨à¥à¤¦à¤¾ à¤¬à¤¢à¥€ à¤›à¥¤`;
+        ? `आजको जिम्मेवार उपहार सीमा (${status.dailyLimitCoins.toLocaleString()} सिक्का) पूरा भइसकेको छ।`
+        : `यो उपहार (${safeCoins.toLocaleString()} सिक्का) आज बाँकी रहेको सीमा (${status.remainingCoins.toLocaleString()} सिक्का) भन्दा बढी छ।`;
 
       return {
         allowed: false,
@@ -661,7 +661,7 @@ export class GiftScheduler {
       wouldReachLimit,
       wouldExceedLimit: false,
       reasonEn: 'Within daily gifting quota.',
-      reasonNe: 'à¤¦à¥ˆà¤¨à¤¿à¤• à¤‰à¤ªà¤¹à¤¾à¤° à¤¸à¥€à¤®à¤¾à¤­à¤¿à¤¤à¥à¤° à¤›à¥¤',
+      reasonNe: 'दैनिक उपहार सीमाभित्र छ।',
       status,
     };
   }
@@ -836,7 +836,7 @@ export class GiftScheduler {
         ? `${shortFestivalEn} Signature`
         : season.nameEn;
       const matchReasonNe = isFestivalPick
-        ? `${shortFestivalNe} à¤µà¤¿à¤¶à¥‡à¤·`
+        ? `${shortFestivalNe} विशेष`
         : season.nameNe;
 
       gifts.push({
@@ -867,7 +867,7 @@ export class GiftScheduler {
       isFestiveWindow,
       isFestivalPreviewOverride,
       cronScheduleSummary:
-        curation?.dispatchWindowLabelEn ?? '09:00 NPT Â· Daily Autonomous Cron',
+        curation?.dispatchWindowLabelEn ?? '09:00 NPT · Daily Autonomous Cron',
       gifts: gifts.slice(0, 6),
     };
   }
@@ -1016,9 +1016,9 @@ export class GiftScheduler {
       {
         id: 'weekly_chiya',
         titleEn: 'Weekly Morning Chiya Circle',
-        titleNe: 'à¤¸à¤¾à¤ªà¥à¤¤à¤¾à¤¹à¤¿à¤• à¤¬à¤¿à¤¹à¤¾à¤¨à¥€ à¤šà¤¿à¤¯à¤¾ à¤¸à¤®à¥‚à¤¹',
+        titleNe: 'साप्ताहिक बिहानी चिया समूह',
         subtitleEn: 'Send warm Hot Chiya every week to favorite creators',
-        subtitleNe: 'à¤¹à¤°à¥‡à¤• à¤¹à¤ªà¥à¤¤à¤¾ à¤®à¤¨à¤ªà¤°à¥à¤¨à¥‡ à¤•à¥à¤°à¤¿à¤à¤Ÿà¤°à¤¹à¤°à¥‚à¤²à¤¾à¤ˆ à¤¤à¤¾à¤¤à¥‹ à¤šà¤¿à¤¯à¤¾ à¤ªà¤ à¤¾à¤‰à¤¨à¥à¤¹à¥‹à¤¸à¥',
+        subtitleNe: 'हरेक हप्ता मनपर्ने क्रिएटरहरूलाई तातो चिया पठाउनुहोस्',
         giftId: 'g_chiya',
         quantity: 3,
         recurrence: 'weekly',
@@ -1028,9 +1028,9 @@ export class GiftScheduler {
       {
         id: 'weekly_momo',
         titleEn: 'Friday Momo Treat Batch',
-        titleNe: 'à¤¶à¥à¤•à¥à¤°à¤¬à¤¾à¤° à¤®à¥‹à¤®à¥‹ à¤µà¤¿à¤¶à¥‡à¤· à¤¬à¥à¤¯à¤¾à¤š',
+        titleNe: 'शुक्रबार मोमो विशेष ब्याच',
         subtitleEn: 'Weekly appreciation treat across creators',
-        subtitleNe: 'à¤¸à¤¾à¤ªà¥à¤¤à¤¾à¤¹à¤¿à¤• à¤®à¥‹à¤®à¥‹ à¤‰à¤ªà¤¹à¤¾à¤° à¤¤à¤¾à¤²à¤¿à¤•à¤¾',
+        subtitleNe: 'साप्ताहिक मोमो उपहार तालिका',
         giftId: 'g_momo',
         quantity: 2,
         recurrence: 'weekly',
@@ -1040,9 +1040,9 @@ export class GiftScheduler {
       {
         id: 'monthly_rose',
         titleEn: 'Monthly Laligurans Bouquet',
-        titleNe: 'à¤®à¤¾à¤¸à¤¿à¤• à¤²à¤¾à¤²à¥€à¤—à¥à¤°à¤¾à¤à¤¸ à¤¸à¤®à¥à¤®à¤¾à¤¨',
+        titleNe: 'मासिक लालीगुराँस सम्मान',
         subtitleEn: 'Monthly supporter blessing for top creators',
-        subtitleNe: 'à¤®à¤¾à¤¸à¤¿à¤• à¤µà¤¿à¤¶à¥‡à¤· à¤²à¤¾à¤²à¥€à¤—à¥à¤°à¤¾à¤à¤¸ à¤‰à¤ªà¤¹à¤¾à¤°',
+        subtitleNe: 'मासिक विशेष लालीगुराँस उपहार',
         giftId: 'g_rose',
         quantity: 1,
         recurrence: 'monthly',
@@ -1052,9 +1052,9 @@ export class GiftScheduler {
       {
         id: 'monthly_sarangi',
         titleEn: 'Monthly Music & Heritage Patron',
-        titleNe: 'à¤®à¤¾à¤¸à¤¿à¤• à¤¸à¤¾à¤°à¤™à¥à¤—à¥€ à¤¸à¤‚à¤°à¤•à¥à¤·à¤•',
+        titleNe: 'मासिक सारङ्गी संरक्षक',
         subtitleEn: 'Support cultural & acoustic creators monthly',
-        subtitleNe: 'à¤¸à¤¾à¤‚à¤¸à¥à¤•à¥ƒà¤¤à¤¿à¤• à¤° à¤¸à¤‚à¤—à¥€à¤¤ à¤•à¥à¤°à¤¿à¤à¤Ÿà¤°à¤¹à¤°à¥‚à¤²à¤¾à¤ˆ à¤®à¤¾à¤¸à¤¿à¤• à¤¸à¤¹à¤¯à¥‹à¤—',
+        subtitleNe: 'सांस्कृतिक र संगीत क्रिएटरहरूलाई मासिक सहयोग',
         giftId: 'g_sarangi',
         quantity: 1,
         recurrence: 'monthly',
@@ -1106,7 +1106,7 @@ export class GiftScheduler {
       timezone: 'Asia/Kathmandu',
       note:
         input.note?.trim() ||
-        `Scheduled ${input.recurrence} batch gift (${input.gift.name} Ã—${qty})`,
+        `Scheduled ${input.recurrence} batch gift (${input.gift.name} ×${qty})`,
       guardrails: {
         ...DEFAULT_AUTONOMOUS_GUARDRAILS,
         minReserveCoins: reserve,
@@ -1446,42 +1446,42 @@ export class GiftScheduler {
         ? 'Creator Birthday'
         : `${yearsCount}-Year Creator Anniversary`;
       const occasionLabelNe = useBirthday
-        ? 'à¤•à¥à¤°à¤¿à¤à¤Ÿà¤° à¤œà¤¨à¥à¤®à¤¦à¤¿à¤¨'
-        : `${toNepaliDigits(yearsCount)} à¤µà¤°à¥à¤·à¥‡ à¤•à¥à¤°à¤¿à¤à¤Ÿà¤° à¤µà¤¾à¤°à¥à¤·à¤¿à¤•à¥‹à¤¤à¥à¤¸à¤µ`;
+        ? 'क्रिएटर जन्मदिन'
+        : `${toNepaliDigits(yearsCount)} वर्षे क्रिएटर वार्षिकोत्सव`;
 
       const milestoneDetailEn = useBirthday
         ? `Optimal birthday celebration window (${chosen.dateIso})`
-        : `Joined ${creator.joinedAt || '2023'} Â· Anniversary celebration (${chosen.dateIso})`;
+        : `Joined ${creator.joinedAt || '2023'} · Anniversary celebration (${chosen.dateIso})`;
       const milestoneDetailNe = useBirthday
-        ? `à¤¶à¥à¤­à¤•à¤¾à¤®à¤¨à¤¾ à¤‰à¤ªà¤¹à¤¾à¤°à¤•à¤¾ à¤²à¤¾à¤—à¤¿ à¤‰à¤ªà¤¯à¥à¤•à¥à¤¤ à¤œà¤¨à¥à¤®à¤¦à¤¿à¤¨ à¤®à¤¿à¤¤à¤¿ (${chosen.dateIso})`
-        : `à¤†à¤¬à¤¦à¥à¤§ ${creator.joinedAt || 'à¥¨à¥¦à¥¨à¥©'} Â· à¤µà¤¾à¤°à¥à¤·à¤¿à¤•à¥‹à¤¤à¥à¤¸à¤µ à¤®à¤¿à¤¤à¤¿ (${chosen.dateIso})`;
+        ? `शुभकामना उपहारका लागि उपयुक्त जन्मदिन मिति (${chosen.dateIso})`
+        : `आबद्ध ${creator.joinedAt || '२०२३'} · वार्षिकोत्सव मिति (${chosen.dateIso})`;
 
       // Build human-readable interaction signals
       const signalsEn: string[] = [];
       const signalsNe: string[] = [];
       if (sentToCreator.length > 0) {
         signalsEn.push(
-          `Sent ${sentToCreator.length} gift${sentToCreator.length > 1 ? 's' : ''} (${pastCoinsGifted.toLocaleString()} ðŸª™)`
+          `Sent ${sentToCreator.length} gift${sentToCreator.length > 1 ? 's' : ''} (${pastCoinsGifted.toLocaleString()} 🪙)`
         );
         signalsNe.push(
-          `${sentToCreator.length} à¤‰à¤ªà¤¹à¤¾à¤° à¤ªà¤ à¤¾à¤‡à¤à¤•à¥‹ (${pastCoinsGifted.toLocaleString()} ðŸª™)`
+          `${sentToCreator.length} उपहार पठाइएको (${pastCoinsGifted.toLocaleString()} 🪙)`
         );
       }
       if (creator.isFollowing) {
         signalsEn.push('Following & feed affinity match');
-        signalsNe.push('à¤«à¤²à¥‹ à¤—à¤°à¤¿à¤à¤•à¥‹ à¤° à¤«à¤¿à¤¡ à¤°à¥à¤šà¤¿ à¤®à¤¿à¤²à¥à¤¨à¥‡');
+        signalsNe.push('फलो गरिएको र फिड रुचि मिल्ने');
       }
       if (convo) {
         signalsEn.push('Active direct chat history');
-        signalsNe.push('à¤¸à¤•à¥à¤°à¤¿à¤¯ à¤šà¥à¤¯à¤¾à¤Ÿ à¤¸à¤‚à¤µà¤¾à¤¦ à¤‡à¤¤à¤¿à¤¹à¤¾à¤¸');
+        signalsNe.push('सक्रिय च्याट संवाद इतिहास');
       }
       if (genreVal >= 2) {
         signalsEn.push(`Matches your ${creator.genreKey} interest`);
-        signalsNe.push(`à¤¤à¤ªà¤¾à¤ˆà¤‚à¤•à¥‹ ${creator.genreKey} à¤°à¥à¤šà¤¿à¤¸à¤à¤— à¤®à¤¿à¤²à¥à¤¦à¥‹`);
+        signalsNe.push(`तपाईंको ${creator.genreKey} रुचिसँग मिल्दो`);
       }
       if (signalsEn.length === 0) {
         signalsEn.push(`Trending ${creator.genreKey} creator in ${creator.location}`);
-        signalsNe.push(`${creator.location} à¤•à¤¾ à¤²à¥‹à¤•à¤ªà¥à¤°à¤¿à¤¯ ${creator.genreKey} à¤•à¥à¤°à¤¿à¤à¤Ÿà¤°`);
+        signalsNe.push(`${creator.location} का लोकप्रिय ${creator.genreKey} क्रिएटर`);
       }
 
       // Pick optimal gift based on past gifts, creator genre & daily quota headroom
@@ -1533,7 +1533,7 @@ export class GiftScheduler {
         milestoneDetailNe,
         suggestedDateIso: chosen.dateIso,
         bsDateLabelEn: `${bsDate.day} ${bsDate.monthNameEn} ${bsDate.year} BS`,
-        bsDateLabelNe: `${toNepaliDigits(bsDate.day)} ${bsDate.monthNameNe} ${toNepaliDigits(bsDate.year)} à¤µà¤¿.à¤¸à¤‚.`,
+        bsDateLabelNe: `${toNepaliDigits(bsDate.day)} ${bsDate.monthNameNe} ${toNepaliDigits(bsDate.year)} वि.सं.`,
         daysUntil: chosen.daysUntil,
         recommendedTimeLocal: useBirthday ? '09:00' : '19:00',
         interactionScore,

@@ -1,4 +1,4 @@
-﻿import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   Check,
   Gift,
@@ -140,7 +140,7 @@ export const ShortFeedPkBattleCard: React.FC<ShortFeedPkBattleCardProps> = ({
       sessionId: session.id,
       senderUsername: 'live_viewer',
       side,
-      emoji: 'â¤ï¸',
+      emoji: '❤️',
     });
     const id = Date.now() + Math.floor(Math.random() * 1000);
     const leftPct = 42 + Math.floor(Math.random() * 16);
@@ -274,7 +274,7 @@ export const ShortFeedPkBattleCard: React.FC<ShortFeedPkBattleCardProps> = ({
               <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full feed-glass-pill text-[10px] font-extrabold text-white font-mono-num tabular-nums">
                 <Ticket size={11} className="text-[#FF5E7E]" />
                 <span>+1</span>
-                <span className="text-[#25F4EE] italic">Ã—{surgeMult}</span>
+                <span className="text-[#25F4EE] italic">×{surgeMult}</span>
               </span>
             </div>
 
@@ -318,7 +318,7 @@ export const ShortFeedPkBattleCard: React.FC<ShortFeedPkBattleCardProps> = ({
                 className="absolute top-1/2 left-1/2 -translate-x-1/2 z-[var(--z-controls)] pointer-events-none pk-delta-rise"
               >
                 <span className="px-2.5 py-1 rounded-full bg-[#F23868] border border-[#FFD166]/80 text-white font-mono-num tabular-nums text-xs font-black shadow-lg whitespace-nowrap">
-                  +{hostDelta.val.toLocaleString()} âš¡
+                  +{hostDelta.val.toLocaleString()} ⚡
                 </span>
               </div>
             )}
@@ -361,7 +361,7 @@ export const ShortFeedPkBattleCard: React.FC<ShortFeedPkBattleCardProps> = ({
                 className="absolute top-1/2 left-1/2 -translate-x-1/2 z-[var(--z-controls)] pointer-events-none pk-delta-rise"
               >
                 <span className="px-2.5 py-1 rounded-full bg-[#25F4EE] border border-white/80 text-[#090612] font-mono-num tabular-nums text-xs font-black shadow-lg whitespace-nowrap">
-                  +{oppDelta.val.toLocaleString()} âš¡
+                  +{oppDelta.val.toLocaleString()} ⚡
                 </span>
               </div>
             )}
@@ -392,7 +392,7 @@ export const ShortFeedPkBattleCard: React.FC<ShortFeedPkBattleCardProps> = ({
               className="pk-float-reaction absolute top-1/2 z-[var(--z-controls)] pointer-events-none text-2xl"
               style={{ left: `${burst.leftPct}%` }}
             >
-              â¤ï¸
+              ❤️
             </span>
           ))}
 
@@ -487,7 +487,7 @@ export const ShortFeedPkBattleCard: React.FC<ShortFeedPkBattleCardProps> = ({
                 captionExpanded ? 'leading-snug' : 'line-clamp-1 leading-snug'
               }
             >
-              {session.pinnedNotice || session.title} Â· @{session.hostUsername} vs @
+              {session.pinnedNotice || session.title} · @{session.hostUsername} vs @
               {pk.opponentUsername}
             </p>
             <button

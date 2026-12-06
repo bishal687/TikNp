@@ -1,4 +1,4 @@
-﻿import React, { useEffect, useMemo, useState, useCallback } from 'react';
+import React, { useEffect, useMemo, useState, useCallback } from 'react';
 import {
   Bookmark,
   Check,
@@ -28,6 +28,7 @@ import {
 } from 'lucide-react';
 import { AppRoute, CreatorGender, CreatorProfile, HashtagSummary } from '../types/AVYRA';
 import { coreApi, hasCoreToken, type CorePost, type CoreUser } from '../services/coreApi';
+import { recordVideoWatch } from '../services/watchHistory';
 import {
   formatCompactCount,
   getGenreCoverUrl,
@@ -380,9 +381,9 @@ export const DiscoverScreen: React.FC<{ onNavigate: (route: AppRoute) => void }>
                   ? t.discoverVoiceStopAria
                   : t.discoverVoiceStartAria
               }
-              className={`w-8 h-8 rounded-full flex items-center justify-center transition-colors cursor-pointer ${
+              className={`w-9 h-9 rounded-full flex items-center justify-center transition-colors cursor-pointer ${
                 voiceSearch.status === 'listening'
-                  ? 'bg-[#F23868] text-white animate-pulse'
+                  ? 'bg-[#F23868] text-white ring-4 ring-[#F23868]/30'
                   : voiceSearch.status === 'transcribing'
                     ? 'bg-[#25F4EE]/20 text-[#25F4EE]'
                     : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
@@ -764,9 +765,9 @@ export const DiscoverScreen: React.FC<{ onNavigate: (route: AppRoute) => void }>
                         <div className="text-[10px] text-[var(--text-secondary)] truncate font-mono-num">
                           {formatCompactCount(c.followersCount)}{' '}
                           {c.isLiveNow ? (
-                            <span className="text-[#FE2C55] font-bold">Â· LIVE</span>
+                            <span className="text-[#FE2C55] font-bold">· LIVE</span>
                           ) : (
-                            <>Â· {matchReason}</>
+                            <>· {matchReason}</>
                           )}
                         </div>
                       </button>
@@ -815,7 +816,7 @@ export const DiscoverScreen: React.FC<{ onNavigate: (route: AppRoute) => void }>
                         {sound.title}
                       </div>
                       <div className="text-xs text-[var(--text-secondary)] truncate">
-                        {sound.artist} Â· {formatCompactCount(sound.usesCount)} {t.discoverTabVideos}
+                        {sound.artist} · {formatCompactCount(sound.usesCount)} {t.discoverTabVideos}
                       </div>
                     </div>
                     <Play size={16} className="text-[var(--accent)] shrink-0" />
@@ -998,7 +999,7 @@ export const HashtagDetailScreen: React.FC<{
       <AVYRAPageHeader
         onBack={onBack}
         title={normalized}
-        subtitle={`${formatCompactCount(totalViews)} ${t.discoverViews} Â· ${formatCompactCount(totalPosts)} ${t.discoverTabVideos}`}
+        subtitle={`${formatCompactCount(totalViews)} ${t.discoverViews} · ${formatCompactCount(totalPosts)} ${t.discoverTabVideos}`}
         actions={
           <AVYRAButton size="sm" onClick={() => onNavigate({ name: 'Create' })}>
             {formatT(t.hashtagCreateWith, { tag: normalized })}
@@ -1066,7 +1067,7 @@ export const SoundDetailScreen: React.FC<{
       <AVYRAPageHeader
         onBack={onBack}
         title={t.soundTitle}
-        subtitle={`${track.title} Â· ${track.artist}`}
+        subtitle={`${track.title} · ${track.artist}`}
       />
 
       <div className="p-4 sm:p-5 rounded-3xl lg-primary flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -1082,7 +1083,7 @@ export const SoundDetailScreen: React.FC<{
               {track.title}
             </div>
             <div className="text-xs text-[var(--text-secondary)] truncate">
-              {track.artist} Â· {track.durationSec}s
+              {track.artist} · {track.durationSec}s
             </div>
             <div className="text-xs font-mono-num text-[#25F4EE] mt-1">
               {formatT(t.soundUsingCount, { count: formatCompactCount(track.usesCount) })}
@@ -1149,6 +1150,7 @@ export const VideoDetailScreen: React.FC<{
 
   useEffect(() => {
     if (post) {
+      recordVideoWatch(post);
       setResolvingPost(false);
       return;
     }
@@ -1190,7 +1192,7 @@ export const VideoDetailScreen: React.FC<{
         onBack={onBack}
         title={formatT(t.videoDetailOwner, { username: post.creatorUsername })}
         subtitle={post.soundTitle}
-        metaText={`${post.createdAtLabel} Â· ${post.visibility}`}
+        metaText={`${post.createdAtLabel} · ${post.visibility}`}
       />
 
       <div className="grid grid-cols-1 md:grid-cols-[minmax(260px,360px)_1fr] gap-5 items-start">
@@ -1232,7 +1234,7 @@ export const VideoDetailScreen: React.FC<{
                     {post.creatorVerified && <VerifiedBadge size={14} />}
                   </div>
                   <div className="text-xs text-[var(--text-secondary)] truncate">
-                    @{post.creatorUsername} Â· {post.createdAtLabel}
+                    @{post.creatorUsername} · {post.createdAtLabel}
                   </div>
                 </div>
               </button>

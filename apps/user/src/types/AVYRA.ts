@@ -1,4 +1,4 @@
-﻿export enum AVYRAThemeMode {
+export enum AVYRAThemeMode {
   DARK = 'dark',
   LIGHT = 'light',
   SYSTEM = 'system',
@@ -622,6 +622,8 @@ export interface AuthUiState {
 
 import type { AiShortEditorDraft } from './aiStudio';
 
+export type LegalDocTab = 'terms' | 'privacy' | 'guidelines' | 'coins';
+
 export type AppRoute =
   | { name: 'Splash' }
   | { name: 'Auth' }
@@ -671,6 +673,11 @@ export type AppRoute =
   | { name: 'ContentAppeals' }
   | { name: 'CreatorMemberships' }
   | { name: 'CreatorMarketplace' }
+  | { name: 'LegalDocuments'; initialTab?: LegalDocTab }
+  | { name: 'BlockedAccounts' }
+  | { name: 'WatchHistory' }
+  | { name: 'HelpSupport' }
   | { name: 'BackendCenter' };
+
 
 

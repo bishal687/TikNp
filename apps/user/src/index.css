@@ -1,4 +1,4 @@
-﻿@import url("https://fonts.googleapis.com/css2?family=Mukta:wght@400;500;600;700;800&family=Poppins:wght@400;500;600;700;800&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Mukta:wght@400;500;600;700;800&family=Poppins:wght@400;500;600;700;800&display=swap");
 @import "tailwindcss";
 
 @font-face {
@@ -555,7 +555,7 @@ textarea:focus-visible {
 }
 
 /* ============================================================================
-   Creator Profile Card â€” 3D-Inspired Multi-Tier Elevation System
+   Creator Profile Card — 3D-Inspired Multi-Tier Elevation System
    ============================================================================ */
 
 .creator-card-3d {
@@ -1603,8 +1603,8 @@ textarea:focus-visible {
    Layer 35    : Sticky FestiveHeader & section headers (--z-sticky)
    Layer 40    : In-stage drawers (Feed drawers, Live studio drawers, hover tooltips) (--z-drawer)
    Layer 45    : Page-level PK Winner celebration overlay (--z-celebration)
-   Layer 50-55 : Persistent App Chrome â€” Mobile nav (--z-nav), Offline (--z-offline), Banner (--z-banner)
-   Layer 85-96 : Portals & modals â€” Base (--z-modal-base), Sheet (--z-modal-sheet),
+   Layer 50-55 : Persistent App Chrome — Mobile nav (--z-nav), Offline (--z-offline), Banner (--z-banner)
+   Layer 85-96 : Portals & modals — Base (--z-modal-base), Sheet (--z-modal-sheet),
                  Elevated (--z-modal-elevated), Top (--z-modal-top), Fullscreen (--z-modal-fullscreen)
    Layer 110+  : Global Toast (--z-toast) & 3D GiftSendingAnimation portal (--z-gift-overlay)
    ============================================================================ */
@@ -1685,7 +1685,7 @@ textarea:focus-visible {
 }
 
 /* ============================================================================
-   AVYRA â€” LIQUID GLASS 3D DESIGN SYSTEM (All Themes & Motion Preferences)
+   AVYRA — LIQUID GLASS 3D DESIGN SYSTEM (All Themes & Motion Preferences)
    ============================================================================ */
 
 :root {

@@ -1,4 +1,4 @@
-﻿import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Check, Heart, Pause, Play, Volume2, VolumeX } from 'lucide-react';
 import { AVYRAThemeMode } from '../types/AVYRA';
 import { getGenreCoverUrl } from '../data/seedData';
@@ -46,10 +46,10 @@ export const Coin3DBadge: React.FC<{
       style={{
         width: Math.round(size * 0.72),
         height: Math.round(size * 0.72),
-        fontSize: Math.max(9, Math.round(size * 0.42)),
+        fontSize: Math.max(9, Math.round(size * 0.38)),
       }}
     >
-      â‚¹
+      रु
     </span>
   </span>
 );
@@ -103,6 +103,12 @@ export const CreatorAvatar: React.FC<{
   onClick?: () => void;
 }> = ({ displayName, size = 44, isLive = false, genreKey, avatarUrl, onClick }) => {
   const { t } = useAVYRAI18n();
+  const [imgError, setImgError] = useState(false);
+
+  useEffect(() => {
+    setImgError(false);
+  }, [avatarUrl]);
+
   const initials = displayName
     .split(/\s+/)
     .filter(Boolean)
@@ -136,11 +142,12 @@ export const CreatorAvatar: React.FC<{
           fontSize: Math.max(11, Math.round(size * 0.36)),
         }}
       >
-        {avatarUrl ? (
+        {avatarUrl && !imgError ? (
           <img
             src={avatarUrl}
             alt={displayName}
             referrerPolicy="no-referrer"
+            onError={() => setImgError(true)}
             className="w-full h-full object-cover"
           />
         ) : genreKey && size >= 64 ? (
@@ -148,6 +155,7 @@ export const CreatorAvatar: React.FC<{
             src={getGenreCoverUrl(genreKey)}
             alt={displayName}
             referrerPolicy="no-referrer"
+            onError={() => setImgError(true)}
             className="w-full h-full object-cover opacity-85"
           />
         ) : (
@@ -186,7 +194,7 @@ export const BackendHealthBadge: React.FC<{ onClick?: () => void }> = ({ onClick
       <span
         className={`w-2 h-2 rounded-full ${
           isProbingBackend
-            ? 'bg-[#F59E0B] animate-pulse'
+            ? 'bg-[#F59E0B]'
             : isOnline
               ? 'bg-[#22C55E]'
               : 'bg-[#25F4EE]'
@@ -362,6 +370,10 @@ export const AVYRAVideoPlayer: React.FC<{
   const heartTimersRef = useRef<number[]>([]);
 
   const resolvedSrc = videoUri || '';
+  const hasPlayableVideo =
+    Boolean(resolvedSrc) &&
+    resolvedSrc !== '/assets/media/demo_video.mp4' &&
+    !resolvedSrc.endsWith('/demo_video.mp4');
   const posterUrl = getGenreCoverUrl(genreKey);
   const effectiveSpeed = holdSpeed ?? playbackRate;
   const clipStart = Math.max(0, trimStartSec || 0);
@@ -482,11 +494,11 @@ export const AVYRAVideoPlayer: React.FC<{
         alt={genreKey}
         referrerPolicy="no-referrer"
         className={`absolute inset-0 w-full h-full object-cover ${getFilterCssClass(filterPreset)} ${
-          videoFailed ? 'opacity-100' : 'opacity-45'
+          videoFailed || !hasPlayableVideo ? 'opacity-100' : 'opacity-45'
         }`}
       />
 
-      {!videoFailed && (
+      {hasPlayableVideo && !videoFailed && (
         <video
           key={resolvedSrc}
           ref={videoRef}
@@ -541,7 +553,7 @@ export const AVYRAVideoPlayer: React.FC<{
       {/* Tap-and-hold speed HUD (0.5x left hold, 2x right hold) */}
       {holdSpeed !== null && (
         <div className="absolute top-20 left-1/2 -translate-x-1/2 z-[var(--z-fx-top)] pointer-events-none inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full feed-glass-pill text-white text-xs font-mono-num font-extrabold feed-text-shadow shadow-xl">
-          <span>{holdSpeed === 0.5 ? 'âª' : 'â©'}</span>
+          <span>{holdSpeed === 0.5 ? '⏪' : '⏩'}</span>
           <span>{formatT(t.feedHoldSpeed, { speed: holdSpeed })}</span>
         </div>
       )}

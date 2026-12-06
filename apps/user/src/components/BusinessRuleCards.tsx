@@ -1,4 +1,4 @@
-﻿import React, { useState } from 'react';
+import React, { useState } from 'react';
 import { createPortal } from 'react-dom';
 import {
   AlertCircle,
@@ -23,13 +23,12 @@ import {
   getCommissionAndWithdrawalPolicyDisclosure,
   getCreatorMilestoneTier,
   getLiveAccessEligibility,
-  getShortFeedGiftEligibility,
 } from '../engine/businessRules';
 import { Coin3DBadge } from './CommonComponents';
 import { AVYRAButton } from './DesignSystem';
 
 /**
- * 1. FeeBreakdownCard â€” Expandable pre-payment 10% platform fee disclosure
+ * 1. FeeBreakdownCard — Expandable pre-payment 10% platform fee disclosure
  *    Separates platform service fee (10%) from payment provider fees & taxes.
  */
 export const FeeBreakdownCard: React.FC<{
@@ -79,8 +78,8 @@ export const FeeBreakdownCard: React.FC<{
             <span>Coin Purchase Fee Breakdown (10% Platform Fee)</span>
           </div>
           <div className="text-[11px] text-[var(--text-secondary)] font-mono-num mt-0.5">
-            NPR {breakdown.grossAmountNpr.toLocaleString()} gross Â· NPR{' '}
-            {breakdown.platformFeeNpr.toLocaleString()} fee (10%) Â· NPR{' '}
+            NPR {breakdown.grossAmountNpr.toLocaleString()} gross · NPR{' '}
+            {breakdown.platformFeeNpr.toLocaleString()} fee (10%) · NPR{' '}
             {breakdown.remainingCoinValueNpr.toLocaleString()} coin value
           </div>
         </div>
@@ -136,7 +135,7 @@ export const FeeBreakdownCard: React.FC<{
 };
 
 /**
- * 2. PurchaseSummary & TransactionStatusCard â€” Post-purchase itemized receipt
+ * 2. PurchaseSummary & TransactionStatusCard — Post-purchase itemized receipt
  */
 export interface PurchaseReceiptData {
   txId: string;
@@ -171,7 +170,7 @@ export const PurchaseSummary: React.FC<{
               Itemized Purchase Receipt
             </div>
             <div className="text-[11px] font-mono-num text-[var(--text-secondary)] truncate">
-              ID: {receipt.txId} Â· {receipt.timestampLabel}
+              ID: {receipt.txId} · {receipt.timestampLabel}
             </div>
           </div>
         </div>
@@ -261,7 +260,7 @@ export const TransactionStatusCard: React.FC<{
 };
 
 /**
- * 3. CoinBalanceCard â€” Crystal Glass Wallet Hero Balance
+ * 3. CoinBalanceCard — Crystal Glass Wallet Hero Balance
  */
 export const CoinBalanceCard: React.FC<{
   balance: number;
@@ -291,7 +290,7 @@ export const CoinBalanceCard: React.FC<{
             AVYRA Coin Balance
           </div>
           <div className="font-display font-mono-num text-2xl sm:text-3xl font-extrabold text-[var(--text-primary)] mt-0.5">
-            {hideBalance ? 'â€¢â€¢â€¢â€¢â€¢â€¢' : balance.toLocaleString()}{' '}
+            {hideBalance ? '••••••' : balance.toLocaleString()}{' '}
             <span className="text-base text-[#FFD166]">Coins</span>
           </div>
         </div>
@@ -316,19 +315,19 @@ export const CoinBalanceCard: React.FC<{
       <div>
         <div className="text-[10px] text-[var(--text-secondary)]">Purchased</div>
         <div className="font-mono-num text-sm font-extrabold text-[var(--text-primary)] mt-0.5">
-          {hideBalance ? 'â€¢â€¢â€¢' : purchasedCoins.toLocaleString()}
+          {hideBalance ? '•••' : purchasedCoins.toLocaleString()}
         </div>
       </div>
       <div>
         <div className="text-[10px] text-[var(--text-secondary)]">Gifted</div>
         <div className="font-mono-num text-sm font-extrabold text-[#F23868] mt-0.5">
-          {hideBalance ? 'â€¢â€¢â€¢' : spentCoins.toLocaleString()}
+          {hideBalance ? '•••' : spentCoins.toLocaleString()}
         </div>
       </div>
       <div>
         <div className="text-[10px] text-[var(--text-secondary)]">Creator Earned</div>
         <div className="font-mono-num text-sm font-extrabold text-[#25F4EE] mt-0.5">
-          {hideBalance ? 'â€¢â€¢â€¢' : earnedCoins.toLocaleString()}
+          {hideBalance ? '•••' : earnedCoins.toLocaleString()}
         </div>
       </div>
     </div>
@@ -336,7 +335,7 @@ export const CoinBalanceCard: React.FC<{
 );
 
 /**
- * 4. MilestoneProgressCard â€” Creator Follower Milestones (distinct from Verified badge)
+ * 4. MilestoneProgressCard — Creator Follower Milestones (distinct from Verified badge)
  */
 export const MilestoneProgressCard: React.FC<{
   followersCount: number;
@@ -423,7 +422,7 @@ export const MilestoneProgressCard: React.FC<{
 };
 
 /**
- * 5. EligibilityCard & LiveEligibilityNotice â€” >1,000 followers gate for LIVE
+ * 5. EligibilityCard & LiveEligibilityNotice — >1,000 followers gate for LIVE
  */
 export const EligibilityCard: React.FC<{
   title: string;
@@ -510,14 +509,14 @@ export const LiveEligibilityNotice: React.FC<{
 };
 
 /**
- * 6. GiftEligibilityNotice â€” Short Feed (1â€“99, or 1â€“500 if >100K followers) vs LIVE (All)
+ * 6. GiftEligibilityNotice — Short Feed (< 100 coins for all creators) vs LIVE (All gifts unlocked)
  */
 export const GiftEligibilityNotice: React.FC<{
   surface: 'short_feed' | 'live';
   recipientName: string;
   recipientFollowersCount: number;
   className?: string;
-}> = ({ surface, recipientName, recipientFollowersCount, className = '' }) => {
+}> = ({ surface, recipientName, className = '' }) => {
   if (surface === 'live') {
     return (
       <div
@@ -525,38 +524,25 @@ export const GiftEligibilityNotice: React.FC<{
       >
         <Sparkles size={14} className="text-[#25F4EE] shrink-0" />
         <span className="text-[var(--text-secondary)] leading-snug">
-          <strong className="text-[var(--text-primary)]">LIVE Stage Gifts:</strong> All enabled
-          gifts including 500+ VIP animations are unlocked for {recipientName}.
+          <strong className="text-[var(--text-primary)]">LIVE Stage Gifts (All Unlocked):</strong>{' '}
+          All gifts including full-screen Bike, Helicopter &amp; Galaxy animations are unlocked for{' '}
+          {recipientName}.
         </span>
       </div>
     );
   }
 
-  const info = getShortFeedGiftEligibility(recipientFollowersCount);
   return (
     <div
-      className={`rounded-2xl lg-frosted px-3.5 py-2.5 flex items-start gap-2 text-xs border ${
-        info.extendedUnlocked ? 'border-[#FFD166]/45' : 'border-[var(--border-color)]'
-      } ${className}`}
+      className={`rounded-2xl lg-frosted px-3.5 py-2.5 flex items-start gap-2 text-xs border border-[var(--border-color)] ${className}`}
     >
-      <Gift
-        size={14}
-        className={info.extendedUnlocked ? 'text-[#FFD166] shrink-0 mt-0.5' : 'text-[#25F4EE] shrink-0 mt-0.5'}
-      />
+      <Gift size={14} className="text-[#25F4EE] shrink-0 mt-0.5" />
       <div className="text-[var(--text-secondary)] leading-snug">
-        {info.extendedUnlocked ? (
-          <span>
-            <strong className="text-[#FFD166]">Extended Short Feed Unlocked:</strong>{' '}
-            {recipientName} has {info.recipientFollowersCount.toLocaleString()} followers (&gt;100K),
-            unlocking Short Feed gifts up to <strong>500 coins</strong>. Gifts above 500 coins stay LIVE-only.
-          </span>
-        ) : (
-          <span>
-            <strong className="text-[var(--text-primary)]">Short Feed Tier (1â€“99 Coins):</strong>{' '}
-            {recipientName} has {info.recipientFollowersCount.toLocaleString()} followers. Gifts
-            from 100â€“500 coins unlock above 100,000 followers; 500+ luxury gifts are LIVE-only.
-          </span>
-        )}
+        <span>
+          <strong className="text-[var(--text-primary)]">Short Feed Gifts (&lt;100 Coins):</strong>{' '}
+          Showing animated gifts under 100 coins for {recipientName}. 100+ coin stage &amp; luxury
+          gifts are available in LIVE rooms.
+        </span>
       </div>
     </div>
   );
@@ -663,7 +649,7 @@ export const PolicyDisclosure: React.FC<{
 };
 
 /**
- * 8. PaymentConfirmationSheet â€” Liquid Glass Checkout Confirmation
+ * 8. PaymentConfirmationSheet — Liquid Glass Checkout Confirmation
  */
 export const PaymentConfirmationSheet: React.FC<{
   open: boolean;
@@ -750,7 +736,7 @@ export const PaymentConfirmationSheet: React.FC<{
 };
 
 /**
- * 9. UsageLimitCard â€” Digital Wellbeing / Autonomous Spend Guardrails
+ * 9. UsageLimitCard — Digital Wellbeing / Autonomous Spend Guardrails
  */
 export const UsageLimitCard: React.FC<{
   title: string;

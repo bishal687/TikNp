@@ -1,4 +1,4 @@
-﻿import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   Film,
   Gamepad2,
@@ -128,7 +128,7 @@ export const GamingDiscoveryScreen: React.FC<{
           <div className="space-y-1.5 max-w-2xl">
             <div className="inline-flex items-center gap-2 text-xs font-extrabold text-[#25F4EE]">
               <Gamepad2 size={15} />
-              <span>Desktop OBS WebSocket v5 Â· Browser Display Capture Â· Cross-Room PK Option B</span>
+              <span>Desktop OBS WebSocket v5 · Browser Display Capture · Cross-Room PK Option B</span>
             </div>
             <h2 className="font-display text-lg sm:text-xl font-extrabold text-[var(--text-primary)]">
               Go LIVE from Browser Screen Capture or Local OBS Studio
@@ -303,7 +303,7 @@ export const GamingDiscoveryScreen: React.FC<{
               variant="ghost"
               onClick={() => onNavigate({ name: 'Recordings' })}
             >
-              View My Recordings â†’
+              View My Recordings →
             </AVYRAButton>
           }
         />

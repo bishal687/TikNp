@@ -1,4 +1,4 @@
-﻿import express from 'express';
+import express from 'express';
 import { Readable } from 'node:stream';
 import type { Request, Response, NextFunction } from 'express';
 import { GoogleGenAI, Type } from '@google/genai';
@@ -186,7 +186,7 @@ async function createApp() {
   app.use(express.json({ limit: '12mb' }));
 
   // CORS â€” the AVYRA user app runs on a separate Vite origin (default :5173).
-  const allowedOrigins = (process.env.CORS_ORIGINS ?? 'http://localhost:5173,http://localhost:5174,http://127.0.0.1:5173')
+  const allowedOrigins = (process.env.CORS_ORIGINS ?? '*')
     .split(',')
     .map((o) => o.trim())
     .filter(Boolean);
@@ -213,7 +213,6 @@ async function createApp() {
   app.disable('x-powered-by');
   app.use((_req: Request, res: Response, next: NextFunction) => {
     res.setHeader('X-Content-Type-Options', 'nosniff');
-    res.setHeader('X-Frame-Options', 'DENY');
     res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
     res.setHeader('Permissions-Policy', 'camera=(self), microphone=(self), geolocation=()');
     next();
@@ -1457,7 +1456,7 @@ async function createApp() {
 
   const port = Number(process.env.PORT) || 3000;
   const httpServer = createHttpServer(app);
-  const socketOrigins = (process.env.CORS_ORIGINS ?? 'http://localhost:5173,http://localhost:5174,http://127.0.0.1:5173')
+  const socketOrigins = (process.env.CORS_ORIGINS ?? '*')
     .split(',')
     .map((o) => o.trim())
     .filter(Boolean);

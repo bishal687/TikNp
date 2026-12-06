@@ -1,4 +1,4 @@
-﻿import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   Camera,
   CheckCircle2,
@@ -80,7 +80,7 @@ export const GamingStudioWorkspace: React.FC<{
   const [sourceMode, setSourceMode] = useState<StudioSourceMode>(
     initialMode === 'obs' ? 'obs' : 'display'
   );
-  const [title, setTitle] = useState('Nepal Scrims & Gaming LIVE Studio ðŸŽ®');
+  const [title, setTitle] = useState('Nepal Scrims & Gaming LIVE Studio 🎮');
   const [gameTag, setGameTag] = useState(GAMES_LIST[0]);
   const [giftGoal, setGiftGoal] = useState(3000);
   const [startWithPk, setStartWithPk] = useState(false);
@@ -383,7 +383,7 @@ export const GamingStudioWorkspace: React.FC<{
       templateId: startWithPk ? 'tpl_pk' : 'tpl_esports',
       filterPreset: 'Kathmandu Neon',
       maxParticipants: 16,
-      pinnedNotice: `${gameTag} Â· Live Gaming Arena`,
+      pinnedNotice: `${gameTag} · Live Gaming Arena`,
       startWithPk,
     });
     onNavigate({ name: 'LiveRoom', sessionId: created.id });
@@ -404,7 +404,7 @@ export const GamingStudioWorkspace: React.FC<{
       <AVYRAPageHeader
         onBack={onBack}
         title="Gaming & Creator LIVE Studio"
-        subtitle="Browser Display Capture Â· Local OBS WebSocket v5 Â· MediaMTX WHIP/RTMP"
+        subtitle="Browser Display Capture · Local OBS WebSocket v5 · MediaMTX WHIP/RTMP"
         actions={
           <div className="flex flex-wrap items-center gap-2">
             <StreamStatus
@@ -639,7 +639,7 @@ export const GamingStudioWorkspace: React.FC<{
             topLeftBadge={
               recordingActive ? (
                 <span className="px-2.5 py-1 rounded-full bg-[#EF4444] text-white text-[11px] font-mono-num font-extrabold animate-pulse">
-                  â— REC {recordingSec}s
+                  ● REC {recordingSec}s
                 </span>
               ) : undefined
             }
@@ -751,7 +751,7 @@ export const GamingStudioWorkspace: React.FC<{
                       Stream Key:{' '}
                       {showRawKey
                         ? ingestCreds.rawStreamKeyToken
-                        : `${ingestCreds.rawStreamKeyToken.slice(0, 6)}â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢`}
+                        : `${ingestCreds.rawStreamKeyToken.slice(0, 6)}••••••••••••`}
                     </span>
                     <button
                       type="button"

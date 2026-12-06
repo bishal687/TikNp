@@ -1,4 +1,4 @@
-﻿import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { Flame, Heart, Sparkles, Zap } from 'lucide-react';
 import { useLiveBattleFeed } from '../engine/liveBattleFeed';
 import { playPkLargeGiftSfx } from '../services/AVYRAEffects';
@@ -154,7 +154,7 @@ export const LiveInteractionLayer: React.FC<LiveInteractionLayerProps> = ({
                     <span className="truncate max-w-[92px]">
                       @{streak.senderUsername}
                     </span>
-                    <span className="text-white/55">Â·</span>
+                    <span className="text-white/55">·</span>
                     <span className="text-white/85 truncate">{streak.giftName}</span>
                   </div>
                   <div className="flex items-center gap-1.5 text-[10px] font-mono-num tabular-nums">
@@ -167,7 +167,7 @@ export const LiveInteractionLayer: React.FC<LiveInteractionLayerProps> = ({
                     {(streak.pkMultiplier ?? 1) > 1 && (
                       <span className="inline-flex items-center gap-0.5 font-extrabold text-[#25F4EE]">
                         <Zap size={9} />
-                        {streak.pkMultiplier}Ã—
+                        {streak.pkMultiplier}×
                       </span>
                     )}
                     <span className="text-white/80 font-bold">
@@ -195,7 +195,7 @@ export const LiveInteractionLayer: React.FC<LiveInteractionLayerProps> = ({
               }}
             >
               <span className="w-5 h-5 rounded-full bg-[#F23868]/25 border border-[#F23868]/50 flex items-center justify-center shrink-0">
-                {like.emoji === 'â¤ï¸' ? (
+                {like.emoji === '❤️' ? (
                   <Heart size={11} className="text-[#FF5E7E]" fill="#FF5E7E" />
                 ) : (
                   <span className="text-[11px] leading-none">{like.emoji}</span>

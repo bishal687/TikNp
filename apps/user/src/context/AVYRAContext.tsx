@@ -1,4 +1,4 @@
-﻿import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import {
   AuthUiState,
   AutonomousGiftLogRecord,
@@ -297,7 +297,7 @@ function mapServerGift(raw: any, direction: 'sent' | 'received'): GiftHistoryRec
   return {
     id: `srv_gift_${direction}_${raw?.id ?? epoch}`,
     giftName,
-    giftEmoji: catalog?.emoji ?? 'ðŸŽ',
+    giftEmoji: catalog?.emoji ?? '🎁',
     giftCategory: catalog ? resolveGiftCategory(giftName, coinCost) : undefined,
     coinCost,
     peerUsername: String(raw?.counterparty?.username ?? ''),
@@ -442,7 +442,7 @@ interface PersistedAVYRAState {
 
 function buildInitialState(): PersistedAVYRAState {
   const now = Date.now();
-  // Demo seed data only for signed-out dev previews â€” authenticated sessions
+  // Demo seed data only for signed-out dev previews — authenticated sessions
   // are backed exclusively by the server (see purgeDemoContent).
   const DEMO_SEED = import.meta.env.DEV && !hasCoreToken();
   const liveChats: Record<string, LiveChatMessage[]> = {};
@@ -1080,14 +1080,14 @@ export const AVYRAProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         const pickedSupporter =
           roomSupporters[tick % Math.max(1, roomSupporters.length)] ?? {
             username: 'pokhara_fan',
-            topGiftEmoji: 'ðŸŒ¹',
+            topGiftEmoji: '🌹',
           };
         if (tick % 2 === 1) {
           liveBattleFeed.publishLike({
             sessionId: room.id,
             senderUsername: pickedSupporter.username,
             side: tick % 4 === 1 ? 'host' : 'opponent',
-            emoji: 'â¤ï¸',
+            emoji: '❤️',
             countDelta: 1 + (tick % 3),
           });
         }
@@ -1101,7 +1101,7 @@ export const AVYRAProvider: React.FC<{ children: React.ReactNode }> = ({ childre
           liveBattleFeed.publishGiftStreak({
             sessionId: room.id,
             senderUsername: pickedSupporter.username,
-            giftEmoji: pickedSupporter.topGiftEmoji || 'ðŸŒ¹',
+            giftEmoji: pickedSupporter.topGiftEmoji || '🌹',
             giftName: 'Laligurans Rose',
             coins: 45,
             pointsDelta: 45 * mult,
@@ -1150,11 +1150,11 @@ export const AVYRAProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
       const toastMsg = isNepali
         ? type === 'limit_blocked'
-          ? `à¤¦à¥ˆà¤¨à¤¿à¤• à¤‰à¤ªà¤¹à¤¾à¤° à¤¸à¥€à¤®à¤¾ (${limitStr} ðŸª™) à¤ªà¥‚à¤°à¤¾ à¤­à¤¯à¥‹ â€” à¤œà¤¿à¤®à¥à¤®à¥‡à¤µà¤¾à¤° à¤ªà¥à¤°à¤¯à¥‹à¤—à¤•à¤¾ à¤²à¤¾à¤—à¤¿ à¤†à¤œà¤•à¤¾ à¤¥à¤ª à¤‰à¤ªà¤¹à¤¾à¤° à¤°à¥‹à¤•à¤¿à¤à¤•à¤¾ à¤›à¤¨à¥à¥¤`
-          : `à¤†à¤œà¤•à¥‹ à¤¦à¥ˆà¤¨à¤¿à¤• à¤‰à¤ªà¤¹à¤¾à¤° à¤¸à¥€à¤®à¤¾ (${usedStr}/${limitStr} ðŸª™) à¤ªà¥‚à¤°à¤¾ à¤­à¤¯à¥‹à¥¤ à¤œà¤¿à¤®à¥à¤®à¥‡à¤µà¤¾à¤° à¤‰à¤ªà¤¹à¤¾à¤° à¤ªà¥à¤°à¤¯à¥‹à¤—à¤•à¤¾ à¤²à¤¾à¤—à¤¿ à¤§à¤¨à¥à¤¯à¤µà¤¾à¤¦!`
+          ? `दैनिक उपहार सीमा (${limitStr} 🪙) पूरा भयो — जिम्मेवार प्रयोगका लागि आजका थप उपहार रोकिएका छन्।`
+          : `आजको दैनिक उपहार सीमा (${usedStr}/${limitStr} 🪙) पूरा भयो। जिम्मेवार उपहार प्रयोगका लागि धन्यवाद!`
         : type === 'limit_blocked'
-          ? `Daily gifting quota (${limitStr} ðŸª™) reached for today â€” further gifts paused to encourage responsible usage.`
-          : `You've reached today's responsible gifting limit (${usedStr}/${limitStr} ðŸª™). Come back tomorrow or manage your quota in Wallet.`;
+          ? `Daily gifting quota (${limitStr} 🪙) reached for today — further gifts paused to encourage responsible usage.`
+          : `You've reached today's responsible gifting limit (${usedStr}/${limitStr} 🪙). Come back tomorrow or manage your quota in Wallet.`;
 
       triggerHaptic('tap', state.preferences.hapticsEnabled);
       showMessage(toastMsg);
@@ -1171,10 +1171,10 @@ export const AVYRAProvider: React.FC<{ children: React.ReactNode }> = ({ childre
           actorName: 'AVYRA Gift Guard',
           actorUsername: prev.preferences.myUsername,
           message: isNepali
-            ? `à¤¦à¥ˆà¤¨à¤¿à¤• à¤‰à¤ªà¤¹à¤¾à¤° à¤¸à¥€à¤®à¤¾ (${limitStr} ðŸª™) à¤ªà¥‚à¤°à¤¾ à¤­à¤¯à¥‹`
-            : `Daily gifting quota reached (${usedStr}/${limitStr} ðŸª™)`,
+            ? `दैनिक उपहार सीमा (${limitStr} 🪙) पूरा भयो`
+            : `Daily gifting quota reached (${usedStr}/${limitStr} 🪙)`,
           previewText: isNepali
-            ? 'à¤œà¤¿à¤®à¥à¤®à¥‡à¤µà¤¾à¤° à¤–à¤°à¥à¤šà¤•à¤¾ à¤²à¤¾à¤—à¤¿ à¤†à¤œà¤•à¥‹ à¤‰à¤ªà¤¹à¤¾à¤° à¤¸à¥€à¤®à¤¾ à¤ªà¥‚à¤°à¤¾ à¤­à¤à¤•à¥‹ à¤›à¥¤ à¤­à¥‹à¤²à¤¿ à¤ªà¥à¤¨à¤ƒ à¤ªà¥à¤°à¤¯à¤¾à¤¸ à¤—à¤°à¥à¤¨à¥à¤¹à¥‹à¤¸à¥ à¤µà¤¾ à¤µà¤¾à¤²à¥‡à¤Ÿà¤®à¤¾ à¤¸à¥€à¤®à¤¾ à¤¹à¥‡à¤°à¥à¤¨à¥à¤¹à¥‹à¤¸à¥à¥¤'
+            ? 'जिम्मेवार खर्चका लागि आजको उपहार सीमा पूरा भएको छ। भोलि पुनः प्रयास गर्नुहोस् वा वालेटमा सीमा हेर्नुहोस्।'
             : 'Responsible gifting limit active for today. Manage or review your quota anytime in Wallet.',
           timeLabel: 'Just now',
           isRead: false,
@@ -1255,7 +1255,7 @@ export const AVYRAProvider: React.FC<{ children: React.ReactNode }> = ({ childre
           grossGiftedCoins: Math.round(state.preferences.creatorEarnedCoins / 0.7),
           netEarnedCoins: state.preferences.creatorEarnedCoins,
           giftsReceivedCount: state.giftHistory.filter((g) => g.direction === 'received').length,
-          lastGiftEmoji: 'ðŸ‘‘',
+          lastGiftEmoji: '👑',
           lastUpdatedAt: Date.now(),
         };
       }
@@ -1421,7 +1421,7 @@ export const AVYRAProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         isGuest: true,
       },
     }));
-    showMessage('Account temporarily deactivated â€” sign back in anytime within 30 days to restore.');
+    showMessage('Account temporarily deactivated — sign back in anytime within 30 days to restore.');
   }, [showMessage]);
 
   const reactivateAccount = useCallback(async () => {
@@ -1510,7 +1510,7 @@ export const AVYRAProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         setAuthUiState((prev) => ({
           ...prev,
           isSubmitting: false,
-          errorMessage: 'Username must be 3â€“24 characters using lowercase letters, numbers, or _.',
+          errorMessage: 'Username must be 3–24 characters using lowercase letters, numbers, or _.',
         }));
         return false;
       }
@@ -2132,7 +2132,7 @@ export const AVYRAProvider: React.FC<{ children: React.ReactNode }> = ({ childre
           creatorUsername: prevPost?.creatorUsername ?? prev.preferences.myUsername,
           creatorDisplayName: prevPost?.creatorDisplayName ?? prev.preferences.myDisplayName,
           creatorVerified: prevPost?.creatorVerified ?? false,
-          caption: caption.trim() || 'Fresh clip from Kathmandu âœ¨',
+          caption: caption.trim() || 'Fresh clip from Kathmandu ✨',
           hashtags: hashtags.length > 0 ? hashtags : ['#AVYRA', '#Nepal'],
           soundTitle: soundTitle || 'Original Sound',
           soundArtist: soundArtist || prev.preferences.myDisplayName,
@@ -2174,7 +2174,7 @@ export const AVYRAProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       });
       showMessage(
         publishingServerDraft
-          ? 'Publishing draftâ€¦'
+          ? 'Publishing draft…'
           : isDraft
             ? 'Saved to Drafts'
             : existingPostId
@@ -2184,7 +2184,7 @@ export const AVYRAProvider: React.FC<{ children: React.ReactNode }> = ({ childre
                 : 'Video published permanently to your feed!'
       );
       // Upload local video (blob:/data:) to RustFS, then publish the post to the
-      // server so it lands in the shared DB feed â€” not just local state.
+      // server so it lands in the shared DB feed — not just local state.
       const serverPostId = existingPostId ?? `p_user_${now}`;
       const serverEditingId = existingPostId?.startsWith('srv_post_')
         ? existingPostId.slice('srv_post_'.length)
@@ -2320,7 +2320,7 @@ export const AVYRAProvider: React.FC<{ children: React.ReactNode }> = ({ childre
           creatorUsername: state.preferences.myUsername,
           creatorDisplayName: state.preferences.myDisplayName,
           creatorVerified: false,
-          caption: caption.trim() || 'Fresh clip from Kathmandu âœ¨',
+          caption: caption.trim() || 'Fresh clip from Kathmandu ✨',
           hashtags: hashtags.length > 0 ? hashtags : ['#AVYRA', '#Nepal'],
           soundTitle: soundTitle || 'Original Sound',
           soundArtist: soundArtist || state.preferences.myDisplayName,
@@ -2456,6 +2456,10 @@ export const AVYRAProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       quantity?: number;
     }): Promise<boolean> => {
       const qty = Math.max(1, Math.min(99, Math.round(quantity)));
+      if (!liveSessionId && gift.coinCost >= 100) {
+        showMessage('Short Feed only allows gifts under 100 coins. Send 100+ coin stage gifts in LIVE!');
+        return false;
+      }
       const totalCost = gift.coinCost * qty;
       const quotaCheck = giftScheduler.canSendGiftWithinQuota(
         state.preferences.myUsername,
@@ -2466,7 +2470,7 @@ export const AVYRAProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         return false;
       }
       if (state.preferences.coinBalance < totalCost) {
-        showMessage(`Need ${totalCost} coins â€” recharge in Wallet`);
+        showMessage(`Need ${totalCost} coins — recharge in Wallet`);
         return false;
       }
       if (!hasCoreToken()) {
@@ -2474,7 +2478,7 @@ export const AVYRAProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         return false;
       }
       const now = Date.now();
-      const qtySuffix = qty > 1 ? ` Ã—${qty}` : '';
+      const qtySuffix = qty > 1 ? ` ×${qty}` : '';
       const resolvedGender =
         recipientGender ?? resolveCreatorGender(recipientUsername, state.creators);
       const genderLabel =
@@ -2526,7 +2530,7 @@ export const AVYRAProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       const tx: WalletTransaction = {
         id: `tx_${now}`,
         title: `Sent ${gift.name}${qtySuffix} ${gift.emoji}`,
-        subtitle: `-${split.senderDebitCoins} ðŸª™ â†’ @${cleanRecipientKey} (+${split.receiverCreditCoins} ðŸª™ â€¢ ${genderLabel} â€¢ ${gift.category})${liveSessionId ? ' in LIVE Room' : ' on Short Feed'}`,
+        subtitle: `-${split.senderDebitCoins} 🪙 → @${cleanRecipientKey} (+${split.receiverCreditCoins} 🪙 • ${genderLabel} • ${gift.category})${liveSessionId ? ' in LIVE Room' : ' on Short Feed'}`,
         coinDelta: -split.senderDebitCoins,
         amountNpr: null,
         provider: null,
@@ -2597,7 +2601,7 @@ export const AVYRAProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         });
 
         if (liveSessionId) {
-          const multBadge = pkCalc.multiplier > 1 ? ` âš¡${pkCalc.multiplier}Ã— SURGE` : '';
+          const multBadge = pkCalc.multiplier > 1 ? ` ⚡${pkCalc.multiplier}× SURGE` : '';
           const pkNote = pkSide
             ? pkSide === 'opponent'
               ? ` [PK Team Cyan${multBadge}]`
@@ -2606,7 +2610,7 @@ export const AVYRAProvider: React.FC<{ children: React.ReactNode }> = ({ childre
           const chatEntry: LiveChatMessage = {
             id: `lc_${now}`,
             senderName: prev.preferences.myUsername,
-            message: `sent ${gift.name}${qtySuffix} (-${split.senderDebitCoins} ðŸª™ â†’ +${split.receiverCreditCoins} ðŸª™)${pkNote}`,
+            message: `sent ${gift.name}${qtySuffix} (-${split.senderDebitCoins} 🪙 → +${split.receiverCreditCoins} 🪙)${pkNote}`,
             isGift: true,
             giftEmoji: gift.emoji,
           };
@@ -2717,7 +2721,7 @@ export const AVYRAProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       );
       if (!quotaResult.shouldNotifyLimitReached) {
         showMessage(
-          `-${split.senderDebitCoins} ðŸª™ from your wallet â€¢ +${split.receiverCreditCoins} ðŸª™ to @${cleanRecipientKey}!`
+          `-${split.senderDebitCoins} 🪙 from your wallet • +${split.receiverCreditCoins} 🪙 to @${cleanRecipientKey}!`
         );
       }
       void syncWallet();
@@ -2758,13 +2762,17 @@ export const AVYRAProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         return false;
       }
       if (state.preferences.coinBalance < pkg.totalCoins) {
-        showMessage(`Need ${pkg.totalCoins} coins for ${pkg.name} â€” recharge in Wallet`);
+        showMessage(`Need ${pkg.totalCoins} coins for ${pkg.name} — recharge in Wallet`);
         return false;
       }
       const items = pkg.giftIds
         .map((id) => GIFT_CATALOG.find((g) => g.id === id))
         .filter((g): g is GiftItem => Boolean(g));
       if (items.length === 0) return false;
+      if (!liveSessionId && (pkg.totalCoins >= 100 || items.some((g) => g.coinCost >= 100))) {
+        showMessage('Short Feed only allows gifts under 100 coins. Send 100+ coin packages in LIVE!');
+        return false;
+      }
       if (!hasCoreToken()) {
         promptSignIn('Please sign in to send gifts.');
         return false;
@@ -2818,7 +2826,7 @@ export const AVYRAProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       const tx: WalletTransaction = {
         id: `tx_${now}`,
         title: `Sent ${pkg.name} Pack ${leadEmoji}`,
-        subtitle: `-${split.senderDebitCoins} ðŸª™ â†’ @${cleanRecipientKey} (+${split.receiverCreditCoins} ðŸª™ â€¢ ${genderLabel} â€¢ ${pkg.expenseBand})`,
+        subtitle: `-${split.senderDebitCoins} 🪙 → @${cleanRecipientKey} (+${split.receiverCreditCoins} 🪙 • ${genderLabel} • ${pkg.expenseBand})`,
         coinDelta: -split.senderDebitCoins,
         amountNpr: null,
         provider: null,
@@ -2878,11 +2886,11 @@ export const AVYRAProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         });
 
         if (liveSessionId) {
-          const multBadge = pkCalc.multiplier > 1 ? ` âš¡${pkCalc.multiplier}Ã— SURGE` : '';
+          const multBadge = pkCalc.multiplier > 1 ? ` ⚡${pkCalc.multiplier}× SURGE` : '';
           const chatEntry: LiveChatMessage = {
             id: `lc_${now}`,
             senderName: prev.preferences.myUsername,
-            message: `sent ${pkg.name} Pack (-${split.senderDebitCoins} ðŸª™ â†’ +${split.receiverCreditCoins} ðŸª™)${multBadge}`,
+            message: `sent ${pkg.name} Pack (-${split.senderDebitCoins} 🪙 → +${split.receiverCreditCoins} 🪙)${multBadge}`,
             isGift: true,
             giftEmoji: leadEmoji,
           };
@@ -3004,7 +3012,7 @@ export const AVYRAProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       );
       if (!quotaResult.shouldNotifyLimitReached) {
         showMessage(
-          `-${split.senderDebitCoins} ðŸª™ from wallet â€¢ +${split.receiverCreditCoins} ðŸª™ to @${cleanRecipientKey}!`
+          `-${split.senderDebitCoins} 🪙 from wallet • +${split.receiverCreditCoins} 🪙 to @${cleanRecipientKey}!`
         );
       }
       void syncWallet();
@@ -3057,14 +3065,14 @@ export const AVYRAProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         const reason =
           state.preferences.coinBalance < split.senderDebitCoins
             ? `Insufficient coins (${state.preferences.coinBalance}/${split.senderDebitCoins})`
-            : `Skipped to protect reserve floor (${rule.guardrails.minReserveCoins} ðŸª™)`;
+            : `Skipped to protect reserve floor (${rule.guardrails.minReserveCoins} 🪙)`;
         const skippedLog: AutonomousGiftLogRecord = {
           id: `auto_log_skip_${now}`,
           ruleId: rule.id,
           ruleTitle: rule.title,
           direction: 'dispatched',
           status: 'skipped_guardrail',
-          giftName: qty > 1 ? `${rule.giftName} Ã—${qty}` : rule.giftName,
+          giftName: qty > 1 ? `${rule.giftName} ×${qty}` : rule.giftName,
           giftEmoji: rule.giftEmoji,
           giftCategory: rule.giftCategory,
           coinCost: split.senderDebitCoins,
@@ -3088,11 +3096,11 @@ export const AVYRAProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         return false;
       }
 
-      const qtySuffix = qty > 1 ? ` Ã—${qty}` : '';
+      const qtySuffix = qty > 1 ? ` ×${qty}` : '';
       const tx: WalletTransaction = {
         id: `tx_auto_${now}`,
         title: `Auto Gift: ${rule.giftName}${qtySuffix} ${rule.giftEmoji}`,
-        subtitle: `${rule.title} â€¢ -${split.senderDebitCoins} ðŸª™ â†’ @${cleanRecipientKey} (+${split.receiverCreditCoins} ðŸª™)`,
+        subtitle: `${rule.title} • -${split.senderDebitCoins} 🪙 → @${cleanRecipientKey} (+${split.receiverCreditCoins} 🪙)`,
         coinDelta: -split.senderDebitCoins,
         amountNpr: null,
         provider: null,
@@ -3348,10 +3356,10 @@ export const AVYRAProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       const quotaStatus = giftScheduler.getDailyQuotaStatus(state.preferences.myUsername);
       const quotaWarn =
         plan.totalCoinsPerCycle > quotaStatus.dailyLimitCoins
-          ? ` (heads up: ${plan.totalCoinsPerCycle} ðŸª™/cycle exceeds daily quota ${quotaStatus.dailyLimitCoins} ðŸª™)`
+          ? ` (heads up: ${plan.totalCoinsPerCycle} 🪙/cycle exceeds daily quota ${quotaStatus.dailyLimitCoins} 🪙)`
           : '';
       showMessage(
-        `Scheduled ${plan.batchLabel} for ${plan.creatorCount} creator${plan.creatorCount > 1 ? 's' : ''} (${plan.totalCoinsPerCycle.toLocaleString()} ðŸª™/cycle)${quotaWarn}`
+        `Scheduled ${plan.batchLabel} for ${plan.creatorCount} creator${plan.creatorCount > 1 ? 's' : ''} (${plan.totalCoinsPerCycle.toLocaleString()} 🪙/cycle)${quotaWarn}`
       );
       return {
         ok: true,
@@ -3477,7 +3485,7 @@ export const AVYRAProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
       const shortFest = festival.nameEn.split(' (')[0];
       showMessage(
-        `Armed ${targetGift.emoji} ${targetGift.name} for ${shortFest} (${newRule.nextTriggerDateIso}) â†’ @${targetCreator.username}`
+        `Armed ${targetGift.emoji} ${targetGift.name} for ${shortFest} (${newRule.nextTriggerDateIso}) → @${targetCreator.username}`
       );
       return {
         ok: true,
@@ -3534,7 +3542,7 @@ export const AVYRAProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       });
 
       showMessage(
-        `Scheduled ${built.bundle.nameEn} (${newRules.length} staggered gifts) â†’ @${targetCreator.username}`
+        `Scheduled ${built.bundle.nameEn} (${newRules.length} staggered gifts) → @${targetCreator.username}`
       );
       return {
         ok: true,
@@ -3842,8 +3850,8 @@ export const AVYRAProvider: React.FC<{ children: React.ReactNode }> = ({ childre
               id: `lc_${now}`,
               senderName: 'AVYRA_studio',
               message: startWithPk
-                ? `Studio Room LIVE + PK Battle vs @${defaultOpponent.username} started! âš¡`
-                : `Studio Room is LIVE with ${resolvedMaxSeats}-seat stage! Say namaste ðŸ‘‹`,
+                ? `Studio Room LIVE + PK Battle vs @${defaultOpponent.username} started! ⚡`
+                : `Studio Room is LIVE with ${resolvedMaxSeats}-seat stage! Say namaste 👋`,
             },
           ],
         },
@@ -4550,9 +4558,9 @@ export const AVYRAProvider: React.FC<{ children: React.ReactNode }> = ({ childre
             {
               id: `lc_pk_${now}`,
               senderName: 'pk_arena',
-              message: `PK Battle Round started vs @${opponent.username} (${Math.round(durationSec / 60)}m â€¢ Final 30s 2Ã— Surge)! âš¡`,
+              message: `PK Battle Round started vs @${opponent.username} (${Math.round(durationSec / 60)}m • Final 30s 2× Surge)! ⚡`,
               isGift: true,
-              giftEmoji: 'âš¡',
+              giftEmoji: '⚡',
             },
           ],
         },
@@ -4584,7 +4592,7 @@ export const AVYRAProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         side,
         pointsDelta: points,
         contributorUsername: state.preferences.myUsername,
-        giftEmoji: 'âš¡',
+        giftEmoji: '⚡',
         multiplier: points >= 2 ? 2 : 1,
       });
     },
@@ -4736,7 +4744,7 @@ export const AVYRAProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         peerId: creator.id,
         peerName: creator.displayName,
         peerUsername: creator.username,
-        lastMessage: 'Say Namaste to start chatting ðŸ‘‹',
+        lastMessage: 'Say Namaste to start chatting 👋',
         lastTimestampLabel: 'Just now',
         unreadCount: 0,
         isMuted: false,
@@ -4998,10 +5006,10 @@ export const AVYRAProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         : `Offline / Local Preview Mode (${prefsSnap.backendHost}:${prefsSnap.apiPort} not reachable from browser)`,
     });
     setIsProbingBackend(false);
-    showMessage(apiOk ? 'Backend services online' : 'Offline â€” local AVYRA preview active');
+    showMessage(apiOk ? 'Backend services online' : 'Offline — local AVYRA preview active');
   }, [showMessage, state.preferences]);
 
-  // Stable ref to the latest sync callbacks â€” prevents the polling effect
+  // Stable ref to the latest sync callbacks — prevents the polling effect
   // from re-firing on every state change (callback identity churn).
   const syncAllRef = useRef<() => void>(() => {});
   syncAllRef.current = () => {

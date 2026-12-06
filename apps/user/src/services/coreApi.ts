@@ -1,4 +1,4 @@
-﻿// Core API client â€” auth, users, posts/feed, notifications, messaging, wallet.
+// Core API client — auth, users, posts/feed, notifications, messaging, wallet.
 // Talks to the Express backend mounted at /api/v1 (proxied by Vite in dev).
 
 const TOKEN_KEY = 'AVYRA_core_token';
@@ -462,7 +462,7 @@ export const coreApi = {
       .replace(/[^a-z0-9_]/g, '')
       .slice(0, 30);
     if (!/^[a-z0-9_]{3,30}$/.test(username)) {
-      throw new Error('Username must be 3â€“30 characters using lowercase letters, numbers, or _.');
+      throw new Error('Username must be 3–30 characters using lowercase letters, numbers, or _.');
     }
     const data = await coreFetch<any>('/auth/register', {
       method: 'POST',
@@ -930,7 +930,7 @@ export const coreApi = {
     };
   },
 
-  // Media upload â†’ RustFS object storage
+  // Media upload → RustFS object storage
   uploadMedia: (payload: { filename: string; contentType: string; dataBase64: string }) =>
     coreFetch<{ ok: boolean; url: string; key: string }>('/media/upload', {
       method: 'POST',

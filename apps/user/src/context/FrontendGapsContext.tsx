@@ -1,4 +1,4 @@
-﻿import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import {
   CarouselMeta,
   ChatAttachmentMeta,
@@ -250,7 +250,7 @@ export const FrontendGapsProvider: React.FC<{ children: React.ReactNode }> = ({ 
     }
   }, [state]);
 
-  // Sync real stories from the backend (public endpoint â€” guests included).
+  // Sync real stories from the backend (public endpoint — guests included).
   // Falls back to local/preview stories when the API is unreachable.
   useEffect(() => {
     let cancelled = false;

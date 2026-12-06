@@ -1,13 +1,26 @@
-﻿import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
-  Coins, Film, Heart, LayoutGrid, List, Bell, User, Wallet,
-  TrendingUp, Loader2, RefreshCw,
+  Bell,
+  Coins,
+  Film,
+  Heart,
+  LayoutGrid,
+  List,
+  Loader2,
+  RefreshCw,
+  TrendingUp,
+  User,
+  Wallet,
 } from 'lucide-react';
 import { useAVYRA } from '../context/AVYRAContext';
-import { coreApi, type CoreDashboard } from '../services/coreApi';
-import { hasCoreToken } from '../services/coreApi';
+import { coreApi, hasCoreToken, type CoreDashboard } from '../services/coreApi';
+import { DEMO_VIDEO_URL, getGenreCoverUrl } from '../data/seedData';
 import type { AppRoute } from '../types/AVYRA';
-import { AVYRAButton, AVYRAPageHeader } from '../components/DesignSystem';
+import {
+  AVYRAButton,
+  AVYRAIconButton,
+  AVYRAPageHeader,
+} from '../components/DesignSystem';
 import { CreatorAvatar } from '../components/CommonComponents';
 
 const WIDGET_IDS = ['overview', 'stats', 'analytics', 'wallet', 'posts', 'activity'];
@@ -22,12 +35,12 @@ const WIDGET_LABELS: Record<string, string> = {
 };
 
 const STAT_TONES = [
-  'from-[#F23868]/25 to-transparent',
-  'from-[#9B5DE5]/25 to-transparent',
-  'from-[#25F4EE]/20 to-transparent',
-  'from-[#22C55E]/20 to-transparent',
-  'from-[#FFD166]/20 to-transparent',
-  'from-[#FF7B54]/20 to-transparent',
+  'from-[#F23868]/15 to-transparent',
+  'from-[#9B5DE5]/15 to-transparent',
+  'from-[#25F4EE]/15 to-transparent',
+  'from-[#22C55E]/15 to-transparent',
+  'from-[#FFD166]/15 to-transparent',
+  'from-[#FF7B54]/15 to-transparent',
 ];
 
 const StatCard: React.FC<{
@@ -38,30 +51,103 @@ const StatCard: React.FC<{
   onClick?: () => void;
 }> = ({ icon, label, value, tone = 0, onClick }) => (
   <button
+    type="button"
     onClick={onClick}
-    className={`relative flex flex-col items-start gap-1.5 overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-br ${STAT_TONES[tone % STAT_TONES.length]} p-3.5 text-left backdrop-blur transition hover:border-white/25 hover:bg-white/10`}
+    className={`relative flex flex-col items-start gap-1.5 overflow-hidden rounded-2xl lg-primary bg-gradient-to-br ${STAT_TONES[tone % STAT_TONES.length]} p-3.5 text-left transition hover:border-[var(--accent)]/60 cursor-pointer min-h-[96px]`}
   >
-    <span className="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-white/10 text-[#FFD166]">
+    <span className="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-[var(--bg-tertiary)] border border-[var(--border-color)] text-[#FFD166]">
       {icon}
     </span>
-    <span className="font-mono-num text-xl font-extrabold text-white">{value}</span>
-    <span className="text-[11px] font-semibold uppercase tracking-wide text-white/55">{label}</span>
+    <span className="font-mono-num text-xl font-extrabold text-[var(--text-primary)]">
+      {Number(value).toLocaleString()}
+    </span>
+    <span className="text-[11px] font-semibold uppercase tracking-wide text-[var(--text-secondary)]">
+      {label}
+    </span>
   </button>
 );
 
-export const DashboardScreen: React.FC<{ onBack: () => void; onNavigate: (route: AppRoute) => void }> = ({
-  onBack, onNavigate,
-}) => {
-  const { state, showMessage } = useAVYRA();
+export const DashboardScreen: React.FC<{
+  onBack: () => void;
+  onNavigate: (route: AppRoute) => void;
+}> = ({ onBack, onNavigate }) => {
+  const { state, preferences, myPublishedPosts, showMessage } = useAVYRA();
   const [data, setData] = useState<CoreDashboard | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [customizing, setCustomizing] = useState(false);
   const [hiddenWidgets, setHiddenWidgets] = useState<string[]>([]);
 
+  const localFallbackDashboard = useMemo<CoreDashboard>(() => {
+    const totalLikes = myPublishedPosts.reduce((sum, p) => sum + p.likesCount, 0);
+    const totalComments = myPublishedPosts.reduce((sum, p) => sum + p.commentsCount, 0);
+    const followingCount =
+      preferences.serverFollowingCount ??
+      state.creators.filter((c) => c.isFollowing && !c.isBlocked).length;
+    const followersCount =
+      preferences.serverFollowersCount ?? preferences.myFollowersCount ?? 0;
+
+    return {
+      user: {
+        id: 'local-user',
+        displayName: preferences.myDisplayName,
+        username: preferences.myUsername,
+        email: '',
+        bio: preferences.myBio,
+        location: preferences.myLocation,
+        facebookUrl: preferences.myFacebookUrl ?? '',
+        youtubeUrl: preferences.myYoutubeUrl ?? '',
+        instagramUrl: '',
+        websiteUrl: preferences.myWebsiteUrl ?? '',
+        role: 'user',
+        followersCount,
+        followingCount,
+        avatarUrl: preferences.myAvatarUrl ?? null,
+        isVerified: false,
+        accountStatus: preferences.accountStatus ?? 'active',
+        createdAt: new Date().toISOString(),
+      },
+      summary: {
+        followersCount,
+        followingCount,
+        postsCount: myPublishedPosts.length,
+        totalLikes,
+        totalComments,
+        unreadNotifications: state.notifications.filter((n) => !n.isRead).length,
+        wallet: {
+          coinBalance: preferences.coinBalance,
+          lifetimeEarned: preferences.creatorEarnedCoins,
+          lifetimeSpent: preferences.totalSpentCoins,
+        },
+      },
+      recentPosts: myPublishedPosts.slice(0, 8).map((p) => ({
+        id: p.id,
+        videoUrl: p.videoUri,
+        caption: p.caption,
+        genreKey: p.genreKey,
+        likesCount: p.likesCount,
+      })),
+      recentNotifications: state.notifications.slice(0, 6).map((n) => ({
+        id: n.id,
+        read: n.isRead,
+        text: `${n.actorName} ${n.message}`,
+        type: n.category,
+        createdAt: new Date().toISOString(),
+        actor: null,
+      })),
+      dashboardPrefs: {
+        layout: 'expanded',
+        hiddenWidgets: [],
+        widgetOrder: WIDGET_IDS,
+      },
+    };
+  }, [myPublishedPosts, preferences, state.creators, state.notifications]);
+
   const load = useCallback(async () => {
     if (!hasCoreToken()) {
-      setError('Please sign in to view your dashboard.');
+      setData(localFallbackDashboard);
+      setHiddenWidgets([]);
+      setError(null);
       setLoading(false);
       return;
     }
@@ -72,11 +158,12 @@ export const DashboardScreen: React.FC<{ onBack: () => void; onNavigate: (route:
       setData(d);
       setHiddenWidgets(d.dashboardPrefs?.hiddenWidgets ?? []);
     } catch {
-      setError('Could not load dashboard.');
+      setData(localFallbackDashboard);
+      setError(null);
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [localFallbackDashboard]);
 
   useEffect(() => {
     void load();
@@ -85,11 +172,12 @@ export const DashboardScreen: React.FC<{ onBack: () => void; onNavigate: (route:
   const toggleLayout = async () => {
     if (!data) return;
     const next = data.dashboardPrefs?.layout === 'compact' ? 'expanded' : 'compact';
+    setData({ ...data, dashboardPrefs: { ...data.dashboardPrefs, layout: next } });
+    if (!hasCoreToken()) return;
     try {
       await coreApi.updateDashboardPrefs({ layout: next });
-      setData({ ...data, dashboardPrefs: { ...data.dashboardPrefs, layout: next } });
     } catch {
-      showMessage('Could not save layout preference.');
+      showMessage('Could not sync layout preference.');
     }
   };
 
@@ -98,21 +186,25 @@ export const DashboardScreen: React.FC<{ onBack: () => void; onNavigate: (route:
       ? hiddenWidgets.filter((w) => w !== id)
       : [...hiddenWidgets, id];
     setHiddenWidgets(next);
+    setData((d) =>
+      d ? { ...d, dashboardPrefs: { ...d.dashboardPrefs, hiddenWidgets: next } } : d
+    );
+    if (!hasCoreToken()) return;
     try {
       await coreApi.updateDashboardPrefs({
         hiddenWidgets: next,
         layout: data?.dashboardPrefs?.layout,
       });
-      setData((d) => (d ? { ...d, dashboardPrefs: { ...d.dashboardPrefs, hiddenWidgets: next } } : d));
     } catch {
-      setHiddenWidgets(hiddenWidgets);
-      showMessage('Could not save dashboard layout.');
+      showMessage('Saved layout locally.');
     }
   };
 
   const widgetHidden = (id: string) => (hiddenWidgets.includes(id) ? ' hidden' : '');
   const widgetOrder = () => {
-    const saved = (data?.dashboardPrefs?.widgetOrder ?? []).filter((id) => WIDGET_IDS.includes(id));
+    const saved = (data?.dashboardPrefs?.widgetOrder ?? []).filter((id) =>
+      WIDGET_IDS.includes(id)
+    );
     return [...saved, ...WIDGET_IDS.filter((id) => !saved.includes(id))];
   };
   const orderOf = (id: string) => {
@@ -122,8 +214,9 @@ export const DashboardScreen: React.FC<{ onBack: () => void; onNavigate: (route:
   const widgetHideBtn = (id: string) =>
     customizing ? (
       <button
+        type="button"
         onClick={() => void toggleWidget(id)}
-        className="rounded-full bg-white/10 px-2 py-0.5 text-[10px] font-medium text-white/70 hover:bg-white/20"
+        className="min-h-[32px] rounded-full lg-floating px-3 py-1 text-[11px] font-bold text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer"
       >
         Hide
       </button>
@@ -140,59 +233,69 @@ export const DashboardScreen: React.FC<{ onBack: () => void; onNavigate: (route:
       : 0;
 
   return (
-    <div className="min-h-screen bg-AVYRA-bg text-white">
+    <div className="AVYRA-page-container space-y-5">
       <AVYRAPageHeader
         title="My Dashboard"
+        subtitle={hasCoreToken() ? 'Synced creator telemetry' : 'Creator workspace overview'}
         onBack={onBack}
         actions={
           <div className="flex items-center gap-2">
-            <button
+            <AVYRAButton
+              size="sm"
+              variant={customizing ? 'primary' : 'secondary'}
               onClick={() => setCustomizing((c) => !c)}
-              className={`rounded-full px-3 py-1.5 text-xs font-medium ${customizing ? 'bg-AVYRA-accent text-black' : 'bg-white/10 text-white/80 hover:bg-white/20'}`}
             >
               {customizing ? 'Done' : 'Customize'}
-            </button>
-            <button
+            </AVYRAButton>
+            <AVYRAIconButton
+              size="sm"
+              variant="surface"
               onClick={toggleLayout}
+              aria-label={isCompact ? 'Switch to expanded layout' : 'Switch to compact layout'}
               title={isCompact ? 'Switch to expanded layout' : 'Switch to compact layout'}
-              className="rounded-full p-2 hover:bg-white/10"
             >
-              {isCompact ? <List size={18} /> : <LayoutGrid size={18} />}
-            </button>
-            <button onClick={() => void load()} className="rounded-full p-2 hover:bg-white/10">
-              <RefreshCw size={18} className={loading ? 'animate-spin' : ''} />
-            </button>
+              {isCompact ? <List size={16} /> : <LayoutGrid size={16} />}
+            </AVYRAIconButton>
+            <AVYRAIconButton
+              size="sm"
+              variant="surface"
+              onClick={() => void load()}
+              aria-label="Refresh dashboard"
+              title="Refresh dashboard"
+            >
+              <RefreshCw size={16} className={loading ? 'animate-spin' : ''} />
+            </AVYRAIconButton>
           </div>
         }
       />
 
-      <div className={`mx-auto flex max-w-5xl flex-col px-4 pb-24 ${isCompact ? 'gap-4' : 'gap-6'}`}>
+      <div className={`flex flex-col ${isCompact ? 'gap-4' : 'gap-6'}`}>
         {loading && !data && (
-          <div className="flex items-center justify-center py-24 text-white/60">
-            <Loader2 className="mr-2 animate-spin" size={20} /> Loading your dashboardâ€¦
+          <div className="flex items-center justify-center py-24 text-[var(--text-secondary)]">
+            <Loader2 className="mr-2 animate-spin" size={20} /> Loading your dashboard…
           </div>
         )}
 
         {error && !loading && (
-          <div className="rounded-2xl border border-red-500/30 bg-red-500/10 p-6 text-center">
-            <p className="text-sm text-red-300">{error}</p>
-            {hasCoreToken() && (
-              <AVYRAButton className="mt-3" onClick={() => void load()}>Retry</AVYRAButton>
-            )}
+          <div className="rounded-2xl border border-[#EF4444]/40 bg-[#EF4444]/10 p-6 text-center">
+            <p className="text-sm text-[#EF4444] font-medium">{error}</p>
+            <AVYRAButton className="mt-3" onClick={() => void load()}>
+              Retry
+            </AVYRAButton>
           </div>
         )}
 
         {data && u && s && (
           <>
-            {/* A. Welcome / account overview */}
+            {/* Welcome / account overview */}
             <section
-              className={`relative overflow-hidden rounded-3xl border border-white/10 bg-gradient-to-br from-[#F23868]/25 via-[#9B5DE5]/15 to-[#25F4EE]/10 p-5${widgetHidden('overview')}`}
+              className={`relative overflow-hidden rounded-3xl lg-crystal p-5${widgetHidden('overview')}`}
               style={{ order: orderOf('overview') }}
             >
               <div className="pointer-events-none absolute -top-14 -right-10 h-40 w-40 rounded-full bg-[#25F4EE]/15 blur-3xl" />
-              <div className="pointer-events-none absolute -bottom-16 -left-10 h-40 w-40 rounded-full bg-[#F23868]/20 blur-3xl" />
-              <div className="relative flex items-center gap-4">
-                <div className="rounded-full bg-gradient-to-tr from-[#F23868] via-[#FFD166] to-[#25F4EE] p-[2px]">
+              <div className="pointer-events-none absolute -bottom-16 -left-10 h-40 w-40 rounded-full bg-[#F23868]/15 blur-3xl" />
+              <div className="relative flex flex-wrap items-center gap-4">
+                <div className="rounded-full bg-gradient-to-tr from-[#F23868] via-[#FFD166] to-[#25F4EE] p-[2px] shrink-0">
                   <div className="rounded-full bg-[var(--bg-primary)] p-[3px]">
                     <CreatorAvatar
                       displayName={u.displayName}
@@ -202,16 +305,22 @@ export const DashboardScreen: React.FC<{ onBack: () => void; onNavigate: (route:
                   </div>
                 </div>
                 <div className="min-w-0 flex-1">
-                  <h2 className="truncate text-xl font-extrabold">{u.displayName}</h2>
-                  <p className="truncate text-sm text-white/60">@{u.username}</p>
-                  {u.bio && <p className="mt-1 line-clamp-2 text-sm text-white/70">{u.bio}</p>}
+                  <h2 className="font-display truncate text-xl font-extrabold text-[var(--text-primary)]">
+                    {u.displayName}
+                  </h2>
+                  <p className="truncate text-sm text-[var(--text-secondary)]">@{u.username}</p>
+                  {u.bio && (
+                    <p className="mt-1 line-clamp-2 text-xs sm:text-sm text-[var(--text-secondary)]">
+                      {u.bio}
+                    </p>
+                  )}
                 </div>
-                <div className="flex shrink-0 flex-col items-end gap-1.5 text-right text-[11px] text-white/60">
+                <div className="flex shrink-0 flex-col items-end gap-1.5 text-right text-[11px] text-[var(--text-secondary)]">
                   <span
-                    className={`rounded-full px-2 py-0.5 font-bold ${
+                    className={`rounded-full px-2.5 py-0.5 font-bold ${
                       u.isVerified
-                        ? 'bg-[#25F4EE]/15 text-[#25F4EE]'
-                        : 'bg-white/10 text-white/70'
+                        ? 'bg-[#25F4EE]/15 text-[#25F4EE] border border-[#25F4EE]/30'
+                        : 'lg-floating text-[var(--text-secondary)]'
                     }`}
                   >
                     {u.isVerified ? 'Verified' : 'Standard'}
@@ -219,7 +328,8 @@ export const DashboardScreen: React.FC<{ onBack: () => void; onNavigate: (route:
                   <span>Joined {new Date(u.createdAt).toLocaleDateString()}</span>
                 </div>
               </div>
-              <div className="relative mt-4 grid grid-cols-3 gap-2">
+
+              <div className="relative mt-4 grid grid-cols-3 gap-2.5">
                 {[
                   { label: 'Followers', value: s.followersCount },
                   { label: 'Following', value: s.followingCount },
@@ -227,12 +337,12 @@ export const DashboardScreen: React.FC<{ onBack: () => void; onNavigate: (route:
                 ].map((m) => (
                   <div
                     key={m.label}
-                    className="rounded-2xl border border-white/10 bg-black/25 px-3 py-2 text-center"
+                    className="rounded-2xl AVYRA-surface-2 px-3 py-2.5 text-center"
                   >
-                    <p className="font-mono-num text-lg font-extrabold text-white">
+                    <p className="font-mono-num text-lg font-extrabold text-[var(--text-primary)]">
                       {Number(m.value).toLocaleString()}
                     </p>
-                    <p className="text-[10px] font-semibold uppercase tracking-wide text-white/50">
+                    <p className="text-[10px] font-semibold uppercase tracking-wide text-[var(--text-secondary)]">
                       {m.label}
                     </p>
                   </div>
@@ -242,141 +352,277 @@ export const DashboardScreen: React.FC<{ onBack: () => void; onNavigate: (route:
 
             {/* Stats grid */}
             <section
-              className={`grid gap-3 ${isCompact ? 'grid-cols-3' : 'grid-cols-2 sm:grid-cols-3 lg:grid-cols-6'}${widgetHidden('stats')}`}
+              className={`grid gap-3 ${
+                isCompact ? 'grid-cols-3' : 'grid-cols-2 sm:grid-cols-3 lg:grid-cols-6'
+              }${widgetHidden('stats')}`}
               style={{ order: orderOf('stats') }}
             >
-              <StatCard tone={0} icon={<Film size={17} />} label="Posts" value={s.postsCount} onClick={() => onNavigate({ name: 'Profile' })} />
-              <StatCard tone={1} icon={<Heart size={17} />} label="Likes" value={s.totalLikes} onClick={() => onNavigate({ name: 'Profile' })} />
-              <StatCard tone={2} icon={<User size={17} />} label="Followers" value={s.followersCount} onClick={() => onNavigate({ name: 'Profile' })} />
-              <StatCard tone={3} icon={<TrendingUp size={17} />} label="Following" value={s.followingCount} onClick={() => onNavigate({ name: 'Profile' })} />
-              <StatCard tone={4} icon={<Bell size={17} />} label="Unread" value={s.unreadNotifications} onClick={() => onNavigate({ name: 'Notifications' })} />
-              <StatCard tone={5} icon={<Coins size={17} />} label="Coins" value={s.wallet?.coinBalance ?? 0} onClick={() => onNavigate({ name: 'Wallet' })} />
+              <StatCard
+                tone={0}
+                icon={<Film size={17} />}
+                label="Posts"
+                value={s.postsCount}
+                onClick={() => onNavigate({ name: 'Profile' })}
+              />
+              <StatCard
+                tone={1}
+                icon={<Heart size={17} />}
+                label="Likes"
+                value={s.totalLikes}
+                onClick={() => onNavigate({ name: 'Profile' })}
+              />
+              <StatCard
+                tone={2}
+                icon={<User size={17} />}
+                label="Followers"
+                value={s.followersCount}
+                onClick={() => onNavigate({ name: 'Profile' })}
+              />
+              <StatCard
+                tone={3}
+                icon={<TrendingUp size={17} />}
+                label="Following"
+                value={s.followingCount}
+                onClick={() => onNavigate({ name: 'Profile' })}
+              />
+              <StatCard
+                tone={4}
+                icon={<Bell size={17} />}
+                label="Unread"
+                value={s.unreadNotifications}
+                onClick={() => onNavigate({ name: 'Notifications' })}
+              />
+              <StatCard
+                tone={5}
+                icon={<Coins size={17} />}
+                label="Coins"
+                value={s.wallet?.coinBalance ?? 0}
+                onClick={() => onNavigate({ name: 'Wallet' })}
+              />
             </section>
 
             {/* Creator analytics */}
             <section
-              className={`rounded-3xl border border-white/10 bg-white/5 p-5${widgetHidden('analytics')}`}
+              className={`rounded-3xl lg-primary p-5${widgetHidden('analytics')}`}
               style={{ order: orderOf('analytics') }}
             >
-              <div className="mb-3 flex items-center justify-between">
+              <div className="mb-3 flex items-center justify-between gap-2">
                 <div>
-                  <h3 className="flex items-center gap-2 font-semibold">
-                    <TrendingUp size={18} className="text-[#25F4EE]" /> Creator analytics
+                  <h3 className="font-display flex items-center gap-2 font-bold text-[var(--text-primary)]">
+                    <TrendingUp size={18} className="text-[var(--secondary-accent)]" /> Creator analytics
                   </h3>
-                  <p className="mt-0.5 text-[11px] text-white/45">
-                    Live from your account Â· updates with every sync
+                  <p className="mt-0.5 text-xs text-[var(--text-secondary)]">
+                    Performance snapshot across published clips
                   </p>
                 </div>
                 {widgetHideBtn('analytics')}
               </div>
               <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
-                <div className="rounded-2xl border border-white/10 bg-black/25 p-3">
-                  <p className="font-mono-num text-lg font-extrabold text-white">{avgLikes.toLocaleString()}</p>
-                  <p className="text-[10px] font-semibold uppercase tracking-wide text-white/50">Avg likes / post</p>
+                <div className="rounded-2xl AVYRA-surface-2 p-3">
+                  <p className="font-mono-num text-lg font-extrabold text-[var(--text-primary)]">
+                    {avgLikes.toLocaleString()}
+                  </p>
+                  <p className="text-[10px] font-semibold uppercase tracking-wide text-[var(--text-secondary)]">
+                    Avg likes / post
+                  </p>
                 </div>
-                <div className="rounded-2xl border border-white/10 bg-black/25 p-3">
-                  <p className="font-mono-num text-lg font-extrabold text-white">{avgComments.toLocaleString()}</p>
-                  <p className="text-[10px] font-semibold uppercase tracking-wide text-white/50">Avg comments / post</p>
+                <div className="rounded-2xl AVYRA-surface-2 p-3">
+                  <p className="font-mono-num text-lg font-extrabold text-[var(--text-primary)]">
+                    {avgComments.toLocaleString()}
+                  </p>
+                  <p className="text-[10px] font-semibold uppercase tracking-wide text-[var(--text-secondary)]">
+                    Avg comments / post
+                  </p>
                 </div>
-                <div className="rounded-2xl border border-white/10 bg-black/25 p-3">
-                  <p className="font-mono-num text-lg font-extrabold text-[#25F4EE]">
+                <div className="rounded-2xl AVYRA-surface-2 p-3">
+                  <p className="font-mono-num text-lg font-extrabold text-[var(--secondary-accent)]">
                     {engagementRate.toFixed(1)}%
                   </p>
-                  <p className="text-[10px] font-semibold uppercase tracking-wide text-white/50">Engagement rate</p>
+                  <p className="text-[10px] font-semibold uppercase tracking-wide text-[var(--text-secondary)]">
+                    Engagement rate
+                  </p>
                 </div>
-                <div className="rounded-2xl border border-white/10 bg-black/25 p-3">
+                <div className="rounded-2xl AVYRA-surface-2 p-3">
                   <p className="font-mono-num text-lg font-extrabold text-[#FFD166]">
                     {s.totalComments.toLocaleString()}
                   </p>
-                  <p className="text-[10px] font-semibold uppercase tracking-wide text-white/50">Total comments</p>
+                  <p className="text-[10px] font-semibold uppercase tracking-wide text-[var(--text-secondary)]">
+                    Total comments
+                  </p>
                 </div>
               </div>
             </section>
 
             {customizing && hiddenWidgets.length > 0 && (
-              <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-dashed border-white/15 p-3">
-                <span className="text-xs text-white/50">Hidden widgets:</span>
+              <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-dashed border-[var(--border-color)] p-3">
+                <span className="text-xs text-[var(--text-secondary)]">Hidden widgets:</span>
                 {hiddenWidgets.map((id) => (
                   <button
                     key={id}
+                    type="button"
                     onClick={() => void toggleWidget(id)}
-                    className="rounded-full bg-white/10 px-2.5 py-1 text-xs text-white/80 hover:bg-white/20"
+                    className="rounded-full lg-floating px-3 py-1 text-xs font-semibold text-[var(--text-primary)] hover:border-[var(--accent)] cursor-pointer"
                   >
-                    {WIDGET_LABELS[id] ?? id} Â· show
+                    {WIDGET_LABELS[id] ?? id} · show
                   </button>
                 ))}
               </div>
             )}
 
-            {/* E. Wallet summary */}
-            <section className={`rounded-3xl border border-white/10 bg-white/5 p-5${widgetHidden('wallet')}`} style={{ order: orderOf('wallet') }}>
-              <div className="mb-3 flex items-center justify-between">
-                <h3 className="flex items-center gap-2 font-semibold"><Wallet size={18} className="text-AVYRA-accent" /> Wallet</h3>
+            {/* Wallet summary */}
+            <section
+              className={`rounded-3xl lg-primary p-5${widgetHidden('wallet')}`}
+              style={{ order: orderOf('wallet') }}
+            >
+              <div className="mb-3 flex items-center justify-between gap-2">
+                <h3 className="font-display flex items-center gap-2 font-bold text-[var(--text-primary)]">
+                  <Wallet size={18} className="text-[var(--accent)]" /> Wallet
+                </h3>
                 <div className="flex items-center gap-2">
                   {widgetHideBtn('wallet')}
-                  <button onClick={() => onNavigate({ name: 'Wallet' })} className="text-xs text-AVYRA-accent">View all â†’</button>
+                  <button
+                    type="button"
+                    onClick={() => onNavigate({ name: 'Wallet' })}
+                    className="text-xs font-bold text-[var(--accent)] hover:underline cursor-pointer"
+                  >
+                    View all →
+                  </button>
                 </div>
               </div>
               {s.wallet ? (
                 <div className="grid grid-cols-3 gap-3 text-center">
-                  <div><p className="text-xl font-bold text-AVYRA-accent">{s.wallet.coinBalance}</p><p className="text-xs text-white/50">Balance</p></div>
-                  <div><p className="text-xl font-bold">{s.wallet.lifetimeEarned}</p><p className="text-xs text-white/50">Earned</p></div>
-                  <div><p className="text-xl font-bold">{s.wallet.lifetimeSpent}</p><p className="text-xs text-white/50">Spent</p></div>
+                  <div className="rounded-2xl AVYRA-surface-2 py-2.5 px-2">
+                    <p className="font-mono-num text-xl font-extrabold text-[var(--accent)]">
+                      {s.wallet.coinBalance.toLocaleString()}
+                    </p>
+                    <p className="text-xs text-[var(--text-secondary)]">Balance</p>
+                  </div>
+                  <div className="rounded-2xl AVYRA-surface-2 py-2.5 px-2">
+                    <p className="font-mono-num text-xl font-extrabold text-[var(--text-primary)]">
+                      {s.wallet.lifetimeEarned.toLocaleString()}
+                    </p>
+                    <p className="text-xs text-[var(--text-secondary)]">Earned</p>
+                  </div>
+                  <div className="rounded-2xl AVYRA-surface-2 py-2.5 px-2">
+                    <p className="font-mono-num text-xl font-extrabold text-[var(--text-primary)]">
+                      {s.wallet.lifetimeSpent.toLocaleString()}
+                    </p>
+                    <p className="text-xs text-[var(--text-secondary)]">Spent</p>
+                  </div>
                 </div>
               ) : (
-                <p className="text-sm text-white/50">No wallet activity yet.</p>
+                <p className="text-sm text-[var(--text-secondary)]">No wallet activity yet.</p>
               )}
             </section>
 
-            {/* C. Recent content */}
-            <section className={`rounded-3xl border border-white/10 bg-white/5 p-5${widgetHidden('posts')}`} style={{ order: orderOf('posts') }}>
-              <div className="mb-3 flex items-center justify-between">
-                <h3 className="flex items-center gap-2 font-semibold"><Film size={18} className="text-AVYRA-accent" /> Recent posts</h3>
+            {/* Recent content */}
+            <section
+              className={`rounded-3xl lg-primary p-5${widgetHidden('posts')}`}
+              style={{ order: orderOf('posts') }}
+            >
+              <div className="mb-3 flex items-center justify-between gap-2">
+                <h3 className="font-display flex items-center gap-2 font-bold text-[var(--text-primary)]">
+                  <Film size={18} className="text-[var(--accent)]" /> Recent posts
+                </h3>
                 <div className="flex items-center gap-2">
                   {widgetHideBtn('posts')}
-                  <button onClick={() => onNavigate({ name: 'Profile' })} className="text-xs text-AVYRA-accent">Manage â†’</button>
+                  <button
+                    type="button"
+                    onClick={() => onNavigate({ name: 'Profile' })}
+                    className="text-xs font-bold text-[var(--accent)] hover:underline cursor-pointer"
+                  >
+                    Manage →
+                  </button>
                 </div>
               </div>
               {data.recentPosts.length === 0 ? (
-                <p className="text-sm text-white/50">You haven't published anything yet.</p>
+                <p className="text-sm text-[var(--text-secondary)]">
+                  You haven&apos;t published anything yet.
+                </p>
               ) : (
-                <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
-                  {data.recentPosts.map((p) => (
-                    <button
-                      key={p.id}
-                      onClick={() => onNavigate({ name: 'VideoDetail', postId: p.id })}
-                      className="relative aspect-[9/16] overflow-hidden rounded-xl bg-white/5"
-                    >
-                      {p.videoUrl ? (
-                        <video src={p.videoUrl} className="h-full w-full object-cover" muted playsInline />
-                      ) : (
-                        <div className="flex h-full items-center justify-center text-white/30"><Film size={20} /></div>
-                      )}
-                      <span className="absolute bottom-1 left-1 rounded bg-black/60 px-1.5 py-0.5 text-[10px]">{p.likesCount} likes</span>
-                    </button>
-                  ))}
+                <div className="grid grid-cols-3 gap-2.5 sm:grid-cols-4">
+                  {data.recentPosts.map((p: any) => {
+                    const hasRealVideo =
+                      Boolean(p.videoUrl) &&
+                      p.videoUrl !== DEMO_VIDEO_URL &&
+                      !String(p.videoUrl).endsWith('/demo_video.mp4');
+                    return (
+                      <button
+                        key={p.id}
+                        type="button"
+                        onClick={() => onNavigate({ name: 'VideoDetail', postId: p.id })}
+                        className="relative aspect-[9/16] overflow-hidden rounded-2xl border border-[var(--border-color)] bg-black card-3d cursor-pointer"
+                      >
+                        {hasRealVideo ? (
+                          <video
+                            src={p.videoUrl}
+                            className="h-full w-full object-cover"
+                            muted
+                            playsInline
+                          />
+                        ) : (
+                          <img
+                            src={getGenreCoverUrl(p.genreKey || 'entertainment')}
+                            alt={p.caption || 'Creator short'}
+                            referrerPolicy="no-referrer"
+                            className="h-full w-full object-cover"
+                          />
+                        )}
+                        <span className="absolute inset-x-0 bottom-0 h-12 bg-gradient-to-t from-black/75 to-transparent pointer-events-none" />
+                        <span className="absolute bottom-1.5 left-1.5 rounded-full bg-black/70 px-2 py-0.5 text-[10px] font-mono-num font-bold text-white">
+                          ♥ {Number(p.likesCount || 0).toLocaleString()}
+                        </span>
+                      </button>
+                    );
+                  })}
                 </div>
               )}
             </section>
 
-            {/* G. Recent notifications */}
-            <section className={`rounded-3xl border border-white/10 bg-white/5 p-5${widgetHidden('activity')}`} style={{ order: orderOf('activity') }}>
-              <div className="mb-3 flex items-center justify-between">
-                <h3 className="flex items-center gap-2 font-semibold"><Bell size={18} className="text-AVYRA-accent" /> Recent activity</h3>
+            {/* Recent notifications */}
+            <section
+              className={`rounded-3xl lg-primary p-5${widgetHidden('activity')}`}
+              style={{ order: orderOf('activity') }}
+            >
+              <div className="mb-3 flex items-center justify-between gap-2">
+                <h3 className="font-display flex items-center gap-2 font-bold text-[var(--text-primary)]">
+                  <Bell size={18} className="text-[var(--accent)]" /> Recent activity
+                </h3>
                 <div className="flex items-center gap-2">
                   {widgetHideBtn('activity')}
-                  <button onClick={() => onNavigate({ name: 'Notifications' })} className="text-xs text-AVYRA-accent">All â†’</button>
+                  <button
+                    type="button"
+                    onClick={() => onNavigate({ name: 'Notifications' })}
+                    className="text-xs font-bold text-[var(--accent)] hover:underline cursor-pointer"
+                  >
+                    All →
+                  </button>
                 </div>
               </div>
               {data.recentNotifications.length === 0 ? (
-                <p className="text-sm text-white/50">No notifications yet.</p>
+                <p className="text-sm text-[var(--text-secondary)]">No notifications yet.</p>
               ) : (
                 <ul className="space-y-2">
                   {data.recentNotifications.map((n, i) => (
-                    <li key={n.id ?? i} className={`flex items-start gap-3 rounded-xl p-2 text-sm ${n.read ? 'text-white/50' : 'text-white'}`}>
-                      <span className={`mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full ${n.read ? 'bg-white/20' : 'bg-AVYRA-accent'}`} />
-                      <span className="flex-1">{n.text ?? n.type}</span>
-                      {n.createdAt && <span className="text-xs text-white/40">{new Date(n.createdAt).toLocaleDateString()}</span>}
+                    <li
+                      key={n.id ?? i}
+                      className={`flex items-start gap-3 rounded-xl px-2.5 py-2 text-sm ${
+                        n.read
+                          ? 'text-[var(--text-secondary)]'
+                          : 'AVYRA-surface-2 text-[var(--text-primary)] font-medium'
+                      }`}
+                    >
+                      <span
+                        className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${
+                          n.read ? 'bg-[var(--border-color)]' : 'bg-[var(--accent)]'
+                        }`}
+                      />
+                      <span className="flex-1 min-w-0">{n.text ?? n.type}</span>
+                      {n.createdAt && (
+                        <span className="text-xs text-[var(--text-secondary)] shrink-0">
+                          {new Date(n.createdAt).toLocaleDateString()}
+                        </span>
+                      )}
                     </li>
                   ))}
                 </ul>
@@ -388,4 +634,3 @@ export const DashboardScreen: React.FC<{ onBack: () => void; onNavigate: (route:
     </div>
   );
 };
-

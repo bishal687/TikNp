@@ -1,4 +1,4 @@
-﻿import React, { useEffect, useId, useState } from 'react';
+import React, { useEffect, useId, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Flag, ShieldAlert, X } from 'lucide-react';
 import { CreatorProfile } from '../../types/AVYRA';

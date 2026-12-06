@@ -1,4 +1,4 @@
-﻿import React, { useMemo, useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import {
   ArrowDown,
@@ -112,7 +112,7 @@ export const AddToPlaylistModal: React.FC<{
                         {pl.title}
                       </div>
                       <div className="text-[11px] text-[var(--text-secondary)]">
-                        {formatT(t.playlistsEpisodesCount, { count: pl.postIds.length })} Â· {pl.visibility}
+                        {formatT(t.playlistsEpisodesCount, { count: pl.postIds.length })} · {pl.visibility}
                       </div>
                     </div>
                   </div>
@@ -175,7 +175,7 @@ export const PlaylistDetailScreen: React.FC<{
       <AVYRAPageHeader
         onBack={onBack}
         title={playlist.title}
-        subtitle={`@${playlist.creatorUsername} Â· ${playlist.visibility}`}
+        subtitle={`@${playlist.creatorUsername} · ${playlist.visibility}`}
         actions={
           isOwner ? (
             <AVYRAButton
@@ -202,7 +202,7 @@ export const PlaylistDetailScreen: React.FC<{
         <div className="flex-1 min-w-0 space-y-1.5">
           <p className="text-xs sm:text-sm text-[var(--text-primary)] leading-relaxed">{playlist.description}</p>
           <div className="text-[11px] text-[var(--text-secondary)] font-mono-num">
-            {formatT(t.playlistsEpisodesCount, { count: episodes.length })} Â·{' '}
+            {formatT(t.playlistsEpisodesCount, { count: episodes.length })} ·{' '}
             {formatCompactCount(playlist.totalViewsEst)} views
           </div>
         </div>
@@ -287,7 +287,7 @@ export const PlaylistDetailScreen: React.FC<{
                     {ep.caption}
                   </div>
                   <div className="text-[11px] text-[var(--text-secondary)] mt-0.5">
-                    @{ep.creatorUsername} Â· {formatCompactCount(ep.viewsCount)} views Â· {ep.durationSec}s
+                    @{ep.creatorUsername} · {formatCompactCount(ep.viewsCount)} views · {ep.durationSec}s
                   </div>
                 </div>
               </button>
@@ -433,7 +433,7 @@ export const PlaylistsGridSection: React.FC<{
                 {pl.description}
               </p>
               <div className="text-[10px] font-mono-num text-[#25F4EE] mt-1">
-                {formatT(t.playlistsEpisodesCount, { count: pl.postIds.length })} Â· {pl.visibility}
+                {formatT(t.playlistsEpisodesCount, { count: pl.postIds.length })} · {pl.visibility}
               </div>
             </div>
           </AVYRACard>

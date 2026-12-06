@@ -1,4 +1,4 @@
-﻿import React, { useMemo, useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import {
   AlertTriangle,
   ArrowDownLeft,
@@ -91,7 +91,7 @@ export const DailyGiftQuotaBanner: React.FC<{
                 {t.autoQuotaTitle}
               </span>
               <span className="text-[11px] font-bold" style={{ color: barColor }}>
-                Â·{' '}
+                ·{' '}
                 {quota.isLimitReached
                   ? t.autoQuotaStatusReached
                   : quota.isNearLimit
@@ -121,7 +121,7 @@ export const DailyGiftQuotaBanner: React.FC<{
       <div className="space-y-1.5">
         <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
           <span className="font-mono-num font-bold text-[var(--text-primary)]">
-            {quota.usedCoins.toLocaleString()} / {quota.dailyLimitCoins.toLocaleString()} ðŸª™
+            {quota.usedCoins.toLocaleString()} / {quota.dailyLimitCoins.toLocaleString()} 🪙
           </span>
           <span className="font-mono-num text-[11px] font-semibold text-[var(--text-secondary)]">
             {formatT(t.autoQuotaRemainingLabel, {
@@ -149,7 +149,7 @@ export const DailyGiftQuotaBanner: React.FC<{
             <BellRing size={14} className="shrink-0" />
             <span>
               {isNe
-                ? 'à¤†à¤œà¤•à¥‹ à¤œà¤¿à¤®à¥à¤®à¥‡à¤µà¤¾à¤° à¤‰à¤ªà¤¹à¤¾à¤° à¤¸à¥€à¤®à¤¾ à¤ªà¥‚à¤°à¤¾ à¤­à¤¯à¥‹à¥¤ à¤­à¥‹à¤²à¤¿ à¤ªà¥à¤¨à¤ƒ à¤¸à¥à¤°à¥ à¤¹à¥à¤¨à¥‡à¤› à¤µà¤¾ à¤¸à¥€à¤®à¤¾ à¤¸à¤®à¤¾à¤¯à¥‹à¤œà¤¨ à¤—à¤°à¥à¤¨à¥à¤¹à¥‹à¤¸à¥à¥¤'
+                ? 'आजको जिम्मेवार उपहार सीमा पूरा भयो। भोलि पुनः सुरु हुनेछ वा सीमा समायोजन गर्नुहोस्।'
                 : 'Daily responsible gifting limit reached for today. Further gifting is paused until tomorrow.'}
             </span>
           </div>
@@ -180,7 +180,7 @@ export const DailyGiftQuotaBanner: React.FC<{
                     : 'bg-[var(--bg-primary)] border-[var(--border-color)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                 }`}
               >
-                {preset.toLocaleString()} ðŸª™
+                {preset.toLocaleString()} 🪙
               </button>
             ))}
           </div>
@@ -262,7 +262,7 @@ export const AutonomousGiftHistory: React.FC<AutonomousGiftHistoryProps> = ({
           ruleTitle: rule.title,
           direction: 'dispatched',
           status: 'pending',
-          giftName: qty > 1 ? `${rule.giftName} Ã—${qty}` : rule.giftName,
+          giftName: qty > 1 ? `${rule.giftName} ×${qty}` : rule.giftName,
           giftEmoji: rule.giftEmoji,
           giftCategory: rule.giftCategory,
           coinCost: split.senderDebitCoins,
@@ -362,7 +362,7 @@ export const AutonomousGiftHistory: React.FC<AutonomousGiftHistoryProps> = ({
   };
 
   const replay3D = (entry: AutonomousGiftLogRecord) => {
-    const cleanName = entry.giftName.replace(/\s*Ã—\d+$/, '').toLowerCase();
+    const cleanName = entry.giftName.replace(/\s*×\d+$/, '').toLowerCase();
     const matched =
       GIFT_CATALOG.find((g) => g.name.toLowerCase() === cleanName) ??
       GIFT_CATALOG.find((g) => g.emoji === entry.giftEmoji);
@@ -380,7 +380,7 @@ export const AutonomousGiftHistory: React.FC<AutonomousGiftHistoryProps> = ({
           : preferences.myDisplayName,
       recipientUsername:
         entry.direction === 'dispatched' ? entry.peerUsername : preferences.myUsername,
-      giftName: matched?.name ?? entry.giftName.replace(/\s*Ã—\d+$/, ''),
+      giftName: matched?.name ?? entry.giftName.replace(/\s*×\d+$/, ''),
       giftEmoji: matched?.emoji ?? entry.giftEmoji,
       quantity: entry.quantity,
       totalCoins: entry.coinCost,
@@ -403,9 +403,9 @@ export const AutonomousGiftHistory: React.FC<AutonomousGiftHistoryProps> = ({
     const d = parseIsoDateLocal(entry.scheduledDateKey);
     const bs = convertAdToBs(d);
     if (isNe) {
-      return `${entry.scheduledDateKey} (${toNepaliDigits(bs.day)} ${bs.monthNameNe} ${toNepaliDigits(bs.year)}) Â· ${entry.scheduledTimeLocal} NST`;
+      return `${entry.scheduledDateKey} (${toNepaliDigits(bs.day)} ${bs.monthNameNe} ${toNepaliDigits(bs.year)}) · ${entry.scheduledTimeLocal} NST`;
     }
-    return `${entry.scheduledDateKey} (${bs.day} ${bs.monthNameEn} ${bs.year} BS) Â· ${entry.scheduledTimeLocal} NST`;
+    return `${entry.scheduledDateKey} (${bs.day} ${bs.monthNameEn} ${bs.year} BS) · ${entry.scheduledTimeLocal} NST`;
   };
 
   return (
@@ -472,7 +472,7 @@ export const AutonomousGiftHistory: React.FC<AutonomousGiftHistoryProps> = ({
             <span>{t.autoGiftDirDispatched}</span>
           </div>
           <div className="font-display font-mono-num text-lg font-extrabold text-[#F23868]">
-            {preferences.hideBalance ? 'â€¢â€¢â€¢â€¢' : `${summary.dispatchedCoins.toLocaleString()} ðŸª™`}
+            {preferences.hideBalance ? '••••' : `${summary.dispatchedCoins.toLocaleString()} 🪙`}
           </div>
         </div>
 
@@ -482,7 +482,7 @@ export const AutonomousGiftHistory: React.FC<AutonomousGiftHistoryProps> = ({
             <span>{t.autoGiftDirReceived}</span>
           </div>
           <div className="font-display font-mono-num text-lg font-extrabold text-[#25F4EE]">
-            {preferences.hideBalance ? 'â€¢â€¢â€¢â€¢' : `+${summary.receivedCoins.toLocaleString()} ðŸª™`}
+            {preferences.hideBalance ? '••••' : `+${summary.receivedCoins.toLocaleString()} 🪙`}
           </div>
         </div>
       </div>
@@ -592,13 +592,13 @@ export const AutonomousGiftHistory: React.FC<AutonomousGiftHistoryProps> = ({
                         {isDispatched ? t.autoGiftDirDispatched : t.autoGiftDirReceived}
                       </span>
                       <span className="text-[11px] text-[var(--text-secondary)]">
-                        Â· {translateCategory(entry.giftCategory, t)}
+                        · {translateCategory(entry.giftCategory, t)}
                       </span>
                     </div>
 
                     <div className="text-xs font-semibold text-[var(--text-primary)] flex items-center gap-1.5 flex-wrap">
                       <span>{entry.ruleTitle}</span>
-                      <span className="text-[var(--text-secondary)]">â€¢</span>
+                      <span className="text-[var(--text-secondary)]">•</span>
                       <span className="text-[var(--text-secondary)]">
                         {isDispatched ? t.autoGiftToLabel : t.autoGiftFromLabel}:
                       </span>
@@ -641,10 +641,10 @@ export const AutonomousGiftHistory: React.FC<AutonomousGiftHistoryProps> = ({
                       }`}
                     >
                       {isDispatched ? '-' : '+'}
-                      {entry.coinCost.toLocaleString()} ðŸª™
+                      {entry.coinCost.toLocaleString()} 🪙
                     </div>
                     <div className="text-[10px] font-mono-num text-[var(--text-secondary)]">
-                      {t.earningsCreatorLabel} +{entry.creatorCreditedCoins.toLocaleString()} ðŸª™
+                      {t.earningsCreatorLabel} +{entry.creatorCreditedCoins.toLocaleString()} 🪙
                     </div>
                   </div>
 

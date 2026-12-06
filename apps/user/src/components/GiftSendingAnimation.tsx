@@ -1,4 +1,4 @@
-﻿import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion, PanInfo, useReducedMotion } from 'framer-motion';
 import { ArrowUp, CheckCircle2, Sparkles } from 'lucide-react';
@@ -379,7 +379,7 @@ export const GiftSendingAnimation: React.FC<{
                     {formatT(t.autoGiftSendAnimSub, {
                       gift:
                         event.quantity > 1
-                          ? `${event.giftName} Ã—${event.quantity}`
+                          ? `${event.giftName} ×${event.quantity}`
                           : event.giftName,
                       username: event.recipientUsername,
                       coins: event.totalCoins.toLocaleString(),

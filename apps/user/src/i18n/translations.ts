@@ -1,4 +1,4 @@
-﻿import { GiftRarity } from '../types/AVYRA';
+import { GiftRarity } from '../types/AVYRA';
 import {
   DICTIONARIES,
   formatTemplate,

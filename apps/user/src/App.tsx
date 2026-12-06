@@ -1,4 +1,4 @@
-﻿import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import {
   CheckCircle2,
   Clapperboard,
@@ -11,6 +11,7 @@ import {
   Radio,
   Settings,
   User,
+  Video,
   Wallet,
 } from 'lucide-react';
 import { AppRoute } from './types/AVYRA';
@@ -64,6 +65,13 @@ import {
   DigitalWellbeingScreen,
   OnboardingWizardScreen,
 } from './components/SafetyWellbeingAndEconomySuite';
+import { AutonomousGiftsScreen, GiftCatalogScreen } from './screens/GiftEconomyScreens';
+import {
+  BlockedAccountsScreen,
+  HelpSupportScreen,
+  LegalDocumentsScreen,
+  WatchHistoryScreen,
+} from './screens/LegalAndSafetyScreens';
 
 const TOP_LEVEL_ROUTES = new Set<AppRoute['name']>([
   'Home',
@@ -158,9 +166,10 @@ const AppShell: React.FC = () => {
     setHistory((prev) => (prev.length > 1 ? prev.slice(0, -1) : [{ name: 'Home' }]));
   }, [preferences.hapticsEnabled]);
 
+  const isPreAuthLegal = !preferences.isLoggedIn && currentRoute.name === 'LegalDocuments';
   const isAuthOrSplash = currentRoute.name === 'Splash' || currentRoute.name === 'Auth';
-  const showMobileBottomNav = !isAuthOrSplash && TOP_LEVEL_ROUTES.has(currentRoute.name);
-  const showDesktopRail = !isAuthOrSplash;
+  const showMobileBottomNav = !isAuthOrSplash && !isPreAuthLegal && TOP_LEVEL_ROUTES.has(currentRoute.name);
+  const showDesktopRail = !isAuthOrSplash && !isPreAuthLegal;
 
   const renderScreen = () => {
     switch (currentRoute.name) {
@@ -172,6 +181,7 @@ const AppShell: React.FC = () => {
             onAuthenticated={() => navigate({ name: 'Home' })}
             onOpenBackendCenter={() => navigate({ name: 'BackendCenter' })}
             onOpenOnboarding={() => navigate({ name: 'Onboarding' })}
+            onOpenLegal={(tab) => navigate({ name: 'LegalDocuments', initialTab: tab })}
           />
         );
       case 'Onboarding':
@@ -261,6 +271,18 @@ const AppShell: React.FC = () => {
         return <WalletScreen onBack={goBack} onNavigate={navigate} />;
       case 'CoinRecharge':
         return <CoinRechargeScreen onBack={goBack} />;
+      case 'GiftCatalog':
+        return <GiftCatalogScreen onBack={goBack} onNavigate={navigate} />;
+      case 'AutonomousGifts':
+        return (
+          <AutonomousGiftsScreen
+            prefillCreatorId={currentRoute.prefillCreatorId}
+            prefillGiftId={currentRoute.prefillGiftId}
+            prefillFestivalId={currentRoute.prefillFestivalId}
+            onBack={goBack}
+            onNavigate={navigate}
+          />
+        );
       case 'Earnings':
         return <EarningsScreen onBack={goBack} />;
       case 'Studio':
@@ -317,8 +339,26 @@ const AppShell: React.FC = () => {
         return <CreatorMembershipsScreen onBack={goBack} />;
       case 'CreatorMarketplace':
         return <CreatorMarketplaceScreen onBack={goBack} />;
+      case 'LegalDocuments':
+        return (
+          <LegalDocumentsScreen
+            initialTab={currentRoute.initialTab}
+            onBack={goBack}
+            onNavigate={preferences.isLoggedIn ? navigate : undefined}
+          />
+        );
+      case 'BlockedAccounts':
+        return <BlockedAccountsScreen onBack={goBack} onNavigate={navigate} />;
+      case 'WatchHistory':
+        return <WatchHistoryScreen onBack={goBack} onNavigate={navigate} />;
+      case 'HelpSupport':
+        return <HelpSupportScreen onBack={goBack} onNavigate={navigate} />;
       case 'BackendCenter':
         return <BackendCenterScreen onBack={goBack} />;
+      default: {
+        const _exhaustive: never = currentRoute;
+        return _exhaustive;
+      }
     }
   };
 
@@ -333,7 +373,7 @@ const AppShell: React.FC = () => {
   const secondaryNav: { route: AppRoute; label: string; icon: React.ReactNode; badge?: number }[] = [
     { route: { name: 'LiveDiscovery' }, label: tCopy.live, icon: <Radio size={17} className="text-[#FF3158]" /> },
     { route: { name: 'GamingDiscovery' }, label: tCopy.navGaming, icon: <Gamepad2 size={17} className="text-[#25F4EE]" /> },
-    { route: { name: 'GoLivePreview', initialMode: 'gaming' }, label: 'Go LIVE', icon: <Clapperboard size={17} className="text-[#B388FF]" /> },
+    { route: { name: 'GoLivePreview', initialMode: 'gaming' }, label: 'Go LIVE', icon: <Video size={17} className="text-[#FF7B54]" /> },
     { route: { name: 'Recordings' }, label: tCopy.navRecordings, icon: <Film size={17} className="text-[#38BDF8]" /> },
     { route: { name: 'Studio' }, label: tCopy.studioTitle, icon: <Clapperboard size={17} className="text-[#B388FF]" /> },
     { route: { name: 'Wallet' }, label: tCopy.wallet, icon: <Wallet size={17} className="text-[#FFD166]" /> },
@@ -375,9 +415,9 @@ const AppShell: React.FC = () => {
                         navigate({ name: item.name } as AppRoute);
                       }
                     }}
-                    className={`w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-semibold transition-all cursor-pointer ${
+                    className={`w-full min-h-[44px] flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-semibold transition-all cursor-pointer ${
                       active
-                        ? 'bg-[var(--accent)]/15 text-[var(--accent)] shadow-[0_6px_18px_rgba(242,56,104,0.18)] btn-3d'
+                        ? 'bg-[var(--accent)]/15 text-[var(--accent)] border border-[var(--accent)]/30 shadow-[0_6px_18px_rgba(242,56,104,0.16)]'
                         : 'text-[var(--text-secondary)] hover:bg-[var(--bg-tertiary)] hover:text-[var(--text-primary)]'
                     }`}
                   >
@@ -482,7 +522,7 @@ const AppShell: React.FC = () => {
                     setShowCreateMenu(true);
                   }}
                   aria-label={tCopy.navCreateAria}
-                  className="w-13 min-h-[46px] flex items-center justify-center cursor-pointer"
+                  className="w-14 min-h-[44px] flex items-center justify-center cursor-pointer"
                 >
                   <span className="w-12 h-9 rounded-2xl bg-gradient-to-r from-[#25F4EE] via-[#F23868] to-[#B388FF] p-[2px] shadow-[0_6px_22px_rgba(242,56,104,0.48)] btn-3d block">
                     <span className="w-full h-full rounded-[14px] bg-[var(--bg-primary)] flex items-center justify-center text-[var(--text-primary)]">

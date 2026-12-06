@@ -1,4 +1,4 @@
-﻿export interface ObsSceneInfo {
+export interface ObsSceneInfo {
   sceneName: string;
   sceneUuid?: string;
 }

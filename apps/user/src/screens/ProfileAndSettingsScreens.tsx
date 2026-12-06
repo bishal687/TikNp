@@ -1,4 +1,4 @@
-﻿import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import {
   Award,
@@ -14,22 +14,27 @@ import {
   Edit3,
   ExternalLink,
   Eye,
+  FileText,
   Film,
   Globe,
   Heart,
   HelpCircle,
+  History,
   Languages,
   ListVideo,
   Lock,
   LogOut,
   PauseCircle,
   Play,
+  QrCode,
   Radio,
   Repeat2,
   RotateCcw,
+  Scale,
   Send,
   Settings,
   Share2,
+  ShieldAlert,
   ShieldBan,
   ShieldCheck,
   Sparkles,
@@ -37,6 +42,7 @@ import {
   Trash2,
   Trophy,
   UserCheck,
+  UserX,
   Vibrate,
   Volume2,
   Wallet,
@@ -44,6 +50,7 @@ import {
   MonitorPlay,
   Briefcase,
 } from 'lucide-react';
+import { QrProfileCardModal } from './LegalAndSafetyScreens';
 import { AppRoute } from '../types/AVYRA';
 import {
   EXPENSE_GIFT_PACKAGES,
@@ -113,6 +120,7 @@ export const ProfileScreen: React.FC<{ onNavigate: (route: AppRoute) => void }> 
   >('videos');
   const [showEditModal, setShowEditModal] = useState(false);
   const [showConnections, setShowConnections] = useState(false);
+  const [showQrModal, setShowQrModal] = useState(false);
   const [shareTarget, setShareTarget] = useState<ShareTargetPayload | null>(null);
 
   const [editName, setEditName] = useState(preferences.myDisplayName);
@@ -173,7 +181,7 @@ export const ProfileScreen: React.FC<{ onNavigate: (route: AppRoute) => void }> 
       {/* Header Toolbar */}
       <AVYRAPageHeader
         title={`@${preferences.myUsername}`}
-        subtitle={`${preferences.myDisplayName} Â· ${preferences.myLocation}`}
+        subtitle={`${preferences.myDisplayName} · ${preferences.myLocation}`}
         actions={
           <>
             {preferences.privateAccount && (
@@ -193,7 +201,7 @@ export const ProfileScreen: React.FC<{ onNavigate: (route: AppRoute) => void }> 
             >
               <Wallet size={14} />
               <span className="font-mono-num">
-                {preferences.hideBalance ? 'â€¢â€¢â€¢â€¢' : preferences.coinBalance.toLocaleString()}
+                {preferences.hideBalance ? '••••' : preferences.coinBalance.toLocaleString()}
               </span>
             </AVYRAButton>
             <AVYRAButton
@@ -216,7 +224,7 @@ export const ProfileScreen: React.FC<{ onNavigate: (route: AppRoute) => void }> 
         }
       />
 
-      {/* Identity Card â€” 3D Elevation System */}
+      {/* Identity Card — 3D Elevation System */}
       <div className="scene-3d">
         <div className="creator-card-3d-hero rounded-3xl overflow-hidden">
           <div
@@ -244,7 +252,7 @@ export const ProfileScreen: React.FC<{ onNavigate: (route: AppRoute) => void }> 
                 {preferences.myDisplayName}
               </h2>
               <div className="text-xs text-[var(--text-secondary)] mt-0.5">
-                @{preferences.myUsername} Â· {preferences.myLocation}
+                @{preferences.myUsername} · {preferences.myLocation}
               </div>
             </div>
             <p className="text-sm text-[var(--text-secondary)] max-w-md">{preferences.myBio}</p>
@@ -338,6 +346,13 @@ export const ProfileScreen: React.FC<{ onNavigate: (route: AppRoute) => void }> 
             className="inline-flex items-center gap-1.5 min-h-[40px] px-4 py-2 rounded-full lg-floating text-xs font-bold text-[var(--text-primary)] hover:border-[#25F4EE] cursor-pointer"
           >
             <Share2 size={13} className="text-[#25F4EE]" /> {t.profileShareProfile}
+          </button>
+          <button
+            type="button"
+            onClick={() => setShowQrModal(true)}
+            className="inline-flex items-center gap-1.5 min-h-[40px] px-4 py-2 rounded-full lg-floating text-xs font-bold text-[var(--text-primary)] hover:border-[#FFD166] cursor-pointer"
+          >
+            <QrCode size={13} className="text-[#FFD166]" /> QR Pass
           </button>
         </div>
           </div>
@@ -433,10 +448,10 @@ export const ProfileScreen: React.FC<{ onNavigate: (route: AppRoute) => void }> 
                       </div>
                       <div className="flex items-center justify-between text-xs font-mono-num text-[var(--text-secondary)]">
                         <span>
-                          {pk.hostScore.toLocaleString()} â€” {pk.opponentScore.toLocaleString()}
+                          {pk.hostScore.toLocaleString()} — {pk.opponentScore.toLocaleString()}
                         </span>
                         <span className="text-[#FFD166] font-bold">
-                          ðŸª™ {pk.totalCoins.toLocaleString()}
+                          🪙 {pk.totalCoins.toLocaleString()}
                         </span>
                       </div>
                       <div className="text-[11px] text-[var(--text-secondary)] flex items-center justify-between">
@@ -487,7 +502,7 @@ export const ProfileScreen: React.FC<{ onNavigate: (route: AppRoute) => void }> 
               {
                 title: t.profileBadgeEarlyCreator,
                 earned: true,
-                detail: `${myPublishedPosts.length} shorts published Â· Nepal Creator`,
+                detail: `${myPublishedPosts.length} shorts published · Nepal Creator`,
                 icon: <Award size={18} className="text-[#FFD166]" />,
               },
               {
@@ -526,7 +541,7 @@ export const ProfileScreen: React.FC<{ onNavigate: (route: AppRoute) => void }> 
                         badge.earned ? 'text-[#22C55E]' : 'text-[var(--text-secondary)]'
                       }`}
                     >
-                      {badge.earned ? 'âœ“ Earned' : 'In Progress'}
+                      {badge.earned ? '✓ Earned' : 'In Progress'}
                     </span>
                   </div>
                   <p className="text-xs text-[var(--text-secondary)] mt-0.5">{badge.detail}</p>
@@ -847,6 +862,13 @@ export const ProfileScreen: React.FC<{ onNavigate: (route: AppRoute) => void }> 
         onOpenCreator={(c) => onNavigate({ name: 'UserProfile', creatorId: c.id })}
       />
       <ShareSheetModal target={shareTarget} onClose={() => setShareTarget(null)} />
+      <QrProfileCardModal
+        open={showQrModal}
+        displayName={preferences.myDisplayName}
+        username={preferences.myUsername}
+        bio={preferences.myBio}
+        onClose={() => setShowQrModal(false)}
+      />
     </div>
   );
 };
@@ -1094,7 +1116,7 @@ export const UserProfileScreen: React.FC<{
             </div>
             {creatorGiftStats.giftCount > 0 && (
               <span className="text-xs font-mono-num text-[#FFD166] font-bold">
-                {creatorGiftStats.totalCoins.toLocaleString()} ðŸª™ {t.gifts}
+                {creatorGiftStats.totalCoins.toLocaleString()} 🪙 {t.gifts}
               </span>
             )}
           </div>
@@ -1136,7 +1158,7 @@ export const UserProfileScreen: React.FC<{
                   }
                   className="w-full min-h-[40px] py-2 rounded-full bg-gradient-to-r from-[#F23868] to-[#FF3B7F] text-white text-xs font-extrabold inline-flex items-center justify-center gap-1.5 cursor-pointer btn-3d"
                 >
-                  <Send size={12} /> {t.send} Â· {pkg.totalCoins}ðŸª™
+                  <Send size={12} /> {t.send} · {pkg.totalCoins}🪙
                 </button>
               </div>
             ))}
@@ -1233,7 +1255,7 @@ export const CreatorStudioScreen: React.FC<{
     <div className="AVYRA-page-container space-y-6">
       <AVYRAPageHeader
         onBack={onBack}
-        title={`${t.analyticsTitle} Â· ${t.studioTitle}`}
+        title={`${t.analyticsTitle} · ${t.studioTitle}`}
         subtitle={`@${preferences.myUsername}`}
         actions={
           <>
@@ -1375,7 +1397,7 @@ export const CreatorStudioScreen: React.FC<{
                   {post.caption}
                 </div>
                 <div className="text-[11px] font-mono-num text-[var(--text-secondary)] mt-0.5">
-                  {formatCompactCount(post.viewsCount)} views Â· {formatCompactCount(post.likesCount)} likes Â· {post.commentsCount} comments
+                  {formatCompactCount(post.viewsCount)} views · {formatCompactCount(post.likesCount)} likes · {post.commentsCount} comments
                 </div>
               </div>
               <button
@@ -1570,7 +1592,7 @@ export const SettingsScreen: React.FC<{
     triggerHaptic('button3d', preferences.hapticsEnabled);
     setLanguageCode(nextCode);
     const chosen = findLanguageByCode(nextCode);
-    showMessage(`${formatLanguageLabel(chosen)} Â· ${chosen.greeting}`);
+    showMessage(`${formatLanguageLabel(chosen)} · ${chosen.greeting}`);
   };
 
   const handleClearCachedMedia = async () => {
@@ -1600,7 +1622,7 @@ export const SettingsScreen: React.FC<{
       <AVYRAPageHeader
         onBack={onBack}
         title={t.settingsTitle}
-        subtitle={isNepaliSelected ? 'à¤¨à¥‡à¤ªà¤¾à¤²à¥€ (Nepali)' : 'English'}
+        subtitle={isNepaliSelected ? 'नेपाली (Nepali)' : 'English'}
       />
 
       {/* Account Summary Strip */}
@@ -1662,7 +1684,7 @@ export const SettingsScreen: React.FC<{
         <div className="grid grid-cols-2 gap-2.5">
           {[
             { code: 'en' as const, label: 'English', sub: 'English' },
-            { code: 'ne' as const, label: 'à¤¨à¥‡à¤ªà¤¾à¤²à¥€', sub: 'Nepali' },
+            { code: 'ne' as const, label: 'नेपाली', sub: 'Nepali' },
           ].map((opt) => {
             const active =
               opt.code === 'en' ? languageCode === 'en' : languageCode !== 'en';
@@ -1717,7 +1739,7 @@ export const SettingsScreen: React.FC<{
           <span>{t.settingsClearMediaCacheDesc}</span>
           {mediaCacheCount !== null && (
             <>
-              <span aria-hidden="true">Â·</span>
+              <span aria-hidden="true">·</span>
               <span className="font-mono-num text-[var(--text-primary)] font-semibold">
                 {formatT(t.settingsMediaCacheCount, { count: mediaCacheCount })}
               </span>
@@ -1726,7 +1748,7 @@ export const SettingsScreen: React.FC<{
         </div>
       </section>
 
-      {/* Power-Efficiency Mode, Haptics & Spatial Audio â€” flat divided list */}
+      {/* Power-Efficiency Mode, Haptics & Spatial Audio — flat divided list */}
       <section className="rounded-3xl lg-frosted overflow-hidden">
         <div className="px-4 sm:px-5 py-3.5 border-b border-[var(--border-color)] flex items-center justify-between gap-2">
           <div className="font-display font-bold text-sm text-[var(--text-primary)] flex items-center gap-1.5">
@@ -1738,7 +1760,7 @@ export const SettingsScreen: React.FC<{
             }`}
           >
             {isPowerSaving ? t.settingsPowerEcoBadge : t.settingsPowerFullBadge}
-            {batterySupported ? ` Â· ${batteryPct}%` : ''}
+            {batterySupported ? ` · ${batteryPct}%` : ''}
           </span>
         </div>
         {lowBatteryTriggered && (
@@ -1808,7 +1830,7 @@ export const SettingsScreen: React.FC<{
         </div>
       </section>
 
-      {/* Privacy & TikTok Settings Toggles â€” flat divided list */}
+      {/* Privacy & TikTok Settings Toggles — flat divided list */}
       <section className="rounded-3xl lg-frosted overflow-hidden">
         <div className="px-4 sm:px-5 py-3.5 border-b border-[var(--border-color)] font-display font-bold text-sm text-[var(--text-primary)]">
           {t.settingsPrivacySection}
@@ -1920,33 +1942,24 @@ export const SettingsScreen: React.FC<{
         )}
       </section>
 
-      {/* Quick Actions */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-        <button
-          type="button"
-          onClick={() => setShowHelp(true)}
-          className="flex items-center justify-center gap-2 min-h-[42px] py-2.5 rounded-2xl bg-[var(--bg-secondary)] border border-[var(--border-color)] text-xs font-bold text-[var(--text-primary)] hover:border-[var(--accent)] cursor-pointer"
-        >
-          <HelpCircle size={15} className="text-[#FFD166]" /> {t.settingsGuidelines}
-        </button>
-        <button
-          type="button"
-          onClick={resetDemoData}
-          className="flex items-center justify-center gap-2 min-h-[42px] py-2.5 rounded-2xl bg-[var(--bg-secondary)] border border-[var(--border-color)] text-xs font-bold text-[var(--text-primary)] cursor-pointer"
-        >
-          <RotateCcw size={15} /> {t.settingsResetDemo}
-        </button>
-        {deviceSessions && deviceSessions.length > 0 && (
-          <div className="rounded-2xl border border-[var(--border-color)] bg-[var(--bg-secondary)] p-3 space-y-2">
-            <p className="text-xs font-bold text-[var(--text-primary)]">Active sessions</p>
+      {/* Active Device Sessions */}
+      {deviceSessions && deviceSessions.length > 0 && (
+        <section className="rounded-3xl lg-primary p-4 space-y-2.5">
+          <p className="font-display text-sm font-bold text-[var(--text-primary)]">
+            Active sessions
+          </p>
+          <div className="space-y-2">
             {deviceSessions.map((s) => (
-              <div key={s.id} className="flex items-center justify-between gap-2 text-xs">
+              <div
+                key={s.id}
+                className="flex items-center justify-between gap-3 rounded-2xl AVYRA-surface-2 px-3.5 py-2.5 text-xs"
+              >
                 <div className="min-w-0">
                   <p className="truncate font-semibold text-[var(--text-primary)]">
                     {s.device}
-                    {s.current ? ' Â· This device' : ''}
+                    {s.current ? ' · This device' : ''}
                   </p>
-                  <p className="text-[var(--text-muted)]">
+                  <p className="text-[var(--text-secondary)]">
                     Last active {new Date(s.lastActiveAt).toLocaleString()}
                   </p>
                 </div>
@@ -1954,7 +1967,7 @@ export const SettingsScreen: React.FC<{
                   <button
                     type="button"
                     onClick={() => void revokeDeviceSession(s.id)}
-                    className="shrink-0 rounded-lg bg-[#EF4444]/10 px-2.5 py-1 text-[11px] font-bold text-[#EF4444] hover:bg-[#EF4444]/20"
+                    className="shrink-0 min-h-[36px] rounded-xl bg-[#EF4444]/12 border border-[#EF4444]/30 px-3 py-1 text-[11px] font-bold text-[#EF4444] hover:bg-[#EF4444]/20 cursor-pointer"
                   >
                     Revoke
                   </button>
@@ -1962,14 +1975,140 @@ export const SettingsScreen: React.FC<{
               </div>
             ))}
           </div>
-        )}
+        </section>
+      )}
+
+      {/* Safety, Content & Activity Hubs */}
+      <section className="rounded-3xl lg-frosted overflow-hidden">
+        <div className="px-4 sm:px-5 py-3.5 border-b border-[var(--border-color)] font-display font-bold text-sm text-[var(--text-primary)]">
+          Content, Safety &amp; Wellbeing
+        </div>
+        <div className="divide-y divide-[var(--border-color)] px-4 sm:px-5">
+          {[
+            {
+              label: 'Watch History',
+              sub: 'Review or clear recently watched videos',
+              icon: <History size={16} className="text-[#25F4EE]" />,
+              route: { name: 'WatchHistory' } as AppRoute,
+            },
+            {
+              label: 'Digital Wellbeing & Screen Time',
+              sub: 'Daily goals, break reminders & quiet mode',
+              icon: <Clock size={16} className="text-[#B388FF]" />,
+              route: { name: 'DigitalWellbeing' } as AppRoute,
+            },
+            {
+              label: 'Creator Safety & Comment Filters',
+              sub: 'Blocked keywords, muted viewers & LIVE moderators',
+              icon: <ShieldCheck size={16} className="text-[#22C55E]" />,
+              route: { name: 'CreatorSafety' } as AppRoute,
+            },
+            {
+              label: 'Blocked Accounts',
+              sub: 'View and unblock restricted creators',
+              icon: <UserX size={16} className="text-[#F23868]" />,
+              route: { name: 'BlockedAccounts' } as AppRoute,
+            },
+            {
+              label: 'Content Appeals & Warnings',
+              sub: 'Sensitive content toggle & moderation appeals',
+              icon: <ShieldAlert size={16} className="text-[#FFD166]" />,
+              route: { name: 'ContentAppeals' } as AppRoute,
+            },
+          ].map((row) => (
+            <button
+              key={row.label}
+              type="button"
+              onClick={() => onNavigate(row.route)}
+              className="w-full min-h-[52px] py-3 flex items-center justify-between gap-3 text-left cursor-pointer hover:opacity-90"
+            >
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="shrink-0">{row.icon}</div>
+                <div className="min-w-0">
+                  <div className="text-xs font-bold text-[var(--text-primary)] truncate">{row.label}</div>
+                  <div className="text-[11px] text-[var(--text-secondary)] truncate">{row.sub}</div>
+                </div>
+              </div>
+              <ChevronRight size={16} className="text-[var(--text-secondary)] shrink-0" />
+            </button>
+          ))}
+        </div>
+      </section>
+
+      {/* Support, Terms & Legal Policies */}
+      <section className="rounded-3xl lg-frosted overflow-hidden">
+        <div className="px-4 sm:px-5 py-3.5 border-b border-[var(--border-color)] font-display font-bold text-sm text-[var(--text-primary)]">
+          Support, Terms &amp; Privacy
+        </div>
+        <div className="divide-y divide-[var(--border-color)] px-4 sm:px-5">
+          {[
+            {
+              label: 'Help Center & Report a Problem',
+              sub: 'Submit support reports, safety requests & FAQs',
+              icon: <HelpCircle size={16} className="text-[#25F4EE]" />,
+              route: { name: 'HelpSupport' } as AppRoute,
+            },
+            {
+              label: 'Terms of Service',
+              sub: 'Platform rules, content licensing & creator eligibility',
+              icon: <Scale size={16} className="text-[#FFD166]" />,
+              route: { name: 'LegalDocuments', initialTab: 'terms' } as AppRoute,
+            },
+            {
+              label: 'Privacy Policy',
+              sub: 'Data collected, hardware permissions & deletion rights',
+              icon: <Lock size={16} className="text-[#22C55E]" />,
+              route: { name: 'LegalDocuments', initialTab: 'privacy' } as AppRoute,
+            },
+            {
+              label: 'Community Guidelines & Coin Policy',
+              sub: 'Safety standards, gifting splits & payout rules',
+              icon: <FileText size={16} className="text-[#F23868]" />,
+              route: { name: 'LegalDocuments', initialTab: 'guidelines' } as AppRoute,
+            },
+          ].map((row) => (
+            <button
+              key={row.label}
+              type="button"
+              onClick={() => onNavigate(row.route)}
+              className="w-full min-h-[52px] py-3 flex items-center justify-between gap-3 text-left cursor-pointer hover:opacity-90"
+            >
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="shrink-0">{row.icon}</div>
+                <div className="min-w-0">
+                  <div className="text-xs font-bold text-[var(--text-primary)] truncate">{row.label}</div>
+                  <div className="text-[11px] text-[var(--text-secondary)] truncate">{row.sub}</div>
+                </div>
+              </div>
+              <ChevronRight size={16} className="text-[var(--text-secondary)] shrink-0" />
+            </button>
+          ))}
+        </div>
+      </section>
+
+      {/* Quick Actions */}
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+        <button
+          type="button"
+          onClick={() => setShowHelp(true)}
+          className="flex items-center justify-center gap-2 min-h-[44px] py-2.5 rounded-2xl bg-[var(--bg-secondary)] border border-[var(--border-color)] text-xs font-bold text-[var(--text-primary)] hover:border-[var(--accent)] cursor-pointer"
+        >
+          <HelpCircle size={15} className="text-[#FFD166]" /> {t.settingsGuidelines}
+        </button>
+        <button
+          type="button"
+          onClick={resetDemoData}
+          className="flex items-center justify-center gap-2 min-h-[44px] py-2.5 rounded-2xl bg-[var(--bg-secondary)] border border-[var(--border-color)] text-xs font-bold text-[var(--text-primary)] hover:border-[var(--secondary-accent)] cursor-pointer"
+        >
+          <RotateCcw size={15} /> {t.settingsResetDemo}
+        </button>
         <button
           type="button"
           onClick={() => {
             signOut();
             onNavigate({ name: 'Auth' });
           }}
-          className="flex items-center justify-center gap-2 min-h-[42px] py-2.5 rounded-2xl bg-[#EF4444]/15 border border-[#EF4444]/40 text-xs font-bold text-[#EF4444] cursor-pointer"
+          className="flex items-center justify-center gap-2 min-h-[44px] py-2.5 rounded-2xl bg-[#EF4444]/15 border border-[#EF4444]/40 text-xs font-bold text-[#EF4444] hover:bg-[#EF4444]/22 cursor-pointer"
         >
           <LogOut size={15} /> {t.settingsSignOut}
         </button>

@@ -3590,6 +3590,736 @@ function buildLoveWingsScene(tr: ResourceTracker): Gift3DInstance {
   };
 }
 
+// ============================================================================
+// NEW TIKTOK-STYLE 3D GIFT MODELS (Bike, Moto, Helicopter, Phoenix, DJ, Trophy, Comet, Bouquet, Boba, Paper Jet)
+// ============================================================================
+
+// Cyber Sport Bike (g_superbike) — Wheelie entrance, spinning spoke rims, xenon cone & exhaust flames
+function buildSuperbikeScene(tr: ResourceTracker): Gift3DInstance {
+  const root = new THREE.Group();
+
+  const laneAlpha = tr.tex(createRadialAlphaTexture());
+  const laneMat = tr.mat(
+    new THREE.MeshStandardMaterial({
+      color: 0x0b0a1a,
+      roughness: 0.25,
+      metalness: 0.45,
+      alphaMap: laneAlpha,
+      transparent: true,
+      opacity: 0.78,
+      depthWrite: false,
+    })
+  );
+  const lane = new THREE.Mesh(tr.geo(new THREE.PlaneGeometry(5.6, 3.4)), laneMat);
+  lane.rotation.x = -Math.PI / 2;
+  lane.position.y = -0.78;
+  root.add(lane);
+
+  const bikeGroup = new THREE.Group();
+  bikeGroup.position.set(0, -0.74, 0);
+  root.add(bikeGroup);
+
+  const fairingMat = tr.mat(
+    new THREE.MeshPhysicalMaterial({
+      color: 0x25f4ee,
+      emissive: 0x0e7490,
+      emissiveIntensity: 0.4,
+      roughness: 0.14,
+      metalness: 0.85,
+      clearcoat: 1.0,
+    })
+  );
+  const crimsonMat = tr.mat(
+    new THREE.MeshPhysicalMaterial({
+      color: 0xf23868,
+      emissive: 0x881337,
+      emissiveIntensity: 0.35,
+      roughness: 0.2,
+      metalness: 0.7,
+      clearcoat: 0.9,
+    })
+  );
+  const carbonMat = tr.mat(new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.4, metalness: 0.65 }));
+  const tireMat = tr.mat(new THREE.MeshStandardMaterial({ color: 0x090d16, roughness: 0.82 }));
+  const cyanNeon = tr.mat(new THREE.MeshBasicMaterial({ color: 0x25f4ee }));
+  const flameNeon = tr.mat(new THREE.MeshBasicMaterial({ color: 0xffd166 }));
+
+  // Pivot around rear axle so wheelie pitches authentically
+  const wheeliePivot = new THREE.Group();
+  wheeliePivot.position.set(-0.78, 0.32, 0);
+  bikeGroup.add(wheeliePivot);
+
+  const chassisLocal = new THREE.Group();
+  chassisLocal.position.set(0.78, -0.32, 0);
+  wheeliePivot.add(chassisLocal);
+
+  // Tires & Glowing Rim Rings
+  const wheels: THREE.Group[] = [];
+  for (const [wx, accent] of [
+    [-0.78, cyanNeon],
+    [0.82, crimsonMat],
+  ] as [number, THREE.Material][]) {
+    const wg = new THREE.Group();
+    wg.position.set(wx, 0.32, 0);
+    const tire = new THREE.Mesh(tr.geo(new THREE.TorusGeometry(0.28, 0.085, 16, 32)), tireMat);
+    const rim = new THREE.Mesh(tr.geo(new THREE.TorusGeometry(0.2, 0.025, 12, 28)), accent);
+    const hub = new THREE.Mesh(tr.geo(new THREE.CylinderGeometry(0.06, 0.06, 0.16, 12)), carbonMat);
+    hub.rotation.x = Math.PI / 2;
+    const spoke = new THREE.Mesh(tr.geo(new THREE.BoxGeometry(0.38, 0.03, 0.03)), cyanNeon);
+    const spoke2 = spoke.clone();
+    spoke2.rotation.z = Math.PI / 2;
+    wg.add(tire, rim, hub, spoke, spoke2);
+    chassisLocal.add(wg);
+    wheels.push(wg);
+  }
+
+  // Sculpted Fairing + Tank + Tail Section
+  const bodyShape = new THREE.Shape();
+  bodyShape.moveTo(-0.98, 0.56);
+  bodyShape.lineTo(-0.35, 0.54);
+  bodyShape.lineTo(0.05, 0.78);
+  bodyShape.quadraticCurveTo(0.45, 0.86, 0.75, 0.64);
+  bodyShape.lineTo(0.95, 0.44);
+  bodyShape.lineTo(0.35, 0.36);
+  bodyShape.lineTo(-0.45, 0.38);
+  bodyShape.closePath();
+
+  const frameGeo = tr.geo(
+    new THREE.ExtrudeGeometry(bodyShape, {
+      depth: 0.3,
+      bevelEnabled: true,
+      bevelThickness: 0.04,
+      bevelSize: 0.03,
+      bevelSegments: 2,
+    })
+  );
+  frameGeo.translate(0, 0, -0.15);
+  const frameMesh = new THREE.Mesh(frameGeo, fairingMat);
+  frameMesh.castShadow = true;
+  chassisLocal.add(frameMesh);
+
+  // Seat & Front Fork + Windshield
+  const seat = new THREE.Mesh(tr.geo(new THREE.BoxGeometry(0.55, 0.09, 0.24)), carbonMat);
+  seat.position.set(-0.38, 0.61, 0);
+  seat.rotation.z = 0.16;
+  const fork = new THREE.Mesh(tr.geo(new THREE.CylinderGeometry(0.04, 0.04, 0.72, 10)), carbonMat);
+  fork.position.set(0.68, 0.56, 0);
+  fork.rotation.z = 0.42;
+  const visor = new THREE.Mesh(tr.geo(new THREE.BoxGeometry(0.28, 0.2, 0.24)), crimsonMat);
+  visor.position.set(0.72, 0.74, 0);
+  visor.rotation.z = -0.58;
+  chassisLocal.add(seat, fork, visor);
+
+  // Xenon Headlight Cone
+  const coneMat = tr.mat(
+    new THREE.MeshBasicMaterial({ color: 0xbae6fd, transparent: true, opacity: 0.2, depthWrite: false, side: THREE.DoubleSide })
+  );
+  const beamCone = new THREE.Mesh(tr.geo(new THREE.ConeGeometry(0.52, 1.9, 20, 1, true)), coneMat);
+  beamCone.rotation.z = Math.PI / 2;
+  beamCone.position.set(1.88, 0.62, 0);
+  chassisLocal.add(beamCone);
+
+  // Exhaust Pipe & Flame Plume
+  const pipe = new THREE.Mesh(tr.geo(new THREE.CylinderGeometry(0.05, 0.06, 0.52, 12)), carbonMat);
+  pipe.rotation.z = Math.PI / 2 - 0.18;
+  pipe.position.set(-0.88, 0.42, 0.14);
+  const flame = new THREE.Mesh(tr.geo(new THREE.ConeGeometry(0.075, 0.34, 10)), flameNeon);
+  flame.rotation.z = Math.PI / 2;
+  flame.position.set(-1.26, 0.36, 0.14);
+  chassisLocal.add(pipe, flame);
+
+  // Speed Streak Lines
+  const streaks: THREE.Mesh[] = [];
+  for (let i = 0; i < 8; i += 1) {
+    const line = new THREE.Mesh(tr.geo(new THREE.BoxGeometry(1.1, 0.02, 0.02)), i % 2 === 0 ? cyanNeon : crimsonMat);
+    root.add(line);
+    streaks.push(line);
+  }
+
+  return {
+    root,
+    cameraPos: new THREE.Vector3(0.85, 0.85, 3.65),
+    cameraTarget: new THREE.Vector3(0, -0.1, 0),
+    fogColor: 0x070a18,
+    fogDensity: 0.05,
+    keyLightColor: 0xe0f2fe,
+    keyLightIntensity: 3.1,
+    rimLightColor: 0xf23868,
+    update(elapsed, delta) {
+      const enter = Math.min(1, elapsed / 0.85);
+      bikeGroup.position.x = -2.8 + easeOutBack(enter) * 2.8;
+
+      const wheelieWave = Math.sin(Math.min(1, elapsed / 1.5) * Math.PI) * 0.42 + Math.sin(elapsed * 2.6) * 0.05;
+      wheeliePivot.rotation.z = wheelieWave;
+      bikeGroup.rotation.y = -0.25 + Math.sin(elapsed * 1.1) * 0.18;
+
+      for (const w of wheels) {
+        w.rotation.z -= delta * 22;
+      }
+
+      flame.scale.set(1, 0.8 + Math.abs(Math.sin(elapsed * 28)) * 0.85, 1);
+
+      for (let i = 0; i < streaks.length; i += 1) {
+        const cyc = (elapsed * 2.5 + i * 0.22) % 1;
+        streaks[i].position.set(3.2 - cyc * 6.4, -0.55 + (i % 4) * 0.34, -0.7 + (i % 3) * 0.65);
+      }
+    },
+    dispose() {
+      tr.dispose();
+    },
+  };
+}
+
+// Thamel Street Moto (g_scooter) — Zippy neon retro scooter weaving across street
+function buildScooterScene(tr: ResourceTracker): Gift3DInstance {
+  const root = new THREE.Group();
+  addContactShadow(tr, root, -0.88, 1.55);
+
+  const motoGroup = new THREE.Group();
+  motoGroup.position.set(0, -0.8, 0);
+  root.add(motoGroup);
+
+  const coralMat = tr.mat(
+    new THREE.MeshPhysicalMaterial({ color: 0xff7b54, roughness: 0.2, metalness: 0.4, clearcoat: 0.9 })
+  );
+  const creamMat = tr.mat(new THREE.MeshStandardMaterial({ color: 0xfaf3e8, roughness: 0.35 }));
+  const tireMat = tr.mat(new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.8 }));
+  const glowMat = tr.mat(new THREE.MeshBasicMaterial({ color: 0xffd166 }));
+
+  const wheels: THREE.Group[] = [];
+  for (const wx of [-0.62, 0.62]) {
+    const wg = new THREE.Group();
+    wg.position.set(wx, 0.24, 0);
+    const tire = new THREE.Mesh(tr.geo(new THREE.TorusGeometry(0.21, 0.07, 14, 24)), tireMat);
+    const hub = new THREE.Mesh(tr.geo(new THREE.CylinderGeometry(0.11, 0.11, 0.12, 12)), creamMat);
+    hub.rotation.x = Math.PI / 2;
+    wg.add(tire, hub);
+    motoGroup.add(wg);
+    wheels.push(wg);
+  }
+
+  const rearBody = new THREE.Mesh(tr.geo(new THREE.CapsuleGeometry(0.24, 0.52, 8, 16)), coralMat);
+  rearBody.rotation.z = Math.PI / 2;
+  rearBody.position.set(-0.34, 0.42, 0);
+  const floorDeck = new THREE.Mesh(tr.geo(new THREE.BoxGeometry(0.75, 0.08, 0.34)), creamMat);
+  floorDeck.position.set(0.05, 0.26, 0);
+  const shield = new THREE.Mesh(tr.geo(new THREE.CylinderGeometry(0.16, 0.22, 0.78, 16)), coralMat);
+  shield.position.set(0.48, 0.56, 0);
+  shield.rotation.z = 0.22;
+  const seat = new THREE.Mesh(tr.geo(new THREE.BoxGeometry(0.54, 0.12, 0.28)), creamMat);
+  seat.position.set(-0.28, 0.68, 0);
+  const headlamp = new THREE.Mesh(tr.geo(new THREE.SphereGeometry(0.11, 14, 14)), glowMat);
+  headlamp.position.set(0.62, 0.94, 0);
+  motoGroup.add(rearBody, floorDeck, shield, seat, headlamp);
+
+  return {
+    root,
+    cameraPos: new THREE.Vector3(0.55, 0.75, 3.3),
+    cameraTarget: new THREE.Vector3(0, -0.15, 0),
+    fogColor: 0x1a0e0a,
+    fogDensity: 0.045,
+    keyLightColor: 0xffe8d6,
+    keyLightIntensity: 2.9,
+    rimLightColor: 0x25f4ee,
+    update(elapsed, delta) {
+      const enter = Math.min(1, elapsed / 0.8);
+      motoGroup.position.x = -2.4 + easeOutBack(enter) * 2.4;
+      motoGroup.position.z = Math.sin(elapsed * 2.8) * 0.22;
+      motoGroup.rotation.y = Math.cos(elapsed * 2.8) * 0.22;
+      motoGroup.rotation.x = Math.sin(elapsed * 2.8) * 0.12;
+      for (const w of wheels) w.rotation.z -= delta * 18;
+    },
+    dispose() {
+      tr.dispose();
+    },
+  };
+}
+
+// Everest Helicopter (g_helicopter) — Twin spinning rotors + sweeping searchlight cone
+function buildHelicopterScene(tr: ResourceTracker): Gift3DInstance {
+  const root = new THREE.Group();
+  addContactShadow(tr, root, -0.96, 1.75);
+
+  const heliGroup = new THREE.Group();
+  root.add(heliGroup);
+
+  const bodyMat = tr.mat(
+    new THREE.MeshPhysicalMaterial({ color: 0x0284c7, roughness: 0.2, metalness: 0.65, clearcoat: 0.9 })
+  );
+  const glassMat = tr.mat(
+    new THREE.MeshPhysicalMaterial({ color: 0x0f172a, roughness: 0.05, metalness: 0.25, clearcoat: 1.0 })
+  );
+  const goldMat = tr.mat(new THREE.MeshStandardMaterial({ color: 0xffd166, roughness: 0.22, metalness: 0.9 }));
+  const rotorMat = tr.mat(new THREE.MeshStandardMaterial({ color: 0x25f4ee, emissive: 0x0e7490, emissiveIntensity: 0.5 }));
+
+  const cabin = new THREE.Mesh(tr.geo(new THREE.CapsuleGeometry(0.42, 0.78, 12, 20)), bodyMat);
+  cabin.rotation.z = Math.PI / 2;
+  const canopy = new THREE.Mesh(tr.geo(new THREE.SphereGeometry(0.39, 18, 16)), glassMat);
+  canopy.position.set(0.38, 0.04, 0);
+  const tail = new THREE.Mesh(tr.geo(new THREE.CylinderGeometry(0.08, 0.14, 1.15, 12)), bodyMat);
+  tail.rotation.z = Math.PI / 2;
+  tail.position.set(-0.92, 0.1, 0);
+  heliGroup.add(cabin, canopy, tail);
+
+  // Landing skids
+  for (const sz of [-0.32, 0.32]) {
+    const skid = new THREE.Mesh(tr.geo(new THREE.CylinderGeometry(0.03, 0.03, 1.25, 10)), goldMat);
+    skid.rotation.z = Math.PI / 2;
+    skid.position.set(0.05, -0.52, sz);
+    heliGroup.add(skid);
+  }
+
+  // Main overhead rotor
+  const mainRotor = new THREE.Group();
+  mainRotor.position.set(0.05, 0.52, 0);
+  const blade1 = new THREE.Mesh(tr.geo(new THREE.BoxGeometry(2.7, 0.03, 0.11)), rotorMat);
+  const blade2 = new THREE.Mesh(tr.geo(new THREE.BoxGeometry(0.11, 0.03, 2.7)), rotorMat);
+  mainRotor.add(blade1, blade2);
+  heliGroup.add(mainRotor);
+
+  // Tail rotor
+  const tailRotor = new THREE.Group();
+  tailRotor.position.set(-1.45, 0.18, 0.1);
+  const tBlade = new THREE.Mesh(tr.geo(new THREE.BoxGeometry(0.06, 0.55, 0.03)), goldMat);
+  tailRotor.add(tBlade);
+  heliGroup.add(tailRotor);
+
+  // Downward volumetric searchlight beam
+  const beamMat = tr.mat(
+    new THREE.MeshBasicMaterial({ color: 0xffd166, transparent: true, opacity: 0.18, depthWrite: false, side: THREE.DoubleSide })
+  );
+  const searchlight = new THREE.Mesh(tr.geo(new THREE.ConeGeometry(0.75, 1.65, 22, 1, true)), beamMat);
+  searchlight.position.set(0.45, -1.05, 0);
+  heliGroup.add(searchlight);
+
+  return {
+    root,
+    cameraPos: new THREE.Vector3(0.75, 0.95, 4.1),
+    cameraTarget: new THREE.Vector3(0, -0.05, 0),
+    fogColor: 0x061526,
+    fogDensity: 0.045,
+    keyLightColor: 0xe0f2fe,
+    keyLightIntensity: 3.1,
+    rimLightColor: 0xffd166,
+    update(elapsed, delta) {
+      const enter = Math.min(1, elapsed / 1.0);
+      heliGroup.position.set(2.2 - easeOutBack(enter) * 2.2, 0.55 - easeOutBack(enter) * 0.4 + Math.sin(elapsed * 2.4) * 0.08, 0);
+      heliGroup.rotation.y = Math.sin(elapsed * 0.8) * 0.25;
+      heliGroup.rotation.z = -0.1 + Math.sin(elapsed * 1.8) * 0.06;
+      mainRotor.rotation.y += delta * 28;
+      tailRotor.rotation.z += delta * 34;
+      searchlight.rotation.z = Math.sin(elapsed * 1.9) * 0.22;
+    },
+    dispose() {
+      tr.dispose();
+    },
+  };
+}
+
+// Golden Phoenix (g_phoenix) — Articulated fiery golden-crimson wings + rising ember vortex
+function buildPhoenixScene(tr: ResourceTracker): Gift3DInstance {
+  const root = new THREE.Group();
+  const stage = new THREE.Group();
+  root.add(stage);
+
+  const goldMat = tr.mat(
+    new THREE.MeshPhysicalMaterial({ color: 0xffd166, emissive: 0xb45309, emissiveIntensity: 0.45, roughness: 0.16, metalness: 0.88 })
+  );
+  const crimsonMat = tr.mat(
+    new THREE.MeshPhysicalMaterial({ color: 0xf23868, emissive: 0x9f1239, emissiveIntensity: 0.5, roughness: 0.22, metalness: 0.4 })
+  );
+
+  const body = new THREE.Mesh(tr.geo(new THREE.ConeGeometry(0.24, 1.05, 16)), goldMat);
+  body.rotation.x = Math.PI / 4;
+  const head = new THREE.Mesh(tr.geo(new THREE.SphereGeometry(0.18, 16, 14)), goldMat);
+  head.position.set(0, 0.42, 0.35);
+  const crest = new THREE.Mesh(tr.geo(new THREE.ConeGeometry(0.08, 0.36, 8)), crimsonMat);
+  crest.position.set(0, 0.65, 0.28);
+  crest.rotation.x = -0.5;
+  stage.add(body, head, crest);
+
+  const buildWing = (dir: -1 | 1) => {
+    const wg = new THREE.Group();
+    wg.position.set(dir * 0.18, 0.15, 0.05);
+    for (let i = 0; i < 6; i += 1) {
+      const feather = new THREE.Mesh(
+        tr.geo(new THREE.CapsuleGeometry(0.08, 1.15 - i * 0.11, 6, 10)),
+        i % 2 === 0 ? goldMat : crimsonMat
+      );
+      feather.rotation.z = dir * (-0.55 - i * 0.2);
+      feather.position.set(dir * (0.48 + i * 0.11), 0.25 - i * 0.14, -i * 0.04);
+      wg.add(feather);
+    }
+    return wg;
+  };
+  const leftWing = buildWing(-1);
+  const rightWing = buildWing(1);
+  stage.add(leftWing, rightWing);
+
+  const emberGeo = tr.geo(new THREE.OctahedronGeometry(0.06, 0));
+  const embers: THREE.Mesh[] = [];
+  for (let i = 0; i < 16; i += 1) {
+    const e = new THREE.Mesh(emberGeo, i % 2 === 0 ? goldMat : crimsonMat);
+    root.add(e);
+    embers.push(e);
+  }
+
+  return {
+    root,
+    cameraPos: new THREE.Vector3(0, 0.55, 3.85),
+    cameraTarget: new THREE.Vector3(0, 0.05, 0),
+    fogColor: 0x260912,
+    fogDensity: 0.045,
+    keyLightColor: 0xffe4b5,
+    keyLightIntensity: 3.2,
+    rimLightColor: 0xf23868,
+    update(elapsed) {
+      const enter = Math.min(1, elapsed / 0.65);
+      stage.scale.setScalar(Math.max(0.01, easeOutBack(enter)));
+      stage.position.y = Math.sin(elapsed * 2.4) * 0.14;
+      stage.rotation.y = Math.sin(elapsed * 0.9) * 0.35;
+      const flap = Math.sin(elapsed * 5.2) * 0.42;
+      leftWing.rotation.y = flap;
+      rightWing.rotation.y = -flap;
+      embers.forEach((em, idx) => {
+        const cyc = (elapsed * 0.65 + idx / embers.length) % 1;
+        const angle = cyc * 6 + idx;
+        em.position.set(Math.cos(angle) * (0.6 + cyc * 0.9), -0.9 + cyc * 2.2, Math.sin(angle) * (0.6 + cyc * 0.9));
+        em.scale.setScalar(Math.max(0.01, 1 - cyc));
+      });
+    },
+    dispose() {
+      tr.dispose();
+    },
+  };
+}
+
+// Neon DJ Drop (g_dj_booth) — Spinning twin vinyl decks + animated 3D EQ visualizer columns
+function buildDjBoothScene(tr: ResourceTracker): Gift3DInstance {
+  const root = new THREE.Group();
+  addContactShadow(tr, root, -0.9, 1.7);
+
+  const stage = new THREE.Group();
+  stage.position.set(0, -0.45, 0);
+  root.add(stage);
+
+  const deckMat = tr.mat(new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.3, metalness: 0.75 }));
+  const cyanMat = tr.mat(new THREE.MeshBasicMaterial({ color: 0x25f4ee }));
+  const pinkMat = tr.mat(new THREE.MeshBasicMaterial({ color: 0xf23868 }));
+  const goldMat = tr.mat(new THREE.MeshStandardMaterial({ color: 0xffd166, roughness: 0.2, metalness: 0.9 }));
+
+  const consoleBox = new THREE.Mesh(tr.geo(new THREE.BoxGeometry(2.35, 0.24, 1.1)), deckMat);
+  stage.add(consoleBox);
+
+  const vinyls: THREE.Group[] = [];
+  for (const vx of [-0.66, 0.66]) {
+    const vg = new THREE.Group();
+    vg.position.set(vx, 0.14, 0.04);
+    const platter = new THREE.Mesh(tr.geo(new THREE.CylinderGeometry(0.42, 0.42, 0.04, 28)), deckMat);
+    const ring = new THREE.Mesh(tr.geo(new THREE.TorusGeometry(0.39, 0.02, 10, 32)), vx < 0 ? pinkMat : cyanMat);
+    ring.rotation.x = Math.PI / 2;
+    const label = new THREE.Mesh(tr.geo(new THREE.CylinderGeometry(0.14, 0.14, 0.05, 16)), goldMat);
+    const marker = new THREE.Mesh(tr.geo(new THREE.BoxGeometry(0.32, 0.055, 0.03)), goldMat);
+    vg.add(platter, ring, label, marker);
+    stage.add(vg);
+    vinyls.push(vg);
+  }
+
+  // 10 animated 3D EQ pillars behind console
+  const eqBars: THREE.Mesh[] = [];
+  for (let i = 0; i < 10; i += 1) {
+    const bar = new THREE.Mesh(tr.geo(new THREE.BoxGeometry(0.14, 1.0, 0.14)), i % 2 === 0 ? cyanMat : pinkMat);
+    bar.position.set(-0.9 + i * 0.2, 0.5, -0.58);
+    stage.add(bar);
+    eqBars.push(bar);
+  }
+
+  return {
+    root,
+    cameraPos: new THREE.Vector3(0.35, 0.95, 3.55),
+    cameraTarget: new THREE.Vector3(0, 0.05, 0),
+    fogColor: 0x0f081e,
+    fogDensity: 0.045,
+    keyLightColor: 0xe0f2fe,
+    keyLightIntensity: 2.9,
+    rimLightColor: 0x25f4ee,
+    update(elapsed, delta) {
+      const enter = Math.min(1, elapsed / 0.55);
+      stage.scale.setScalar(Math.max(0.01, easeOutBack(enter)));
+      stage.rotation.y = Math.sin(elapsed * 0.7) * 0.24;
+      vinyls.forEach((v, idx) => {
+        v.rotation.y += delta * (idx === 0 ? 5.5 : -6.2);
+      });
+      eqBars.forEach((b, idx) => {
+        const h = 0.25 + Math.abs(Math.sin(elapsed * 6.5 + idx * 0.75)) * 1.15;
+        b.scale.y = h;
+        b.position.y = 0.14 + h * 0.5;
+      });
+    },
+    dispose() {
+      tr.dispose();
+    },
+  };
+}
+
+// Clutch MVP Trophy (g_trophy) — Lathe gold chalice + sweeping handles + floating confetti stars
+function buildTrophyScene(tr: ResourceTracker): Gift3DInstance {
+  const root = new THREE.Group();
+  addContactShadow(tr, root, -0.95, 1.4);
+
+  const stage = new THREE.Group();
+  stage.position.set(0, -0.65, 0);
+  root.add(stage);
+
+  const goldMat = tr.mat(
+    new THREE.MeshPhysicalMaterial({ color: 0xffd166, roughness: 0.14, metalness: 0.96, clearcoat: 0.85 })
+  );
+  const marbleMat = tr.mat(new THREE.MeshStandardMaterial({ color: 0x1e1b2e, roughness: 0.3, metalness: 0.35 }));
+
+  const base = new THREE.Mesh(tr.geo(new THREE.CylinderGeometry(0.55, 0.65, 0.32, 24)), marbleMat);
+  base.position.y = 0.16;
+  const cupPts = [
+    new THREE.Vector2(0, 0.32),
+    new THREE.Vector2(0.18, 0.34),
+    new THREE.Vector2(0.14, 0.66),
+    new THREE.Vector2(0.52, 1.08),
+    new THREE.Vector2(0.62, 1.48),
+    new THREE.Vector2(0.54, 1.48),
+    new THREE.Vector2(0.42, 1.1),
+    new THREE.Vector2(0, 0.92),
+  ];
+  const chalice = new THREE.Mesh(tr.geo(new THREE.LatheGeometry(cupPts, 36)), goldMat);
+  stage.add(base, chalice);
+
+  for (const dir of [-1, 1]) {
+    const handleCurve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(dir * 0.55, 1.38, 0),
+      new THREE.Vector3(dir * 0.86, 1.25, 0),
+      new THREE.Vector3(dir * 0.78, 0.92, 0),
+      new THREE.Vector3(dir * 0.32, 0.82, 0),
+    ]);
+    const handle = new THREE.Mesh(tr.geo(new THREE.TubeGeometry(handleCurve, 20, 0.045, 10, false)), goldMat);
+    stage.add(handle);
+  }
+
+  return {
+    root,
+    cameraPos: new THREE.Vector3(0.25, 0.65, 3.4),
+    cameraTarget: new THREE.Vector3(0, 0.15, 0),
+    fogColor: 0x1e1406,
+    fogDensity: 0.04,
+    keyLightColor: 0xfff8dc,
+    keyLightIntensity: 3.3,
+    rimLightColor: 0xffd166,
+    update(elapsed) {
+      const enter = Math.min(1, elapsed / 0.6);
+      stage.scale.setScalar(Math.max(0.01, easeOutBack(enter)));
+      stage.rotation.y = elapsed * 0.9;
+    },
+    dispose() {
+      tr.dispose();
+    },
+  };
+}
+
+// Shooting Star (g_shooting_star) — Arcing faceted comet + glowing golden stardust trail
+function buildShootingStarScene(tr: ResourceTracker): Gift3DInstance {
+  const root = new THREE.Group();
+  const goldMat = tr.mat(
+    new THREE.MeshPhysicalMaterial({ color: 0xffd166, emissive: 0xf59e0b, emissiveIntensity: 0.6, roughness: 0.15, metalness: 0.85 })
+  );
+  const tailMat = tr.mat(new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.85 }));
+
+  const starHead = new THREE.Mesh(tr.geo(new THREE.OctahedronGeometry(0.45, 1)), goldMat);
+  root.add(starHead);
+
+  const tailNodes: THREE.Mesh[] = [];
+  for (let i = 0; i < 12; i += 1) {
+    const node = new THREE.Mesh(tr.geo(new THREE.SphereGeometry(0.16 * (1 - i / 14), 10, 10)), i % 2 === 0 ? tailMat : goldMat);
+    root.add(node);
+    tailNodes.push(node);
+  }
+
+  return {
+    root,
+    cameraPos: new THREE.Vector3(0, 0.3, 3.6),
+    cameraTarget: new THREE.Vector3(0, 0, 0),
+    fogColor: 0x071026,
+    fogDensity: 0.04,
+    keyLightColor: 0xfffbeb,
+    keyLightIntensity: 3.0,
+    rimLightColor: 0x38bdf8,
+    update(elapsed) {
+      const t = (elapsed * 0.55) % 1;
+      const arcX = -1.6 + Math.sin(t * Math.PI) * 3.1;
+      const arcY = -0.35 + Math.sin(t * Math.PI * 2) * 0.45 + t * 0.7;
+      starHead.position.set(arcX, arcY, Math.cos(t * Math.PI) * 0.4);
+      starHead.rotation.y = elapsed * 2.5;
+      starHead.rotation.z = elapsed * 1.8;
+
+      tailNodes.forEach((n, idx) => {
+        const dt = Math.max(0, t - (idx + 1) * 0.025);
+        n.position.set(
+          -1.6 + Math.sin(dt * Math.PI) * 3.1,
+          -0.35 + Math.sin(dt * Math.PI * 2) * 0.45 + dt * 0.7,
+          Math.cos(dt * Math.PI) * 0.4
+        );
+      });
+    },
+    dispose() {
+      tr.dispose();
+    },
+  };
+}
+
+// Paper Jet (g_paper_plane) — Origami glider banking smoothly in figure-8 flight
+function buildPaperPlaneScene(tr: ResourceTracker): Gift3DInstance {
+  const root = new THREE.Group();
+  const planeGroup = new THREE.Group();
+  root.add(planeGroup);
+
+  const paperMat = tr.mat(
+    new THREE.MeshPhysicalMaterial({ color: 0xf8fafc, emissive: 0x0ea5e9, emissiveIntensity: 0.25, roughness: 0.25, side: THREE.DoubleSide })
+  );
+  const cyanMat = tr.mat(new THREE.MeshBasicMaterial({ color: 0x25f4ee }));
+
+  const wingGeo = tr.geo(new THREE.ConeGeometry(0.62, 1.35, 3));
+  wingGeo.rotateZ(-Math.PI / 2);
+  wingGeo.scale(1, 0.2, 1.2);
+  const planeMesh = new THREE.Mesh(wingGeo, paperMat);
+  const keel = new THREE.Mesh(tr.geo(new THREE.BoxGeometry(0.95, 0.16, 0.03)), cyanMat);
+  keel.position.y = -0.08;
+  planeGroup.add(planeMesh, keel);
+
+  return {
+    root,
+    cameraPos: new THREE.Vector3(0.4, 0.65, 3.3),
+    cameraTarget: new THREE.Vector3(0, 0, 0),
+    fogColor: 0x071426,
+    fogDensity: 0.04,
+    keyLightColor: 0xe0f2fe,
+    keyLightIntensity: 2.9,
+    rimLightColor: 0x25f4ee,
+    update(elapsed) {
+      planeGroup.position.set(Math.sin(elapsed * 2.1) * 0.95, Math.sin(elapsed * 4.2) * 0.28, Math.cos(elapsed * 2.1) * 0.45);
+      planeGroup.rotation.y = Math.cos(elapsed * 2.1) * 0.65;
+      planeGroup.rotation.x = Math.sin(elapsed * 2.1) * 0.32;
+    },
+    dispose() {
+      tr.dispose();
+    },
+  };
+}
+
+// Velvet Rose Bouquet (g_bouquet) — Cone wrap + multi-rose cluster + floating petals
+function buildBouquetScene(tr: ResourceTracker): Gift3DInstance {
+  const root = new THREE.Group();
+  addContactShadow(tr, root, -0.95, 1.35);
+  const stage = new THREE.Group();
+  stage.position.y = -0.2;
+  root.add(stage);
+
+  const wrapMat = tr.mat(new THREE.MeshStandardMaterial({ color: 0x831843, roughness: 0.65 }));
+  const roseMat = tr.mat(new THREE.MeshPhysicalMaterial({ color: 0xf23868, roughness: 0.22, clearcoat: 0.7 }));
+  const goldMat = tr.mat(new THREE.MeshStandardMaterial({ color: 0xffd166, roughness: 0.25, metalness: 0.9 }));
+
+  const cone = new THREE.Mesh(tr.geo(new THREE.ConeGeometry(0.58, 1.15, 20, 1, true)), wrapMat);
+  cone.rotation.x = Math.PI;
+  cone.position.y = -0.18;
+  const ribbon = new THREE.Mesh(tr.geo(new THREE.TorusGeometry(0.28, 0.045, 10, 24)), goldMat);
+  ribbon.rotation.x = Math.PI / 2;
+  ribbon.position.y = -0.25;
+  stage.add(cone, ribbon);
+
+  const bloomOffsets: [number, number, number][] = [
+    [0, 0.55, 0],
+    [-0.32, 0.44, 0.16],
+    [0.32, 0.44, 0.16],
+    [0, 0.42, -0.3],
+    [-0.22, 0.46, -0.22],
+    [0.22, 0.46, -0.22],
+  ];
+  for (const [bx, by, bz] of bloomOffsets) {
+    const bloom = new THREE.Mesh(tr.geo(new THREE.DodecahedronGeometry(0.22, 1)), roseMat);
+    bloom.position.set(bx, by, bz);
+    stage.add(bloom);
+  }
+
+  return {
+    root,
+    cameraPos: new THREE.Vector3(0.2, 0.7, 3.35),
+    cameraTarget: new THREE.Vector3(0, 0.15, 0),
+    fogColor: 0x260818,
+    fogDensity: 0.045,
+    keyLightColor: 0xffe4ec,
+    keyLightIntensity: 3.1,
+    rimLightColor: 0xffd166,
+    update(elapsed) {
+      const enter = Math.min(1, elapsed / 0.55);
+      stage.scale.setScalar(Math.max(0.01, easeOutBack(enter)));
+      stage.rotation.y = elapsed * 0.65;
+      stage.position.y = -0.2 + Math.sin(elapsed * 2.4) * 0.06;
+    },
+    dispose() {
+      tr.dispose();
+    },
+  };
+}
+
+// Iced Boba & Matcha (g_boba) — Frosted cup, matcha fill, floating pearls & straw
+function buildBobaScene(tr: ResourceTracker): Gift3DInstance {
+  const root = new THREE.Group();
+  addContactShadow(tr, root, -0.94, 1.3);
+  const cup = new THREE.Group();
+  cup.position.y = -0.2;
+  root.add(cup);
+
+  const matchaMat = tr.mat(new THREE.MeshPhysicalMaterial({ color: 0x34d399, roughness: 0.18, clearcoat: 0.85 }));
+  const lidMat = tr.mat(new THREE.MeshPhysicalMaterial({ color: 0xecfdf5, roughness: 0.12, transparent: true, opacity: 0.7 }));
+  const pearlMat = tr.mat(new THREE.MeshStandardMaterial({ color: 0x1e1b4b, roughness: 0.25 }));
+  const strawMat = tr.mat(new THREE.MeshStandardMaterial({ color: 0xf23868, roughness: 0.3 }));
+
+  const body = new THREE.Mesh(tr.geo(new THREE.CylinderGeometry(0.52, 0.38, 1.15, 28)), matchaMat);
+  const dome = new THREE.Mesh(tr.geo(new THREE.SphereGeometry(0.52, 24, 14, 0, Math.PI * 2, 0, Math.PI / 2)), lidMat);
+  dome.position.y = 0.58;
+  const straw = new THREE.Mesh(tr.geo(new THREE.CylinderGeometry(0.065, 0.065, 1.45, 14)), strawMat);
+  straw.position.set(0.12, 0.62, 0);
+  straw.rotation.z = -0.18;
+  cup.add(body, dome, straw);
+
+  const pearls: THREE.Mesh[] = [];
+  for (let i = 0; i < 8; i += 1) {
+    const p = new THREE.Mesh(tr.geo(new THREE.SphereGeometry(0.085, 12, 12)), pearlMat);
+    const a = (i / 8) * Math.PI * 2;
+    p.position.set(Math.cos(a) * 0.25, -0.36 + (i % 2) * 0.14, Math.sin(a) * 0.25);
+    cup.add(p);
+    pearls.push(p);
+  }
+
+  return {
+    root,
+    cameraPos: new THREE.Vector3(0.3, 0.5, 3.25),
+    cameraTarget: new THREE.Vector3(0, 0.1, 0),
+    fogColor: 0x07241a,
+    fogDensity: 0.04,
+    keyLightColor: 0xecfdf5,
+    keyLightIntensity: 3.0,
+    rimLightColor: 0x25f4ee,
+    update(elapsed) {
+      const enter = Math.min(1, elapsed / 0.55);
+      cup.scale.setScalar(Math.max(0.01, easeOutBack(enter)));
+      cup.rotation.y = elapsed * 0.75;
+      cup.rotation.z = Math.sin(elapsed * 2.5) * 0.07;
+      pearls.forEach((p, idx) => {
+        p.position.y = -0.34 + Math.abs(Math.sin(elapsed * 3.5 + idx)) * 0.22;
+      });
+    },
+    dispose() {
+      tr.dispose();
+    },
+  };
+}
+
 export function buildGift3DScene(
   giftId: string | undefined,
   options: { accentHex: string; isPackage?: boolean }
@@ -3601,6 +4331,26 @@ export function buildGift3DScene(
   }
 
   switch (giftId) {
+    case 'g_superbike':
+      return buildSuperbikeScene(tr);
+    case 'g_scooter':
+      return buildScooterScene(tr);
+    case 'g_helicopter':
+      return buildHelicopterScene(tr);
+    case 'g_phoenix':
+      return buildPhoenixScene(tr);
+    case 'g_dj_booth':
+      return buildDjBoothScene(tr);
+    case 'g_trophy':
+      return buildTrophyScene(tr);
+    case 'g_shooting_star':
+      return buildShootingStarScene(tr);
+    case 'g_paper_plane':
+      return buildPaperPlaneScene(tr);
+    case 'g_bouquet':
+      return buildBouquetScene(tr);
+    case 'g_boba':
+      return buildBobaScene(tr);
     case 'g_love_heart':
       return buildLoveHeartScene(tr);
     case 'g_flying_kiss':
