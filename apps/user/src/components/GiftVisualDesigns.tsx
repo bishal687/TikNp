@@ -476,8 +476,8 @@ const GIFT_ANIMATION_META_MAP: Record<string, GiftAnimationMeta> = {
   g_universe: {
     archetype: 'universe_takeover',
     choreographyTitle: 'AVYRA Cosmic Universe',
-    screenPathLabel: '44,999-Coin full-viewport cosmic nebula + throne takeover',
-    fxTags: ['44,999 Ultimate', 'Cosmic Orbit', 'Gold Banner'],
+    screenPathLabel: '2,000-Coin full-viewport cosmic nebula + throne takeover',
+    fxTags: ['2,000 Ultimate', 'Cosmic Orbit', 'Gold Banner'],
     accentHex: '#E879F9',
     secondaryHex: '#FFD166',
   },

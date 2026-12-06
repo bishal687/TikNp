@@ -3277,6 +3277,7 @@ export const AVYRAProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         recipientUsername: cleanRecipientKey,
         recipientName: rule.recipientName,
         ruleTitle: rule.title,
+        rarity: gift?.rarity,
         festivalId: rule.festivalId,
       });
 

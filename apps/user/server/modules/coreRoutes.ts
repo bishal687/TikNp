@@ -1,4 +1,4 @@
-﻿import { Router } from 'express';
+import { Router } from 'express';
 import type { Request, Response, NextFunction } from 'express';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
@@ -113,10 +113,12 @@ interface WalletAccount {
 
 interface CoinPackage {
   id: string;
+  name?: string;
   coins: number;
   bonusCoins: number;
   priceNpr: number;
   badge?: string;
+  isPopular?: boolean;
 }
 
 const now = () => new Date().toISOString();
@@ -225,11 +227,13 @@ process.on('SIGINT', () => { persistState(); process.exit(0); });
 process.on('SIGTERM', () => { persistState(); process.exit(0); });
 
 const COIN_PACKAGES: CoinPackage[] = [
-  { id: 'pkg_100', coins: 100, bonusCoins: 0, priceNpr: 100 },
-  { id: 'pkg_500', coins: 500, bonusCoins: 25, priceNpr: 450, badge: 'Popular' },
-  { id: 'pkg_1200', coins: 1200, bonusCoins: 120, priceNpr: 1000, badge: 'Best Value' },
-  { id: 'pkg_3500', coins: 3500, bonusCoins: 500, priceNpr: 2800 },
-  { id: 'pkg_8000', coins: 8000, bonusCoins: 1500, priceNpr: 6000, badge: 'VIP' },
+  { id: 'pkg_50', name: 'Chiya Micro', coins: 50, bonusCoins: 0, priceNpr: 50 },
+  { id: 'pkg_100', name: 'Momo Starter', coins: 100, bonusCoins: 10, priceNpr: 100, badge: '+10% Bonus' },
+  { id: 'pkg_250', name: 'Thamel Pack', coins: 250, bonusCoins: 35, priceNpr: 250, badge: 'Most Popular', isPopular: true },
+  { id: 'pkg_500', name: 'Pokhara Pack', coins: 500, bonusCoins: 80, priceNpr: 500, badge: '+16% Bonus' },
+  { id: 'pkg_1000', name: 'Annapurna Pack', coins: 1000, bonusCoins: 180, priceNpr: 1000, badge: 'Best Value' },
+  { id: 'pkg_1500', name: 'Patan Royal', coins: 1500, bonusCoins: 270, priceNpr: 1500, badge: '+18% Bonus' },
+  { id: 'pkg_2000', name: 'Everest Max VIP', coins: 2000, bonusCoins: 400, priceNpr: 2000, badge: 'Nepal Max VIP' },
 ];
 
 function ensureUserWallet(userId: string) {

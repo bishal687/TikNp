@@ -437,10 +437,12 @@ export interface CoreMessage {
 
 export interface CoinPackage {
   id: string;
+  name?: string;
   coins: number;
   bonusCoins: number;
   priceNpr: number;
-  badge?: string;
+  badge?: string | null;
+  isPopular?: boolean;
 }
 
 export interface WalletState {

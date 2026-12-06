@@ -1193,7 +1193,9 @@ export const WalletScreen: React.FC<{
 export const CoinRechargeScreen: React.FC<{ onBack: () => void }> = ({ onBack }) => {
   const { preferences, isProcessingPayment, purchaseCoins } = useAVYRA();
   const { t } = useAVYRAI18n();
-  const [selectedPkg, setSelectedPkg] = useState<CoinPackage>(COIN_PACKAGES[1]);
+  const [selectedPkg, setSelectedPkg] = useState<CoinPackage>(
+    () => COIN_PACKAGES.find((p) => p.isPopular) ?? COIN_PACKAGES[1] ?? COIN_PACKAGES[0]
+  );
   const [packages, setPackages] = useState<CoinPackage[]>(COIN_PACKAGES);
   const [provider, setProvider] = useState<PaymentProvider>(PaymentProvider.KHALTI);
   const [confirmOpen, setConfirmOpen] = useState(false);
@@ -1206,7 +1208,9 @@ export const CoinRechargeScreen: React.FC<{ onBack: () => void }> = ({ onBack })
       .then((res) => {
         if (cancelled || res.packages.length === 0) return;
         setPackages(res.packages);
-        setSelectedPkg(res.packages[1] ?? res.packages[0]);
+        setSelectedPkg(
+          res.packages.find((p) => p.isPopular) ?? res.packages[1] ?? res.packages[0]
+        );
       })
       .catch(() => {});
     return () => {

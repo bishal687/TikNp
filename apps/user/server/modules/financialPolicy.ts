@@ -56,13 +56,13 @@ export const INITIAL_GIFT_MANIFEST: GiftManifestItem[] = [
   { id: 'g_lantern', name: 'Swayambhu Lanterns', emoji: '🏮', category: 'Floral & Love', coinCost: 75, rarity: 'Epic', animationAssetType: 'threejs_procedural', animationPresetKey: 'lanterns', durationMs: 3800, enabled: true, liveOnly: false, effectiveFromIso: null, effectiveUntilIso: null },
   { id: 'g_love_letter', name: 'Love Letter', emoji: '💌', category: 'Love', coinCost: 99, rarity: 'Epic', animationAssetType: 'threejs_procedural', animationPresetKey: 'love_letter', durationMs: 3800, enabled: true, liveOnly: false, effectiveFromIso: null, effectiveUntilIso: null },
   { id: 'g_sarangi', name: 'Sarangi Encore', emoji: '🎻', category: 'Culture & Music', coinCost: 100, rarity: 'Epic', animationAssetType: 'threejs_procedural', animationPresetKey: 'sarangi', durationMs: 4000, enabled: true, liveOnly: false, effectiveFromIso: null, effectiveUntilIso: null },
-  { id: 'g_yacht', name: 'Phewa Yacht', emoji: '⛵', category: 'Luxury & Rides', coinCost: 299, rarity: 'Epic', animationAssetType: 'threejs_procedural', animationPresetKey: 'yacht', durationMs: 4200, enabled: true, liveOnly: false, effectiveFromIso: null, effectiveUntilIso: null },
+  { id: 'g_yacht', name: 'Phewa Yacht', emoji: '⛵', category: 'Luxury & Rides', coinCost: 250, rarity: 'Epic', animationAssetType: 'threejs_procedural', animationPresetKey: 'yacht', durationMs: 4200, enabled: true, liveOnly: false, effectiveFromIso: null, effectiveUntilIso: null },
   { id: 'g_supercar', name: 'Thamel Supercar', emoji: '🏎️', category: 'Luxury & Rides', coinCost: 500, rarity: 'Legendary', animationAssetType: 'threejs_procedural', animationPresetKey: 'supercar', durationMs: 4500, enabled: true, liveOnly: false, effectiveFromIso: null, effectiveUntilIso: null },
-  { id: 'g_promise_ring', name: 'Promise Ring', emoji: '💍', category: 'Love', coinCost: 520, rarity: 'Legendary', animationAssetType: 'threejs_procedural', animationPresetKey: 'promise_ring', durationMs: 4800, enabled: true, liveOnly: true, effectiveFromIso: null, effectiveUntilIso: null },
-  { id: 'g_palace', name: 'Patan Royal Palace', emoji: '🏰', category: 'Culture & Music', coinCost: 1000, rarity: 'Legendary', animationAssetType: 'threejs_procedural', animationPresetKey: 'palace', durationMs: 5200, enabled: true, liveOnly: true, effectiveFromIso: null, effectiveUntilIso: null },
-  { id: 'g_love_wings', name: 'Love Wings', emoji: '🪽', coinCost: 1314, rarity: 'Exclusive', animationAssetType: 'threejs_procedural', animationPresetKey: 'love_wings', durationMs: 5600, enabled: true, liveOnly: true, effectiveFromIso: null, effectiveUntilIso: null },
-  { id: 'g_everest', name: 'Sagarmatha Summit', emoji: '🏔️', category: 'Himalayan VIP', coinCost: 2500, rarity: 'Exclusive', animationAssetType: 'threejs_procedural', animationPresetKey: 'everest', durationMs: 6000, enabled: true, liveOnly: true, effectiveFromIso: null, effectiveUntilIso: null },
-  { id: 'g_galaxy', name: 'Annapurna Galaxy', emoji: '🌌', category: 'Himalayan VIP', coinCost: 5000, rarity: 'Exclusive', animationAssetType: 'threejs_procedural', animationPresetKey: 'galaxy', durationMs: 6400, enabled: true, liveOnly: true, effectiveFromIso: null, effectiveUntilIso: null },
+  { id: 'g_promise_ring', name: 'Promise Ring', emoji: '💍', category: 'Love', coinCost: 550, rarity: 'Legendary', animationAssetType: 'threejs_procedural', animationPresetKey: 'promise_ring', durationMs: 4800, enabled: true, liveOnly: true, effectiveFromIso: null, effectiveUntilIso: null },
+  { id: 'g_palace', name: 'Patan Royal Palace', emoji: '🏰', category: 'Culture & Music', coinCost: 800, rarity: 'Legendary', animationAssetType: 'threejs_procedural', animationPresetKey: 'palace', durationMs: 5200, enabled: true, liveOnly: true, effectiveFromIso: null, effectiveUntilIso: null },
+  { id: 'g_love_wings', name: 'Love Wings', emoji: '🪽', coinCost: 900, rarity: 'Exclusive', animationAssetType: 'threejs_procedural', animationPresetKey: 'love_wings', durationMs: 5600, enabled: true, liveOnly: true, effectiveFromIso: null, effectiveUntilIso: null },
+  { id: 'g_everest', name: 'Sagarmatha Summit', emoji: '🏔️', category: 'Himalayan VIP', coinCost: 1150, rarity: 'Exclusive', animationAssetType: 'threejs_procedural', animationPresetKey: 'everest', durationMs: 6000, enabled: true, liveOnly: true, effectiveFromIso: null, effectiveUntilIso: null },
+  { id: 'g_galaxy', name: 'Annapurna Galaxy', emoji: '🌌', category: 'Himalayan VIP', coinCost: 1500, rarity: 'Exclusive', animationAssetType: 'threejs_procedural', animationPresetKey: 'galaxy', durationMs: 6400, enabled: true, liveOnly: true, effectiveFromIso: null, effectiveUntilIso: null },
 ];
 
 export function calculateCoinPurchaseBreakdown(grossAmountNpr: number): {
@@ -125,7 +125,7 @@ export function validateGiftSurfaceEligibility(params: {
 }
 
 export class FinancialAndGiftCatalogService {
-  private manifestVersion = '2026.12.05';
+  private manifestVersion = '2026.12.06';
   private manifest = new Map<string, GiftManifestItem>();
   private ledger: WalletLedgerEntry[] = [];
   private processedKeys = new Set<string>();

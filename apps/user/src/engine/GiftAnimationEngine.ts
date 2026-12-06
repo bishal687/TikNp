@@ -725,7 +725,7 @@ export const GIFT_ANIMATION_SPECS: Record<string, GiftAnimationSpec> = {
     ringClass: 'gift-shockwave-ring',
     baseDurationMs: 7000,
     priority: 10,
-    stageEffectLabel: '44,999 AVYRA Cosmic Universe Takeover',
+    stageEffectLabel: '2,000 AVYRA Cosmic Universe Takeover',
     audioTriggers: [
       { delayMs: 0, cue: 'galaxy_swell' },
       { delayMs: 500, cue: 'everest_crown' },
@@ -1086,7 +1086,7 @@ class GiftAnimationEngine {
     const unitCost = Math.round(event.totalCoins / Math.max(1, event.quantity));
     if (unitCost <= 20) return 1;
     if (unitCost <= 199) return 2;
-    if (unitCost <= 999) return 3;
+    if (unitCost <= 799) return 3;
     return 4;
   }
 

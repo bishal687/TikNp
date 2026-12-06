@@ -511,6 +511,7 @@ export interface AutonomousGiftSendSuccessEvent {
   recipientUsername: string;
   recipientName: string;
   ruleTitle: string;
+  rarity?: GiftRarity;
   festivalId?: string;
 }
 

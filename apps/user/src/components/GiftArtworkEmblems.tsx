@@ -684,7 +684,7 @@ export const GiftVectorEmblem: React.FC<GiftVectorEmblemProps> = ({
         );
 
       // =========================================================================
-      // TIER 4 (ROYAL VIP & CELESTIAL TAKEOVER): 1,000–44,999 COINS (13 gifts)
+      // TIER 4 (ROYAL VIP & CELESTIAL TAKEOVER): 800–2,000 COINS (13 gifts)
       // =========================================================================
       case 'g_palace':
         return (

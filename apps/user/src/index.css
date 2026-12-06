@@ -1890,22 +1890,51 @@ textarea:focus-visible {
 }
 
 /* ============================================================================
-   Price-Tiered Gift Card Foil Sheen & Prestige Hover Motion
+   Price-Tiered Gift Card Border Foil Sweep & Prestige Hover Motion
    ============================================================================ */
 @keyframes gift-foil-sweep {
   0% {
-    transform: translateX(-140%) skewX(-20deg);
+    transform: translate3d(-140%, 0, 0) skewX(-20deg);
     opacity: 0;
   }
   30% {
-    opacity: 0.48;
+    opacity: 0.36;
   }
   70% {
-    opacity: 0.35;
+    opacity: 0.26;
   }
   100% {
-    transform: translateX(220%) skewX(-20deg);
+    transform: translate3d(220%, 0, 0) skewX(-20deg);
     opacity: 0;
+  }
+}
+
+@keyframes gift-border-foil-sweep {
+  0% {
+    transform: translate3d(-145%, 0, 0) skewX(-24deg);
+    opacity: 0;
+  }
+  18% {
+    opacity: var(--gift-foil-peak, 0.45);
+  }
+  52% {
+    opacity: var(--gift-foil-peak, 0.45);
+  }
+  84% {
+    opacity: calc(var(--gift-foil-peak, 0.45) * 0.45);
+  }
+  100% {
+    transform: translate3d(255%, 0, 0) skewX(-24deg);
+    opacity: 0;
+  }
+}
+
+@keyframes gift-border-foil-orbit {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
   }
 }
 
@@ -1923,27 +1952,175 @@ textarea:focus-visible {
 .gift-card-prestige {
   position: relative;
   overflow: hidden;
-  transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 220ms cubic-bezier(0.22, 1, 0.36, 1),
+  --gift-foil-width: 1.5px;
+  --gift-foil-duration: 6s;
+  --gift-foil-peak: 0.4;
+  --gift-foil-orbit-opacity: 0;
+  --gift-foil-orbit-duration: 8s;
+  --gift-foil-gradient: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(244, 162, 97, 0.32) 32%,
+    rgba(254, 215, 170, 0.78) 50%,
+    rgba(244, 162, 97, 0.32) 68%,
+    transparent 100%
+  );
+  --gift-foil-orbit-gradient: conic-gradient(
+    from 0deg,
+    transparent 0deg,
+    transparent 360deg
+  );
+  transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 200ms cubic-bezier(0.16, 1, 0.3, 1),
     border-color 180ms ease;
+}
+
+.gift-card-prestige[data-gift-tier="bronze"] {
+  --gift-foil-width: 1.5px;
+  --gift-foil-duration: 6.2s;
+  --gift-foil-peak: 0.42;
+  --gift-foil-orbit-opacity: 0;
+  --gift-foil-gradient: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(217, 119, 6, 0.3) 30%,
+    rgba(253, 186, 116, 0.82) 50%,
+    rgba(217, 119, 6, 0.3) 70%,
+    transparent 100%
+  );
+}
+
+.gift-card-prestige[data-gift-tier="silver"] {
+  --gift-foil-width: 1.75px;
+  --gift-foil-duration: 4.5s;
+  --gift-foil-peak: 0.66;
+  --gift-foil-orbit-opacity: 0.22;
+  --gift-foil-orbit-duration: 9.5s;
+  --gift-foil-gradient: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(203, 213, 225, 0.38) 26%,
+    rgba(255, 255, 255, 0.92) 50%,
+    rgba(148, 163, 184, 0.38) 74%,
+    transparent 100%
+  );
+  --gift-foil-orbit-gradient: conic-gradient(
+    from 0deg,
+    transparent 0deg 140deg,
+    rgba(241, 245, 249, 0.72) 180deg,
+    transparent 220deg 360deg
+  );
+}
+
+.gift-card-prestige[data-gift-tier="gold"] {
+  --gift-foil-width: 2px;
+  --gift-foil-duration: 3.2s;
+  --gift-foil-peak: 0.88;
+  --gift-foil-orbit-opacity: 0.48;
+  --gift-foil-orbit-duration: 6.4s;
+  --gift-foil-gradient: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(245, 158, 11, 0.5) 22%,
+    rgba(254, 240, 138, 0.96) 46%,
+    rgba(255, 255, 255, 0.98) 52%,
+    rgba(255, 209, 102, 0.52) 78%,
+    transparent 100%
+  );
+  --gift-foil-orbit-gradient: conic-gradient(
+    from 0deg,
+    transparent 0deg 105deg,
+    rgba(255, 209, 102, 0.86) 145deg,
+    rgba(255, 255, 255, 0.95) 165deg,
+    rgba(245, 158, 11, 0.7) 190deg,
+    transparent 240deg 360deg
+  );
+}
+
+.gift-card-prestige[data-gift-tier="platinum"] {
+  --gift-foil-width: 2.25px;
+  --gift-foil-duration: 2.3s;
+  --gift-foil-peak: 1;
+  --gift-foil-orbit-opacity: 0.74;
+  --gift-foil-orbit-duration: 4.4s;
+  --gift-foil-gradient: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(56, 189, 248, 0.58) 18%,
+    rgba(224, 242, 254, 0.98) 42%,
+    rgba(255, 255, 255, 1) 50%,
+    rgba(196, 181, 253, 0.96) 60%,
+    rgba(37, 244, 238, 0.58) 82%,
+    transparent 100%
+  );
+  --gift-foil-orbit-gradient: conic-gradient(
+    from 0deg,
+    transparent 0deg 60deg,
+    rgba(125, 211, 252, 0.95) 110deg,
+    rgba(255, 255, 255, 1) 140deg,
+    rgba(196, 181, 253, 0.92) 170deg,
+    transparent 215deg 260deg,
+    rgba(37, 244, 238, 0.85) 305deg,
+    transparent 350deg
+  );
 }
 
 .gift-card-prestige:hover {
   transform: translateY(-2px);
 }
 
+.gift-card-prestige:hover,
+.gift-card-prestige[data-selected="true"] {
+  --gift-foil-peak: 1;
+}
+
 .gift-card-prestige:active {
   transform: scale(0.97);
+}
+
+.gift-border-foil-mask {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: var(--gift-foil-width, 1.5px);
+  pointer-events: none;
+  z-index: 2;
+  overflow: hidden;
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+}
+
+.gift-border-foil-orbit {
+  position: absolute;
+  inset: -85%;
+  background: var(--gift-foil-orbit-gradient);
+  opacity: var(--gift-foil-orbit-opacity, 0);
+  animation: gift-border-foil-orbit var(--gift-foil-orbit-duration, 6s) linear infinite;
+  will-change: transform;
+}
+
+.gift-border-foil-beam {
+  position: absolute;
+  top: -35%;
+  bottom: -35%;
+  left: 0;
+  width: 56%;
+  background: var(--gift-foil-gradient);
+  animation: gift-border-foil-sweep var(--gift-foil-duration, 4s) cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  will-change: transform, opacity;
 }
 
 .gift-card-foil::after {
   content: '';
   position: absolute;
   inset: 0;
-  width: 48%;
-  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.22), transparent);
+  width: 44%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.16), transparent);
   pointer-events: none;
-  animation: gift-foil-sweep 3.6s ease-in-out infinite;
+  animation: gift-foil-sweep 3.8s ease-in-out infinite;
+  will-change: transform, opacity;
 }
 
 .gift-emblem-halo {
@@ -1951,7 +2128,55 @@ textarea:focus-visible {
   will-change: transform, opacity;
 }
 
+@keyframes gift-card-spice-shake {
+  0%, 78%, 100% {
+    translate: 0 0;
+    rotate: 0deg;
+  }
+  81% {
+    translate: -1.5px -0.5px;
+    rotate: -0.45deg;
+  }
+  84% {
+    translate: 1.5px 0.5px;
+    rotate: 0.45deg;
+  }
+  87% {
+    translate: -1.25px 0.25px;
+    rotate: -0.35deg;
+  }
+  90% {
+    translate: 1.25px -0.25px;
+    rotate: 0.35deg;
+  }
+  93% {
+    translate: -0.75px 0;
+    rotate: -0.18deg;
+  }
+  96% {
+    translate: 0.5px 0;
+    rotate: 0.12deg;
+  }
+}
+
+.gift-card-prestige.gift-spice-shake {
+  animation: gift-card-spice-shake var(--gift-shake-period, 4.4s) cubic-bezier(0.22, 1, 0.36, 1) var(--gift-shake-delay, 0ms) infinite;
+  will-change: translate, rotate;
+}
+
+.gift-card-prestige[data-gift-tier="platinum"].gift-spice-shake {
+  --gift-shake-period: 3.4s;
+}
+
+.gift-card-prestige.gift-spice-shake:hover,
+.gift-card-prestige.gift-spice-shake:focus-within {
+  animation-play-state: paused;
+}
+
 [data-power-save="true"] .gift-card-foil::after,
+[data-power-save="true"] .gift-border-foil-orbit,
+[data-power-save="true"] .gift-border-foil-beam,
+[data-power-save="true"] .gift-card-prestige.gift-spice-shake,
 [data-power-save="true"] .gift-emblem-halo {
   animation: none !important;
 }
@@ -1964,8 +2189,14 @@ textarea:focus-visible {
     transition: none !important;
   }
   .gift-card-foil::after,
+  .gift-border-foil-orbit,
+  .gift-border-foil-beam,
+  .gift-card-prestige.gift-spice-shake,
   .gift-emblem-halo {
     animation: none !important;
+  }
+  .gift-border-foil-beam {
+    opacity: 0;
   }
 }
 

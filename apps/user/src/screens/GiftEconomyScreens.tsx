@@ -22,10 +22,7 @@ import { giftAnimationEngine } from '../engine/GiftAnimationEngine';
 import { getUpcomingNepaliFestivals } from '../utils/nepaliCalendar';
 import { formatT, translateCategory, useAVYRAI18n } from '../i18n/translations';
 import {
-  estimateGiftNpr,
-  getAnimationTierMeta,
   getGiftAnimationTier,
-  getGiftPriceDesignSpec,
 } from '../engine/businessRules';
 import {
   AVYRAButton,
@@ -34,7 +31,8 @@ import {
 } from '../components/DesignSystem';
 import { AVYRAEmptyState, CreatorAvatar, VerifiedBadge } from '../components/CommonComponents';
 import { AutonomousGiftHistory } from '../components/AutonomousGiftHistory';
-import { GiftVectorEmblem, getGiftAnimationMeta } from '../components/GiftVisualDesigns';
+import { GiftCard } from '../components/GiftCard';
+import { getGiftAnimationMeta } from '../components/GiftVisualDesigns';
 
 export const GiftCatalogScreen: React.FC<{
   onBack: () => void;
@@ -96,7 +94,7 @@ export const GiftCatalogScreen: React.FC<{
       <AVYRAPageHeader
         onBack={onBack}
         title={t.walletGiftCatalogBtn || 'Virtual Gift Catalog'}
-        subtitle={`${GIFT_CATALOG.length} Nepal + TikTok 4-tier gifts (1 to 44,999 Coins) · <100 Coins on Short Feed · All unlocked in LIVE`}
+        subtitle={`${GIFT_CATALOG.length} Nepal + TikTok 4-tier gifts (1 to 2,000 Coins) · <100 Coins on Short Feed · All unlocked in LIVE`}
         actions={
           <>
             <AVYRAButton
@@ -147,8 +145,8 @@ export const GiftCatalogScreen: React.FC<{
             { id: 'all', label: 'All 4 Tiers' },
             { id: 1, label: 'T1 Combo Stickers (1–20)' },
             { id: 2, label: 'T2 Interactive & AR (21–199)' },
-            { id: 3, label: 'T3 Mid-Screen 3D (200–999)' },
-            { id: 4, label: 'T4 Full-Screen VIP (1K–45K)' },
+            { id: 3, label: 'T3 Mid-Screen 3D (200–799)' },
+            { id: 4, label: 'T4 Full-Screen VIP (800–2K)' },
           ] as const
         ).map((tChip) => (
           <button
@@ -203,151 +201,16 @@ export const GiftCatalogScreen: React.FC<{
         />
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
-          {filteredGifts.map((gift) => {
-            const meta = getGiftAnimationMeta(gift.id);
-            const isShortEligible = gift.coinCost < 100;
-            const gTier = gift.animationTier ?? getGiftAnimationTier(gift.coinCost);
-            const tierMeta = getAnimationTierMeta(gTier);
-            const priceSpec = getGiftPriceDesignSpec(gift.coinCost);
-            const nprVal = gift.nprApprox ?? estimateGiftNpr(gift.coinCost);
-
-            return (
-              <div
-                key={gift.id}
-                style={{
-                  background: priceSpec.cardBgCss,
-                  borderColor: priceSpec.borderHex,
-                  boxShadow:
-                    priceSpec.band >= 4 ? `0 10px 26px ${priceSpec.glowRgba}` : undefined,
-                }}
-                className={`gift-card-prestige ${
-                  priceSpec.hasFoilSheen ? 'gift-card-foil' : ''
-                } rounded-3xl border p-4 flex flex-col justify-between gap-3`}
-              >
-                <div className="space-y-2.5 relative z-[1]">
-                  <div className="flex items-start justify-between gap-2">
-                    <div className="flex items-center gap-3 min-w-0">
-                      <div
-                        className="w-13 h-13 rounded-2xl border flex items-center justify-center shrink-0"
-                        style={{
-                          background: priceSpec.selectedBgCss,
-                          borderColor: priceSpec.accentHex,
-                          boxShadow: `0 0 16px ${priceSpec.glowRgba}`,
-                        }}
-                      >
-                        <GiftVectorEmblem
-                          giftId={gift.id}
-                          emoji={gift.emoji}
-                          size={38}
-                          coinCost={gift.coinCost}
-                          showPrestigeHalo={priceSpec.band >= 4}
-                        />
-                      </div>
-                      <div className="min-w-0">
-                        <div className="flex items-center gap-1.5 flex-wrap">
-                          <span className="font-display text-sm font-extrabold text-white truncate">
-                            {gift.name}
-                          </span>
-                          <span
-                            className="px-1.5 py-0.5 rounded text-[9px] font-extrabold uppercase"
-                            style={{
-                              backgroundColor: `${priceSpec.accentHex}28`,
-                              color: priceSpec.accentHex,
-                            }}
-                          >
-                            {gift.badgeLabel ?? priceSpec.shortTag} · T{gTier}
-                          </span>
-                        </div>
-                        <div className="text-[11px] text-white/75 truncate">
-                          {translateCategory(gift.category, t)} ·{' '}
-                          <span className={isShortEligible ? 'text-[#25F4EE]' : 'text-[#FFD166]'}>
-                            {isShortEligible ? 'Short & LIVE' : 'LIVE Only'}
-                          </span>
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="text-right shrink-0">
-                      <div className="font-mono-num tabular-nums text-xs font-extrabold text-[#FFD166]">
-                        {gift.coinCost.toLocaleString()} 🪙
-                      </div>
-                      <div className="font-mono-num tabular-nums text-[10px] text-white/70">
-                        ≈ NPR {nprVal.toLocaleString()}
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Per-Gift Screen Animation Choreography Spec */}
-                  <div
-                    className="px-3 py-2 rounded-2xl bg-black/35 border space-y-1.5"
-                    style={{ borderColor: `${priceSpec.borderHex}` }}
-                  >
-                    <div className="flex items-center justify-between gap-2">
-                      <span
-                        className="text-[11px] font-bold truncate"
-                        style={{ color: priceSpec.accentHex }}
-                      >
-                        🎬 {meta.choreographyTitle}
-                      </span>
-                      <span className="text-[10px] font-semibold text-white/70 shrink-0 font-mono-num tabular-nums">
-                        {tierMeta.coinRangeLabel}
-                      </span>
-                    </div>
-                    <p className="text-[11px] text-white/75 leading-snug line-clamp-1">
-                      {meta.screenPathLabel}
-                    </p>
-                    {meta.fxTags.length > 0 && (
-                      <div className="flex items-center gap-1 flex-wrap">
-                        {meta.fxTags.slice(0, 2).map((tag) => (
-                          <span
-                            key={tag}
-                            className="px-1.5 py-0.5 rounded bg-white/10 text-[9px] font-semibold text-white/85"
-                          >
-                            {tag}
-                          </span>
-                        ))}
-                      </div>
-                    )}
-                  </div>
-
-                  {gift.description && (
-                    <p className="text-xs text-white/75 leading-relaxed line-clamp-2">
-                      {gift.description}
-                    </p>
-                  )}
-                </div>
-
-                <div className="grid grid-cols-3 gap-2 pt-2 border-t border-white/10 relative z-[1]">
-                  <button
-                    type="button"
-                    onClick={() => preview3D(gift)}
-                    className="min-h-[44px] rounded-xl bg-black/40 hover:border-[#25F4EE] border border-white/15 text-[#25F4EE] text-[11px] font-bold inline-flex items-center justify-center gap-1 cursor-pointer"
-                  >
-                    <Play size={11} /> Screen FX
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => onNavigate({ name: 'AutonomousGifts', prefillGiftId: gift.id })}
-                    className="min-h-[44px] rounded-xl bg-black/40 hover:border-[#9B5DE5] border border-white/15 text-white text-[11px] font-bold inline-flex items-center justify-center gap-1 cursor-pointer"
-                  >
-                    <CalendarClock size={11} /> Schedule
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setSendTargetGift(gift)}
-                    style={{
-                      background: priceSpec.ctaGradientCss,
-                      color: priceSpec.ctaTextHex,
-                      boxShadow: `0 4px 14px ${priceSpec.glowRgba}`,
-                    }}
-                    className="min-h-[44px] rounded-xl text-[11px] font-extrabold inline-flex items-center justify-center gap-1 cursor-pointer"
-                  >
-                    <Send size={11} /> Send
-                  </button>
-                </div>
-              </div>
-            );
-          })}
+          {filteredGifts.map((gift) => (
+            <GiftCard
+              key={gift.id}
+              gift={gift}
+              variant="detailed"
+              onPreviewFx={preview3D}
+              onSchedule={(g) => onNavigate({ name: 'AutonomousGifts', prefillGiftId: g.id })}
+              onSend={setSendTargetGift}
+            />
+          ))}
         </div>
       )}
 

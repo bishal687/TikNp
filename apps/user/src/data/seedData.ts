@@ -905,14 +905,13 @@ export const TRENDING_HASHTAGS: HashtagSummary[] = [
 ];
 
 export const COIN_PACKAGES: CoinPackage[] = [
-  { id: 'pkg_100', name: 'Chiya Pack', coins: 100, bonusCoins: 0, priceNpr: 100 },
-  { id: 'pkg_500', name: 'Momo Pack', coins: 500, bonusCoins: 50, priceNpr: 450, badge: 'Most Popular', isPopular: true },
-  { id: 'pkg_1000', name: 'Thamel Pack', coins: 1000, bonusCoins: 150, priceNpr: 800, badge: '+15% Bonus' },
-  { id: 'pkg_2000', name: 'Pokhara Pack', coins: 2000, bonusCoins: 350, priceNpr: 1500, badge: 'Best Value' },
-  { id: 'pkg_5000', name: 'Annapurna Pack', coins: 5000, bonusCoins: 1000, priceNpr: 3500, badge: '+20% Bonus' },
-  { id: 'pkg_10000', name: 'Everest VIP', coins: 10000, bonusCoins: 2500, priceNpr: 6500, badge: 'Creator Tier' },
-  { id: 'pkg_25000', name: 'Sagarmatha Sovereign', coins: 25000, bonusCoins: 6000, priceNpr: 15500, badge: '+24% VIP' },
-  { id: 'pkg_50000', name: 'AVYRA Universe Vault', coins: 50000, bonusCoins: 15000, priceNpr: 29999, badge: 'Universe VIP' },
+  { id: 'pkg_50', name: 'Chiya Micro', coins: 50, bonusCoins: 0, priceNpr: 50 },
+  { id: 'pkg_100', name: 'Momo Starter', coins: 100, bonusCoins: 10, priceNpr: 100, badge: '+10% Bonus' },
+  { id: 'pkg_250', name: 'Thamel Pack', coins: 250, bonusCoins: 35, priceNpr: 250, badge: 'Most Popular', isPopular: true },
+  { id: 'pkg_500', name: 'Pokhara Pack', coins: 500, bonusCoins: 80, priceNpr: 500, badge: '+16% Bonus' },
+  { id: 'pkg_1000', name: 'Annapurna Pack', coins: 1000, bonusCoins: 180, priceNpr: 1000, badge: 'Best Value' },
+  { id: 'pkg_1500', name: 'Patan Royal', coins: 1500, bonusCoins: 270, priceNpr: 1500, badge: '+18% Bonus' },
+  { id: 'pkg_2000', name: 'Everest Max VIP', coins: 2000, bonusCoins: 400, priceNpr: 2000, badge: 'Nepal Max VIP' },
 ];
 
 export const GIFT_CATEGORIES: GiftCategory[] = [
@@ -975,34 +974,34 @@ export const GIFT_CATALOG: GiftItem[] = [
   { id: 'g_dj_booth', name: 'Neon DJ Drop', emoji: '🎧', coinCost: 199, category: 'Culture & Music', tier: 'live_premium', panelGroup: 'interactive', animationTier: 2, badgeLabel: 'AR FX', comboEligible: false, nprApprox: 169, recommendedFor: 'all', animated: true, rarity: GiftRarity.EPIC, description: 'Twin vinyl turntables with live audio equalizer laser beams & bass shockwave.' },
 
   // =========================================================================
-  // TIER 3: MID-SCREEN 3D OVERLAY ANIMATIONS (200–999 Coins) — LIVE Exclusive
+  // TIER 3: MID-SCREEN 3D OVERLAY ANIMATIONS (200–799 Coins) — LIVE Exclusive
   // Transparent 3–5s overlay choreography + Priority Queue
   // =========================================================================
-  { id: 'g_yacht', name: 'Phewa Yacht', emoji: '⛵', coinCost: 299, category: 'Luxury & Rides', tier: 'live_premium', panelGroup: 'classic', animationTier: 3, badgeLabel: '3D Stage', comboEligible: false, nprApprox: 254, recommendedFor: 'female', animated: true, rarity: GiftRarity.EPIC, description: 'Luxury lakeside cruise animation slicing across Pokhara waves.' },
-  { id: 'g_birthday_stage', name: 'Celebration Cake Stage', emoji: '🎂', coinCost: 300, category: 'Floral & Love', tier: 'live_premium', panelGroup: 'team', animationTier: 3, badgeLabel: 'Team', comboEligible: false, nprApprox: 255, recommendedFor: 'all', animated: true, rarity: GiftRarity.EPIC, description: '3-tier glowing sparkler cake & Fan Club celebration spotlight.' },
-  { id: 'g_superbike', name: 'Cyber Sport Bike', emoji: '🏍️', coinCost: 399, category: 'Luxury & Rides', tier: 'live_premium', panelGroup: 'classic', animationTier: 3, badgeLabel: '3D Stage', comboEligible: false, nprApprox: 339, recommendedFor: 'all', animated: true, rarity: GiftRarity.LEGENDARY, description: 'TikTok-style superbike wheelie entrance with xenon beam & exhaust flame jets.' },
-  { id: 'g_money_gun', name: 'Himalayan Money Gun', emoji: '💸', coinCost: 500, category: 'Luxury & Rides', tier: 'live_premium', panelGroup: 'interactive', animationTier: 3, badgeLabel: '3D Stage', comboEligible: false, nprApprox: 425, recommendedFor: 'all', animated: true, rarity: GiftRarity.LEGENDARY, description: 'Golden blaster raining fluttering NPR bank-notes & glowing AVYRA coins across screen.' },
-  { id: 'g_rocket', name: 'Pokhara Neon Rocket', emoji: '🚀', coinCost: 500, category: 'Luxury & Rides', tier: 'live_premium', panelGroup: 'interactive', animationTier: 3, badgeLabel: '3D Stage', comboEligible: false, nprApprox: 425, recommendedFor: 'all', animated: true, rarity: GiftRarity.LEGENDARY, description: 'Supersonic neon rocket ignition blasting upward through starlight clouds.' },
+  { id: 'g_yacht', name: 'Phewa Yacht', emoji: '⛵', coinCost: 250, category: 'Luxury & Rides', tier: 'live_premium', panelGroup: 'classic', animationTier: 3, badgeLabel: '3D Stage', comboEligible: false, nprApprox: 213, recommendedFor: 'female', animated: true, rarity: GiftRarity.EPIC, description: 'Luxury lakeside cruise animation slicing across Pokhara waves.' },
+  { id: 'g_birthday_stage', name: 'Celebration Cake Stage', emoji: '🎂', coinCost: 280, category: 'Floral & Love', tier: 'live_premium', panelGroup: 'team', animationTier: 3, badgeLabel: 'Team', comboEligible: false, nprApprox: 238, recommendedFor: 'all', animated: true, rarity: GiftRarity.EPIC, description: '3-tier glowing sparkler cake & Fan Club celebration spotlight.' },
+  { id: 'g_superbike', name: 'Cyber Sport Bike', emoji: '🏍️', coinCost: 350, category: 'Luxury & Rides', tier: 'live_premium', panelGroup: 'classic', animationTier: 3, badgeLabel: '3D Stage', comboEligible: false, nprApprox: 298, recommendedFor: 'all', animated: true, rarity: GiftRarity.LEGENDARY, description: 'TikTok-style superbike wheelie entrance with xenon beam & exhaust flame jets.' },
+  { id: 'g_money_gun', name: 'Himalayan Money Gun', emoji: '💸', coinCost: 400, category: 'Luxury & Rides', tier: 'live_premium', panelGroup: 'interactive', animationTier: 3, badgeLabel: '3D Stage', comboEligible: false, nprApprox: 340, recommendedFor: 'all', animated: true, rarity: GiftRarity.LEGENDARY, description: 'Golden blaster raining fluttering NPR bank-notes & glowing AVYRA coins across screen.' },
+  { id: 'g_rocket', name: 'Pokhara Neon Rocket', emoji: '🚀', coinCost: 450, category: 'Luxury & Rides', tier: 'live_premium', panelGroup: 'interactive', animationTier: 3, badgeLabel: '3D Stage', comboEligible: false, nprApprox: 383, recommendedFor: 'all', animated: true, rarity: GiftRarity.LEGENDARY, description: 'Supersonic neon rocket ignition blasting upward through starlight clouds.' },
   { id: 'g_supercar', name: 'Thamel Supercar', emoji: '🏎️', coinCost: 500, category: 'Luxury & Rides', tier: 'live_premium', panelGroup: 'classic', animationTier: 3, badgeLabel: '3D Stage', comboEligible: false, nprApprox: 425, recommendedFor: 'male', animated: true, rarity: GiftRarity.LEGENDARY, description: 'Neon purple supercar stage drift entrance with twin laser trails.' },
-  { id: 'g_promise_ring', name: 'Promise Ring', emoji: '💍', coinCost: 520, category: 'Love', tier: 'live_premium', panelGroup: 'classic', animationTier: 3, badgeLabel: '3D Stage', comboEligible: false, nprApprox: 442, recommendedFor: 'all', animated: true, rarity: GiftRarity.LEGENDARY, description: 'Velvet ring box opening to reveal a sparkling solitaire diamond.' },
+  { id: 'g_promise_ring', name: 'Promise Ring', emoji: '💍', coinCost: 550, category: 'Love', tier: 'live_premium', panelGroup: 'classic', animationTier: 3, badgeLabel: '3D Stage', comboEligible: false, nprApprox: 468, recommendedFor: 'all', animated: true, rarity: GiftRarity.LEGENDARY, description: 'Velvet ring box opening to reveal a sparkling solitaire diamond.' },
 
   // =========================================================================
-  // TIER 4: FULL-SCREEN CINEMATIC TAKEOVERS (1,000–44,999 Coins) — LIVE Exclusive
+  // TIER 4: FULL-SCREEN CINEMATIC TAKEOVERS (800–2,000 Coins) — LIVE Exclusive
   // Priority Queue + Gold Top Banner + Full-Viewport 3D Takeover
   // =========================================================================
-  { id: 'g_palace', name: 'Patan Royal Palace', emoji: '🏰', coinCost: 1000, category: 'Culture & Music', tier: 'live_premium', panelGroup: 'festival', animationTier: 4, badgeLabel: 'VIP', comboEligible: false, nprApprox: 850, recommendedFor: 'female', animated: true, rarity: GiftRarity.LEGENDARY, festivalIds: ['nepali_new_year'], availableBsMonths: [0], description: 'Golden heritage pagoda palace celebration with full-screen fireworks.' },
-  { id: 'g_love_wings', name: 'Love Wings', emoji: '🪽', coinCost: 1314, category: 'Love', tier: 'live_premium', panelGroup: 'classic', animationTier: 4, badgeLabel: 'VIP', comboEligible: false, nprApprox: 1117, recommendedFor: 'all', animated: true, rarity: GiftRarity.EXCLUSIVE, description: 'Golden feathered angel wings soaring around a crystal heart crown.' },
-  { id: 'g_helicopter', name: 'Everest Heli Flyover', emoji: '🚁', coinCost: 1500, category: 'Luxury & Rides', tier: 'live_premium', panelGroup: 'classic', animationTier: 4, badgeLabel: 'VIP', comboEligible: false, nprApprox: 1275, recommendedFor: 'all', animated: true, rarity: GiftRarity.LEGENDARY, description: 'Twin-blade VIP helicopter swooping across the screen with sweeping searchlight.' },
-  { id: 'g_everest', name: 'Sagarmatha Summit', emoji: '🏔️', coinCost: 2500, category: 'Himalayan VIP', tier: 'live_premium', panelGroup: 'festival', animationTier: 4, badgeLabel: 'VIP', comboEligible: false, nprApprox: 2125, recommendedFor: 'male', animated: true, rarity: GiftRarity.EXCLUSIVE, description: 'Summit of Everest golden crown storm & blizzard for PK champions.' },
-  { id: 'g_phoenix', name: 'Golden Phoenix', emoji: '🦅', coinCost: 3500, category: 'Himalayan VIP', tier: 'live_premium', panelGroup: 'classic', animationTier: 4, badgeLabel: 'VIP', comboEligible: false, nprApprox: 2975, recommendedFor: 'all', animated: true, rarity: GiftRarity.EXCLUSIVE, description: 'Blazing mythic phoenix soaring full-screen with molten ember feathers.' },
-  { id: 'g_diamond_gun', name: 'Diamond Khukuri Gun', emoji: '💎', coinCost: 5000, category: 'Luxury & Rides', tier: 'live_premium', panelGroup: 'interactive', animationTier: 4, badgeLabel: 'VIP', comboEligible: false, nprApprox: 4250, recommendedFor: 'all', animated: true, rarity: GiftRarity.EXCLUSIVE, description: 'Crystal-plated diamond cannon firing prismatic gems & PK surge shockwaves.' },
-  { id: 'g_galaxy', name: 'Annapurna Galaxy', emoji: '🌌', coinCost: 5000, category: 'Himalayan VIP', tier: 'live_premium', panelGroup: 'classic', animationTier: 4, badgeLabel: 'VIP', comboEligible: false, nprApprox: 4250, recommendedFor: 'all', animated: true, rarity: GiftRarity.EXCLUSIVE, description: 'Full-screen cosmic Himalayan nebula aurora drop.' },
-  { id: 'g_interstellar', name: 'Interstellar Mustang', emoji: '🛸', coinCost: 10000, category: 'Himalayan VIP', tier: 'live_premium', panelGroup: 'classic', animationTier: 4, badgeLabel: 'VIP', comboEligible: false, nprApprox: 8500, recommendedFor: 'all', animated: true, rarity: GiftRarity.EXCLUSIVE, description: 'Hyper-warp orbital craft circling the Himalayan night sky.' },
-  { id: 'g_planet', name: 'Himalayan Planet', emoji: '🪐', coinCost: 15000, category: 'Himalayan VIP', tier: 'live_premium', panelGroup: 'classic', animationTier: 4, badgeLabel: 'VIP', comboEligible: false, nprApprox: 12750, recommendedFor: 'all', animated: true, rarity: GiftRarity.EXCLUSIVE, description: 'Saturnian crystal planet with twin gold rings & orbiting diamond moons.' },
-  { id: 'g_diamond_flight', name: 'Diamond Jet Flight', emoji: '🛩️', coinCost: 18000, category: 'Luxury & Rides', tier: 'live_premium', panelGroup: 'classic', animationTier: 4, badgeLabel: 'VIP', comboEligible: false, nprApprox: 15300, recommendedFor: 'all', animated: true, rarity: GiftRarity.EXCLUSIVE, description: 'VIP supersonic diamond jet tearing through golden aurora trails.' },
-  { id: 'g_lion', name: 'Royal Himalayan Lion', emoji: '🦁', coinCost: 29999, category: 'Himalayan VIP', tier: 'live_premium', panelGroup: 'classic', animationTier: 4, badgeLabel: 'VIP', comboEligible: false, nprApprox: 25499, recommendedFor: 'all', animated: true, rarity: GiftRarity.EXCLUSIVE, description: 'Sovereign golden lion roaring center-stage with shockwave roar rings.' },
-  { id: 'g_thunder_garuda', name: 'Thunder Garuda', emoji: '⚡', coinCost: 39999, category: 'Himalayan VIP', tier: 'live_premium', panelGroup: 'festival', animationTier: 4, badgeLabel: 'VIP', comboEligible: false, nprApprox: 33999, recommendedFor: 'all', animated: true, rarity: GiftRarity.EXCLUSIVE, description: 'Mythic Himalayan Garuda descending amidst electric gold thunderbolts.' },
-  { id: 'g_universe', name: 'AVYRA Universe', emoji: '🌠', coinCost: 44999, category: 'Himalayan VIP', tier: 'live_premium', panelGroup: 'classic', animationTier: 4, badgeLabel: 'Universe', comboEligible: false, nprApprox: 38249, recommendedFor: 'all', animated: true, rarity: GiftRarity.EXCLUSIVE, description: 'The ultimate 44,999-coin cosmic sovereign takeover across the entire LIVE room.' },
+  { id: 'g_palace', name: 'Patan Royal Palace', emoji: '🏰', coinCost: 800, category: 'Culture & Music', tier: 'live_premium', panelGroup: 'festival', animationTier: 4, badgeLabel: 'VIP', comboEligible: false, nprApprox: 680, recommendedFor: 'female', animated: true, rarity: GiftRarity.LEGENDARY, festivalIds: ['nepali_new_year'], availableBsMonths: [0], description: 'Golden heritage pagoda palace celebration with full-screen fireworks.' },
+  { id: 'g_love_wings', name: 'Love Wings', emoji: '🪽', coinCost: 900, category: 'Love', tier: 'live_premium', panelGroup: 'classic', animationTier: 4, badgeLabel: 'VIP', comboEligible: false, nprApprox: 765, recommendedFor: 'all', animated: true, rarity: GiftRarity.EXCLUSIVE, description: 'Golden feathered angel wings soaring around a crystal heart crown.' },
+  { id: 'g_helicopter', name: 'Everest Heli Flyover', emoji: '🚁', coinCost: 1000, category: 'Luxury & Rides', tier: 'live_premium', panelGroup: 'classic', animationTier: 4, badgeLabel: 'VIP', comboEligible: false, nprApprox: 850, recommendedFor: 'all', animated: true, rarity: GiftRarity.LEGENDARY, description: 'Twin-blade VIP helicopter swooping across the screen with sweeping searchlight.' },
+  { id: 'g_everest', name: 'Sagarmatha Summit', emoji: '🏔️', coinCost: 1150, category: 'Himalayan VIP', tier: 'live_premium', panelGroup: 'festival', animationTier: 4, badgeLabel: 'VIP', comboEligible: false, nprApprox: 978, recommendedFor: 'male', animated: true, rarity: GiftRarity.EXCLUSIVE, description: 'Summit of Everest golden crown storm & blizzard for PK champions.' },
+  { id: 'g_phoenix', name: 'Golden Phoenix', emoji: '🦅', coinCost: 1250, category: 'Himalayan VIP', tier: 'live_premium', panelGroup: 'classic', animationTier: 4, badgeLabel: 'VIP', comboEligible: false, nprApprox: 1063, recommendedFor: 'all', animated: true, rarity: GiftRarity.EXCLUSIVE, description: 'Blazing mythic phoenix soaring full-screen with molten ember feathers.' },
+  { id: 'g_diamond_gun', name: 'Diamond Khukuri Gun', emoji: '💎', coinCost: 1350, category: 'Luxury & Rides', tier: 'live_premium', panelGroup: 'interactive', animationTier: 4, badgeLabel: 'VIP', comboEligible: false, nprApprox: 1148, recommendedFor: 'all', animated: true, rarity: GiftRarity.EXCLUSIVE, description: 'Crystal-plated diamond cannon firing prismatic gems & PK surge shockwaves.' },
+  { id: 'g_galaxy', name: 'Annapurna Galaxy', emoji: '🌌', coinCost: 1500, category: 'Himalayan VIP', tier: 'live_premium', panelGroup: 'classic', animationTier: 4, badgeLabel: 'VIP', comboEligible: false, nprApprox: 1275, recommendedFor: 'all', animated: true, rarity: GiftRarity.EXCLUSIVE, description: 'Full-screen cosmic Himalayan nebula aurora drop.' },
+  { id: 'g_interstellar', name: 'Interstellar Mustang', emoji: '🛸', coinCost: 1650, category: 'Himalayan VIP', tier: 'live_premium', panelGroup: 'classic', animationTier: 4, badgeLabel: 'VIP', comboEligible: false, nprApprox: 1403, recommendedFor: 'all', animated: true, rarity: GiftRarity.EXCLUSIVE, description: 'Hyper-warp orbital craft circling the Himalayan night sky.' },
+  { id: 'g_planet', name: 'Himalayan Planet', emoji: '🪐', coinCost: 1750, category: 'Himalayan VIP', tier: 'live_premium', panelGroup: 'classic', animationTier: 4, badgeLabel: 'VIP', comboEligible: false, nprApprox: 1488, recommendedFor: 'all', animated: true, rarity: GiftRarity.EXCLUSIVE, description: 'Saturnian crystal planet with twin gold rings & orbiting diamond moons.' },
+  { id: 'g_diamond_flight', name: 'Diamond Jet Flight', emoji: '🛩️', coinCost: 1850, category: 'Luxury & Rides', tier: 'live_premium', panelGroup: 'classic', animationTier: 4, badgeLabel: 'VIP', comboEligible: false, nprApprox: 1573, recommendedFor: 'all', animated: true, rarity: GiftRarity.EXCLUSIVE, description: 'VIP supersonic diamond jet tearing through golden aurora trails.' },
+  { id: 'g_lion', name: 'Royal Himalayan Lion', emoji: '🦁', coinCost: 1900, category: 'Himalayan VIP', tier: 'live_premium', panelGroup: 'classic', animationTier: 4, badgeLabel: 'VIP', comboEligible: false, nprApprox: 1615, recommendedFor: 'all', animated: true, rarity: GiftRarity.EXCLUSIVE, description: 'Sovereign golden lion roaring center-stage with shockwave roar rings.' },
+  { id: 'g_thunder_garuda', name: 'Thunder Garuda', emoji: '⚡', coinCost: 1950, category: 'Himalayan VIP', tier: 'live_premium', panelGroup: 'festival', animationTier: 4, badgeLabel: 'VIP', comboEligible: false, nprApprox: 1658, recommendedFor: 'all', animated: true, rarity: GiftRarity.EXCLUSIVE, description: 'Mythic Himalayan Garuda descending amidst electric gold thunderbolts.' },
+  { id: 'g_universe', name: 'AVYRA Universe', emoji: '🌠', coinCost: 2000, category: 'Himalayan VIP', tier: 'live_premium', panelGroup: 'classic', animationTier: 4, badgeLabel: 'Universe', comboEligible: false, nprApprox: 1700, recommendedFor: 'all', animated: true, rarity: GiftRarity.EXCLUSIVE, description: 'The ultimate 2,000-coin cosmic sovereign takeover across the entire LIVE room.' },
 ];
 
 export const EXPENSE_GIFT_PACKAGES: ExpenseGiftPackage[] = [
@@ -1041,8 +1040,8 @@ export const EXPENSE_GIFT_PACKAGES: ExpenseGiftPackage[] = [
     targetGender: 'female',
     expenseBand: 'Monthly VIP',
     giftIds: ['g_palace', 'g_yacht', 'g_sarangi'],
-    totalCoins: 1399,
-    priceNprEst: 1189,
+    totalCoins: 1150,
+    priceNprEst: 978,
     dominantCategory: 'Culture & Music',
     badge: 'Female Monthly VIP',
     accentColor: '#B388FF',
@@ -1140,10 +1139,10 @@ export function createSeedWalletTransactions(now = Date.now()): WalletTransactio
   return [
     {
       id: 'tx1',
-      title: 'Coin Recharge (2,000 + 350 Bonus)',
-      subtitle: 'Paid via Khalti • NPR 1,500',
-      coinDelta: 2350,
-      amountNpr: 1500,
+      title: 'Coin Recharge (2,000 + 400 Bonus)',
+      subtitle: 'Paid via Khalti • NPR 2,000',
+      coinDelta: 2400,
+      amountNpr: 2000,
       provider: 'Khalti',
       txType: 'credit',
       status: 'Completed',
@@ -1166,7 +1165,7 @@ export function createSeedWalletTransactions(now = Date.now()): WalletTransactio
       id: 'tx3',
       title: 'Sent Phewa Yacht ⛵',
       subtitle: 'To @sita_pokhara (Female • Travel) in LIVE Room',
-      coinDelta: -299,
+      coinDelta: -250,
       amountNpr: null,
       provider: null,
       txType: 'debit',
@@ -1188,10 +1187,10 @@ export function createSeedWalletTransactions(now = Date.now()): WalletTransactio
     },
     {
       id: 'tx5',
-      title: 'Coin Recharge (1,000 + 150 Bonus)',
-      subtitle: 'Paid via eSewa • NPR 800 (incl. 10% fee notice)',
-      coinDelta: 1150,
-      amountNpr: 800,
+      title: 'Coin Recharge (1,000 + 180 Bonus)',
+      subtitle: 'Paid via eSewa • NPR 1,000 (incl. 10% fee notice)',
+      coinDelta: 1180,
+      amountNpr: 1000,
       provider: 'eSewa',
       txType: 'credit',
       status: 'Completed',
@@ -1252,13 +1251,13 @@ export function createSeedWalletTransactions(now = Date.now()): WalletTransactio
 export function createSeedGiftHistory(now = Date.now()): GiftHistoryRecord[] {
   return [
     { id: 'gh1', giftName: 'Thamel Supercar', giftEmoji: '🏎️', giftCategory: 'Luxury & Rides', coinCost: 500, peerUsername: 'pubg_nepal_pro', recipientGender: 'male', direction: 'sent', createdAtLabel: '12h ago', timestamp: now - 43_200_000 },
-    { id: 'gh2', giftName: 'Phewa Yacht', giftEmoji: '⛵', giftCategory: 'Luxury & Rides', coinCost: 299, peerUsername: 'sita_pokhara', recipientGender: 'female', direction: 'sent', createdAtLabel: '20h ago', timestamp: now - 72_000_000 },
+    { id: 'gh2', giftName: 'Phewa Yacht', giftEmoji: '⛵', giftCategory: 'Luxury & Rides', coinCost: 250, peerUsername: 'sita_pokhara', recipientGender: 'female', direction: 'sent', createdAtLabel: '20h ago', timestamp: now - 72_000_000 },
     { id: 'gh3', giftName: 'Sarangi Encore', giftEmoji: '🎻', giftCategory: 'Culture & Music', coinCost: 100, peerUsername: 'sarangi_sessions', recipientGender: 'male', direction: 'sent', createdAtLabel: '2 days ago', timestamp: now - 172_800_000 },
     { id: 'gh4', giftName: 'Swayambhu Lanterns', giftEmoji: '🏮', giftCategory: 'Floral & Love', coinCost: 75, peerUsername: 'thamel_threads', recipientGender: 'female', direction: 'sent', createdAtLabel: '4 days ago', timestamp: now - 345_600_000 },
     { id: 'gh5', giftName: 'Chicken Momo ×4', giftEmoji: '🥟', giftCategory: 'Nepali Snacks', coinCost: 20, peerUsername: 'momo_dai', recipientGender: 'male', direction: 'sent', createdAtLabel: '5 days ago', timestamp: now - 432_000_000 },
     { id: 'gh6', giftName: 'Laligurans Rose', giftEmoji: '🌹', giftCategory: 'Floral & Love', coinCost: 10, peerUsername: 'maya_melodies', recipientGender: 'female', direction: 'sent', createdAtLabel: '6 days ago', timestamp: now - 518_400_000 },
     { id: 'gh7', giftName: 'Chicken Momo ×10', giftEmoji: '🥟', giftCategory: 'Nepali Snacks', coinCost: 50, peerUsername: 'momo_dai', recipientGender: 'male', direction: 'received', createdAtLabel: '5 days ago', timestamp: now - 432_000_000 },
-    { id: 'gh8', giftName: 'Patan Royal Palace', giftEmoji: '🏰', giftCategory: 'Culture & Music', coinCost: 1000, peerUsername: 'ktm_comedy_club', recipientGender: 'duo', direction: 'received', createdAtLabel: '1 week ago', timestamp: now - 604_800_000 },
+    { id: 'gh8', giftName: 'Patan Royal Palace', giftEmoji: '🏰', giftCategory: 'Culture & Music', coinCost: 800, peerUsername: 'ktm_comedy_club', recipientGender: 'duo', direction: 'received', createdAtLabel: '1 week ago', timestamp: now - 604_800_000 },
   ];
 }
 

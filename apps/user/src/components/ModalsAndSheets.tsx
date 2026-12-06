@@ -49,6 +49,7 @@ import { triggerHaptic, triggerNepaliFolkHaptic } from '../services/AVYRAEffects
 import { coreApi, hasCoreToken, type CoreUser } from '../services/coreApi';
 import { formatT, translateCategory, useAVYRAI18n } from '../i18n/translations';
 import { GiftAnimationStage } from './GiftAnimationStage';
+import { GiftCard } from './GiftCard';
 import { GiftVectorEmblem, getGiftAnimationMeta } from './GiftVisualDesigns';
 import {
   Coin3DBadge,
@@ -58,7 +59,6 @@ import {
 import { CreatorCard } from './creator/CreatorCard';
 import { GiftEligibilityNotice } from './BusinessRuleCards';
 import {
-  estimateGiftNpr,
   getGiftAnimationTier,
   getGiftPriceDesignSpec,
   getGifterLevelInfo,
@@ -945,8 +945,8 @@ export const SendCoinsBottomSheet: React.FC<{
                     { id: 'all', label: 'All Tiers' },
                     { id: 1, label: 'T1 Combo (1–20)' },
                     { id: 2, label: 'T2 AR (21–199)' },
-                    { id: 3, label: 'T3 Stage (200–999)' },
-                    { id: 4, label: 'T4 VIP (1K–45K)' },
+                    { id: 3, label: 'T3 Stage (200–799)' },
+                    { id: 4, label: 'T4 VIP (800–2K)' },
                   ] as const)
               ).map((chip) => (
                 <button
@@ -998,71 +998,15 @@ export const SendCoinsBottomSheet: React.FC<{
               </div>
             ) : (
               <div className="grid grid-cols-3 sm:grid-cols-4 gap-2.5">
-                {visibleGifts.map((gift) => {
-                  const selected = selectedGift.id === gift.id;
-                  const gTier = gift.animationTier ?? getGiftAnimationTier(gift.coinCost);
-                  const priceSpec = getGiftPriceDesignSpec(gift.coinCost);
-                  const badge = gift.badgeLabel ?? priceSpec.shortTag;
-                  const nprVal = gift.nprApprox ?? estimateGiftNpr(gift.coinCost);
-
-                  return (
-                    <button
-                      key={gift.id}
-                      type="button"
-                      onClick={() => setSelectedGift(gift)}
-                      style={{
-                        background: selected ? priceSpec.selectedBgCss : priceSpec.cardBgCss,
-                        borderColor: selected ? priceSpec.accentHex : priceSpec.borderHex,
-                        boxShadow: selected
-                          ? `0 0 22px ${priceSpec.glowRgba}, inset 0 0 0 1px ${priceSpec.accentHex}`
-                          : priceSpec.band >= 4
-                            ? `0 6px 18px ${priceSpec.glowRgba}`
-                            : undefined,
-                      }}
-                      className={`gift-card-prestige ${
-                        priceSpec.hasFoilSheen ? 'gift-card-foil' : ''
-                      } relative p-2.5 pt-6 rounded-2xl border text-center cursor-pointer flex flex-col items-center min-h-[112px] ${
-                        selected ? 'scale-[1.03]' : ''
-                      }`}
-                    >
-                      <span
-                        className="absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded text-[8px] font-extrabold uppercase tracking-tight"
-                        style={{
-                          backgroundColor: `${priceSpec.accentHex}28`,
-                          color: priceSpec.accentHex,
-                        }}
-                      >
-                        {badge}
-                      </span>
-                      <span
-                        className="absolute top-1.5 right-1.5 text-[8px] font-mono-num tabular-nums font-bold"
-                        style={{ color: priceSpec.secondaryHex }}
-                      >
-                        T{gTier}
-                      </span>
-
-                      <div className="w-11 h-11 flex items-center justify-center relative z-[1]">
-                        <GiftVectorEmblem
-                          giftId={gift.id}
-                          emoji={gift.emoji}
-                          size={38}
-                          coinCost={gift.coinCost}
-                          showPrestigeHalo={selected || priceSpec.hasHaloFrame}
-                        />
-                      </div>
-                      <div className="mt-1 font-semibold text-[11px] text-white truncate w-full relative z-[1]">
-                        {gift.name}
-                      </div>
-                      <div className="mt-0.5 font-mono-num tabular-nums text-[11px] font-extrabold text-[#FFD166] inline-flex items-center gap-0.5 relative z-[1]">
-                        <span>🪙</span>
-                        <span>{gift.coinCost.toLocaleString()}</span>
-                      </div>
-                      <div className="font-mono-num tabular-nums text-[9px] text-white/70 relative z-[1]">
-                        ≈ NPR {nprVal.toLocaleString()}
-                      </div>
-                    </button>
-                  );
-                })}
+                {visibleGifts.map((gift) => (
+                  <GiftCard
+                    key={gift.id}
+                    gift={gift}
+                    variant="compact"
+                    selected={selectedGift.id === gift.id}
+                    onSelect={setSelectedGift}
+                  />
+                ))}
               </div>
             )}
           </>
